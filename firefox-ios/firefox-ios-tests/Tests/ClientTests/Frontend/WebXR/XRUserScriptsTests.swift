@@ -1,0 +1,44 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import WebKit
+import XCTest
+import XRKit
+
+@testable import Client
+
+@MainActor
+final class XRUserScriptsTests: XCTestCase {
+    func test_stub_isBundledForPageWorldMainFrameAtDocumentStart() throws {
+        let stub = try XCTUnwrap(XRUserScripts.stub)
+
+        XCTAssertEqual(stub.injectionTime, .atDocumentStart)
+        XCTAssertTrue(stub.isForMainFrameOnly)
+        XCTAssertFalse(stub.source.contains("__WEBXR_SUPPORTED__"))
+        XCTAssertTrue(stub.source.contains(XRContentScript.loadPolyfillMessage))
+        XCTAssertTrue(stub.source.contains(XRUserScripts.polyfillLoadedCallback))
+    }
+
+    func test_polyfill_isBundledWithUserAgentCheckRemoved() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "WebXRPolyfill", withExtension: "js"))
+        let source = try String(contentsOf: url, encoding: .utf8)
+
+        XCTAssertTrue(source.contains("const isWebXRViewer = true;"))
+    }
+
+    func test_polyfillLoadedScript_callsStubCallback() {
+        let script = XRUserScripts.polyfillLoadedScript(succeeded: false)
+
+        XCTAssertTrue(script.contains("window.\(XRUserScripts.polyfillLoadedCallback)(false)"))
+    }
+
+    func test_messageHandlerNames_coverEveryBridgeMessage() {
+        let names = Set(XRContentScript.messageHandlerNames)
+
+        XCTAssertTrue(names.contains(XRContentScript.loadPolyfillMessage))
+        for message in XRBridgeMessage.allCases {
+            XCTAssertTrue(names.contains(message.rawValue), message.rawValue)
+        }
+    }
+}

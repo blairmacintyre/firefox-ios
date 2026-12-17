@@ -1,0 +1,178 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import Common
+import UIKit
+import WebKit
+import XRKit
+
+/// The browser window an XR session is shown in. Implemented by `BrowserViewController`.
+@MainActor
+protocol XRSessionHosting: AnyObject {
+    /// The view the session overlay covers.
+    var xrHostView: UIView { get }
+    func presentXRAlert(_ alert: UIAlertController)
+}
+
+/// What `XRSessionManager` needs from a page's session; `XRPageSession` in the app.
+@MainActor
+protocol XRManagedSession: AnyObject {
+    var cameraView: UIView { get }
+    func end(notifyPage: Bool)
+    func appDidEnterBackground()
+    func appWillEnterForeground()
+    func viewportDidChange(to size: CGSize)
+}
+
+extension XRPageSession: XRManagedSession {}
+
+/// Keeps at most one XR session running across the app, since ARKit allows one camera session per process, and
+/// shows it full screen: the camera view behind the page's web view, with the browser UI covered.
+@MainActor
+final class XRSessionManager {
+    static let shared = XRSessionManager()
+
+    private(set) var activeSession: XRManagedSession?
+    private(set) var overlay: XRSessionOverlayView?
+    private weak var activeWebView: WKWebView?
+    private weak var activeHost: XRSessionHosting?
+    private var webViewState: XRWebViewState?
+    private var permissions = XRPermissionStore()
+    private let prompter: XRPermissionPrompting
+    private var observers: [NSObjectProtocol] = []
+
+    init(notificationCenter: NotificationCenter = .default,
+         prompter: XRPermissionPrompting = XRAlertPermissionPrompter()) {
+        self.prompter = prompter
+        observers = [
+            notificationCenter.addObserver(
+                forName: UIApplication.didEnterBackgroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.activeSession?.appDidEnterBackground() }
+            },
+            notificationCenter.addObserver(
+                forName: UIApplication.willEnterForegroundNotification,
+                object: nil,
+                queue: .main
+            ) { [weak self] _ in
+                MainActor.assumeIsolated { self?.activeSession?.appWillEnterForeground() }
+            }
+        ]
+    }
+
+    // MARK: - Session lifecycle
+
+    /// Ends any other page's session, then asks the user unless an earlier answer for the origin covers the request.
+    func authorization(for request: XRSessionRequest,
+                       from session: XRManagedSession,
+                       isPrivate: Bool,
+                       host: XRSessionHosting?) async -> XRAuthorization {
+        if let activeSession, activeSession !== session {
+            activeSession.end(notifyPage: true)
+        }
+        if let remembered = permissions.authorization(for: request, isPrivate: isPrivate) {
+            return remembered
+        }
+        let granted = await prompter.requestAuthorization(for: request, host: host)
+        permissions.remember(granted, for: request, isPrivate: isPrivate)
+        return granted
+    }
+
+    func sessionDidStart(_ session: XRManagedSession, webView: WKWebView, host: XRSessionHosting?) {
+        if let activeSession, activeSession !== session {
+            activeSession.end(notifyPage: true)
+        }
+        guard let host else {
+            session.end(notifyPage: true)
+            return
+        }
+        let overlay = XRSessionOverlayView(cameraView: session.cameraView)
+        overlay.onClose = { [weak self] in self?.endActiveSession() }
+        overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
+        host.xrHostView.addSubview(overlay)
+        overlay.pinToSuperview()
+
+        webViewState = XRWebViewState(webView: webView)
+        overlay.embed(webView)
+        activeSession = session
+        activeWebView = webView
+        activeHost = host
+        self.overlay = overlay
+    }
+
+    func sessionDidEnd(_ session: XRManagedSession) {
+        guard session === activeSession else { return }
+        activeSession = nil
+        activeWebView = nil
+        activeHost = nil
+        webViewState?.restore()
+        webViewState = nil
+        overlay?.removeFromSuperview()
+        overlay = nil
+    }
+
+    func setStatusMessage(_ message: String?, for session: XRManagedSession) {
+        guard session === activeSession else { return }
+        overlay?.statusMessage = message
+    }
+
+    /// Ends the running session as if the user stopped it.
+    func endActiveSession() {
+        activeSession?.end(notifyPage: true)
+    }
+
+    // MARK: - Browser events
+
+    /// The web view is about to load a new document, so its session cannot continue.
+    func webViewWillNavigate(_ webView: WKWebView) {
+        guard webView === activeWebView else { return }
+        activeSession?.end(notifyPage: false)
+    }
+
+    /// A tab was selected in `host`; the session ends if it runs in another tab of that window.
+    func selectedWebViewDidChange(to webView: WKWebView?, in host: XRSessionHosting) {
+        guard host === activeHost, webView !== activeWebView else { return }
+        endActiveSession()
+    }
+}
+
+/// How the web view looked and where it lived before the session, so it can be put back afterwards.
+@MainActor
+struct XRWebViewState {
+    private weak var webView: WKWebView?
+    private weak var superview: UIView?
+    private let isOpaque: Bool
+    private let backgroundColor: UIColor?
+    private let scrollViewBackgroundColor: UIColor?
+    private let bounces: Bool
+
+    /// Records the web view's state and makes it transparent so the camera view shows through.
+    init(webView: WKWebView) {
+        self.webView = webView
+        superview = webView.superview
+        isOpaque = webView.isOpaque
+        backgroundColor = webView.backgroundColor
+        scrollViewBackgroundColor = webView.scrollView.backgroundColor
+        bounces = webView.scrollView.bounces
+
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.scrollView.bounces = false
+    }
+
+    func restore() {
+        guard let webView else { return }
+        webView.isOpaque = isOpaque
+        webView.backgroundColor = backgroundColor
+        webView.scrollView.backgroundColor = scrollViewBackgroundColor
+        webView.scrollView.bounces = bounces
+        webView.removeFromSuperview()
+        guard let superview else { return }
+        superview.addSubview(webView)
+        webView.pinToSuperview()
+    }
+}

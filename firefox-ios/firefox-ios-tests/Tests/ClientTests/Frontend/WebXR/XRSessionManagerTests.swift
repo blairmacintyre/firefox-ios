@@ -1,0 +1,270 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/
+
+import WebKit
+import XCTest
+import XRKit
+
+@testable import Client
+
+@MainActor
+final class XRSessionManagerTests: XCTestCase {
+    private var notificationCenter: NotificationCenter!
+    private var prompter: MockXRPermissionPrompter!
+    private var host: MockXRSessionHost!
+    private var subject: XRSessionManager!
+
+    override func setUp() {
+        super.setUp()
+        notificationCenter = NotificationCenter()
+        prompter = MockXRPermissionPrompter()
+        host = MockXRSessionHost()
+        subject = XRSessionManager(notificationCenter: notificationCenter, prompter: prompter)
+    }
+
+    override func tearDown() {
+        subject = nil
+        host = nil
+        prompter = nil
+        notificationCenter = nil
+        super.tearDown()
+    }
+
+    // MARK: - authorization
+
+    func test_authorization_firstRequest_asksUser() async {
+        prompter.answer = .worldSensing
+        let session = MockXRSession(manager: subject)
+
+        let granted = await subject.authorization(for: request(.worldSensing), from: session, isPrivate: false, host: host)
+
+        XCTAssertEqual(granted, .worldSensing)
+        XCTAssertEqual(prompter.requests.count, 1)
+    }
+
+    func test_authorization_repeatedRequest_usesRememberedAnswer() async {
+        prompter.answer = .minimal
+        let session = MockXRSession(manager: subject)
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        let granted = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        XCTAssertEqual(granted, .minimal)
+        XCTAssertEqual(prompter.requests.count, 1)
+    }
+
+    func test_authorization_fromAnotherPage_endsActiveSession() async {
+        let active = MockXRSession(manager: subject)
+        subject.sessionDidStart(active, webView: WKWebView(), host: host)
+
+        _ = await subject.authorization(
+            for: request(.minimal),
+            from: MockXRSession(manager: subject),
+            isPrivate: false,
+            host: host
+        )
+
+        XCTAssertEqual(active.endCalls, [true])
+        XCTAssertNil(subject.activeSession)
+    }
+
+    // MARK: - sessionDidStart / sessionDidEnd
+
+    func test_sessionDidStart_coversHostAndEmbedsTransparentWebView() {
+        let (webView, container) = makeWebViewInContainer()
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        let overlay = subject.overlay
+        XCTAssertTrue(overlay?.superview === host.xrHostView)
+        XCTAssertTrue(webView.superview === overlay)
+        XCTAssertTrue(session.cameraView.superview === overlay)
+        XCTAssertFalse(webView.isOpaque)
+        XCTAssertFalse(container.subviews.contains(webView))
+    }
+
+    func test_sessionDidStart_withoutHost_endsSession() {
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: WKWebView(), host: nil)
+
+        XCTAssertEqual(session.endCalls, [true])
+        XCTAssertNil(subject.overlay)
+    }
+
+    func test_sessionDidEnd_restoresWebView() {
+        let (webView, container) = makeWebViewInContainer()
+        webView.isOpaque = true
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        session.end(notifyPage: true)
+
+        XCTAssertTrue(webView.superview === container)
+        XCTAssertTrue(webView.isOpaque)
+        XCTAssertNil(subject.overlay)
+        XCTAssertTrue(host.xrHostView.subviews.isEmpty)
+    }
+
+    func test_sessionDidEnd_forInactiveSession_isIgnored() {
+        let active = MockXRSession(manager: subject)
+        subject.sessionDidStart(active, webView: WKWebView(), host: host)
+
+        subject.sessionDidEnd(MockXRSession(manager: subject))
+
+        XCTAssertTrue(subject.activeSession === active)
+        XCTAssertNotNil(subject.overlay)
+    }
+
+    func test_setStatusMessage_showsOnOverlay() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.setStatusMessage("Move your device", for: session)
+
+        XCTAssertEqual(subject.overlay?.statusMessage, "Move your device")
+    }
+
+    // MARK: - Browser events
+
+    func test_webViewWillNavigate_activeWebView_endsWithoutNotifyingPage() {
+        let webView = WKWebView()
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        subject.webViewWillNavigate(webView)
+
+        XCTAssertEqual(session.endCalls, [false])
+    }
+
+    func test_webViewWillNavigate_otherWebView_keepsSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.webViewWillNavigate(WKWebView())
+
+        XCTAssertTrue(session.endCalls.isEmpty)
+    }
+
+    func test_selectedWebViewDidChange_otherTabInSameWindow_endsSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.selectedWebViewDidChange(to: WKWebView(), in: host)
+
+        XCTAssertEqual(session.endCalls, [true])
+    }
+
+    func test_selectedWebViewDidChange_otherWindow_keepsSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.selectedWebViewDidChange(to: WKWebView(), in: MockXRSessionHost())
+
+        XCTAssertTrue(session.endCalls.isEmpty)
+    }
+
+    func test_selectedWebViewDidChange_sameTab_keepsSession() {
+        let webView = WKWebView()
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        subject.selectedWebViewDidChange(to: webView, in: host)
+
+        XCTAssertTrue(session.endCalls.isEmpty)
+    }
+
+    func test_overlayCloseButton_endsSessionNotifyingPage() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.overlay?.onClose?()
+
+        XCTAssertEqual(session.endCalls, [true])
+    }
+
+    func test_overlayResize_forwardsViewportToSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.overlay?.onResize?(CGSize(width: 800, height: 400))
+
+        XCTAssertEqual(session.viewportSizes, [CGSize(width: 800, height: 400)])
+    }
+
+    func test_appLifecycleNotifications_forwardToActiveSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        XCTAssertEqual(session.lifecycleEvents, ["background", "foreground"])
+    }
+
+    // MARK: - Helpers
+
+    private func request(_ requested: XRAuthorization) -> XRSessionRequest {
+        XRSessionRequest(origin: "https://example.com", requested: requested, useGeoAlignment: false)
+    }
+
+    private func makeWebViewInContainer() -> (WKWebView, UIView) {
+        let container = UIView()
+        let webView = WKWebView()
+        container.addSubview(webView)
+        return (webView, container)
+    }
+}
+
+@MainActor
+private final class MockXRSession: XRManagedSession {
+    let cameraView = UIView()
+    private weak var manager: XRSessionManager?
+    private(set) var endCalls: [Bool] = []
+    private(set) var viewportSizes: [CGSize] = []
+    private(set) var lifecycleEvents: [String] = []
+
+    init(manager: XRSessionManager) {
+        self.manager = manager
+    }
+
+    func end(notifyPage: Bool) {
+        endCalls.append(notifyPage)
+        manager?.sessionDidEnd(self)
+    }
+
+    func appDidEnterBackground() {
+        lifecycleEvents.append("background")
+    }
+
+    func appWillEnterForeground() {
+        lifecycleEvents.append("foreground")
+    }
+
+    func viewportDidChange(to size: CGSize) {
+        viewportSizes.append(size)
+    }
+}
+
+@MainActor
+private final class MockXRSessionHost: XRSessionHosting {
+    let xrHostView = UIView()
+    private(set) var presentedAlerts: [UIAlertController] = []
+
+    func presentXRAlert(_ alert: UIAlertController) {
+        presentedAlerts.append(alert)
+    }
+}
+
+@MainActor
+private final class MockXRPermissionPrompter: XRPermissionPrompting {
+    var answer: XRAuthorization = .minimal
+    private(set) var requests: [XRSessionRequest] = []
+
+    func requestAuthorization(for request: XRSessionRequest, host: XRSessionHosting?) async -> XRAuthorization {
+        requests.append(request)
+        return answer
+    }
+}

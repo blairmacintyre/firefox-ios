@@ -163,6 +163,10 @@ class UserScriptManager {
         }
         // Inject the Print Helper. This needs to be in the `page` content world in order to hook `window.print()`.
         webView?.configuration.userContentController.addUserScript(printHelperUserScript)
+        // WebXR Browser: `navigator.xr`, in the page world so pages can see it.
+        if let webXRStub = XRUserScripts.stub {
+            webView?.configuration.userContentController.addUserScript(webXRStub)
+        }
         // If Night Mode is enabled, inject a small user script to ensure
         // that it gets enabled immediately when the DOM loads.
         if nightMode {

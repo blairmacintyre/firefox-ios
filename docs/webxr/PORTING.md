@@ -31,7 +31,7 @@ WebXR Browser is a fork of Firefox for iOS with a native ARKit-backed WebXR impl
 - **Publisher:** Blair MacIntyre for now; later possibly an LLC or Northeastern University. Signing team `JK436Z482E`.
 - **Bundle IDs:** `com.blairmacintyre.webxrbrowser` for release and `com.blairmacintyre.webxrbrowser.dev` for dev. The app group is `group.com.blairmacintyre.webxrbrowser`. All of these live in one xcconfig, so a new publisher is a one-file change.
 - **Base:** `firefox-ios`, not SampleBrowser.
-- **Minimum iOS:** recent only. It will be raised as far as the needed ARKit and WebKit APIs require (decided in Phase 3).
+- **Minimum iOS:** iOS 18 (decided in Phase 3). It runs on every device iOS 17 does (A12 and later), and XRKit needs its Swift 6 ARKit/Metal annotations and `UIWindowScene.effectiveGeometry`.
 - **WebXR scope:** as much of the spec and its modules as ARKit can back. Slow paths are acceptable: raw camera images, depth images and meshes.
 - **JS layer location:** the polyfill URL can be overridden in an in-app setting, defaulting to the bundled copy. This lets researchers point the app at their own build.
 
@@ -166,6 +166,19 @@ Everything hangs off one switch, `MozillaServices.enabled` (`firefox-ios/Client/
   - World maps are off unless the app enables them per tab (off in private tabs).
   - Scene depth and LiDAR meshes are not added yet.
 
+### What was done (Phase 3b: app hooks)
+
+The app-side code is in `firefox-ios/Client/Frontend/WebXR/`, a folder-synced group (new files there join the Client target automatically; tests go in `firefox-ios-tests/Tests/ClientTests/Frontend/WebXR/`).
+
+- **Deployment target:** `IPHONEOS_DEPLOYMENT_TARGET = 18.0` in `WebXRBrowserCommon.xcconfig`. Every target-level override in the project file was removed (local packages are built for the app's target, so extensions declaring 15.0 could no longer import them). If upstream adds overrides back, remove them again.
+- **Page stub (`Resources/WebXRStub.js`):** a page-world, main-frame, document-start user script added in `UserScriptManager` (not through webpack, which wraps scripts for the default world). It defines `navigator.xr` (`isSessionSupported` answers from `XRPageSession.isSupported`), and on the first `requestSession` removes itself and posts `xrLoadPolyfill`. Native then evaluates the bundled polyfill in the page world and calls `__webxrBrowserPolyfillLoaded(ok)`, and the stub forwards the request. Nothing is fetched from the network, so page CSP doesn't apply. Event listeners added to the stub are moved to the real `navigator.xr`.
+- **Polyfill (`Resources/WebXRPolyfill.js`):** a copy of `webxr-ios-js` `dist/webxr-2.0.js` made by `scripts/webxr/update_polyfill.py`, which replaces its user-agent check with `true`. Licenses: MPL-2.0 (webxr-ios-js), Apache-2.0 (webxr-polyfill), MIT (gl-matrix); the notices are kept in the file. Phase 4 replaces it, and Phase 5 adds the URL override.
+- **`XRContentScript`:** a `TabContentScript` registered with `addContentScriptToPage` in `BrowserViewController.tab(_:didCreateWebView:)`. It accepts messages from the main frame only, creates the tab's `XRPageSession` lazily (world maps off in private tabs), and forwards its delegate calls to `XRSessionManager`. `TabWebView` is the `XRScriptEvaluator` (page world).
+- **`XRSessionManager`:** one session app-wide. A new request from another page ends the running one first. While a session runs, an `XRSessionOverlayView` covers the browser window: the camera view, the tab's web view (moved in, made transparent, bounce off) and a close button, with a status line for tracking problems. On end the web view goes back to its container. This replaces the planned toolbar-hiding and `contentContainer` changes: no toolbar or scroll code is touched.
+- **Hooks in upstream code** (one line each): `didStartProvisionalNavigation` ends the tab's session without notifying the page; `didSelectedTabChange` ends the session if another tab of the same window is selected; `UserScriptManager` adds the stub. Tab close ends the session through `prepareForDeinit`. Background/foreground and rotation are handled inside `XRSessionManager` and the overlay.
+- **Permissions:** a placeholder alert (`XRPermissions.swift`) offering the levels up to what the page asked for. Grants are remembered per origin, separately for private tabs, in memory only; refusals are not remembered. Phase 5 replaces this.
+- **Not yet:** the page-menu XR controls (debug overlay, reset tracking, switch camera), `secondsInBackground`, and the WebXR settings screen are Phase 5.
+
 ## 5. JS layer (`../webxr-ios-js`)
 
 The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
@@ -185,7 +198,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
-| 3. XRKit + native hooks | 3a (`XRKit` package) done; 3b (app hooks) in progress |
+| 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); on-device testing with the 2020 examples pending |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |

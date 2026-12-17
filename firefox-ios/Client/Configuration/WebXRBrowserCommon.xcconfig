@@ -22,3 +22,7 @@ MOZ_TODAY_WIDGET_SEARCH_DISPLAY_NAME = WebXR Browser - Search
 // strings are rebranded by scripts/webxr/rebrand_strings.py.
 EXCLUDED_SOURCE_FILE_NAMES = $(inherited) *.lproj/*
 INCLUDED_SOURCE_FILE_NAMES = $(inherited) */Base.lproj/* */en.lproj/* */en-US.lproj/*
+
+// Recent iOS only (see docs/webxr/PORTING.md); XRKit declares the same minimum. iOS 18 runs on every
+// device iOS 17 does (A12 and later). Targets inherit this; none overrides it.
+IPHONEOS_DEPLOYMENT_TARGET = 18.0

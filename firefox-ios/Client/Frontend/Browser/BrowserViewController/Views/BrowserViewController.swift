@@ -4556,6 +4556,8 @@ extension BrowserViewController: LegacyTabDelegate {
         let contextMenuHelper = ContextMenuHelper(tab: tab)
         tab.addContentScript(contextMenuHelper, name: ContextMenuHelper.name())
 
+        tab.addContentScriptToPage(XRContentScript(tab: tab, host: self), name: XRContentScript.name())
+
         let errorHelper = ErrorPageHelper(certStore: profile.certStore)
         tab.addContentScript(errorHelper, name: ErrorPageHelper.name())
 
@@ -4890,6 +4892,7 @@ extension BrowserViewController: TabManagerDelegate {
         // Failing to have a non-nil webView by this point will cause the toolbar scrolling behaviour to regress,
         // back/forward buttons never to become enabled, etc. on tab restore after launch. [FXIOS-9785, FXIOS-9781]
         assert(selectedTab.webView != nil, "Setup will fail if the webView is not initialized for selectedTab")
+        XRSessionManager.shared.selectedWebViewDidChange(to: selectedTab.webView, in: self)
 
         // Remove the old accessibilityLabel only when the selected tab isn't the previous tab.
         // When the previous webview isn't visible anymore we ensure proper clean up for tests.
