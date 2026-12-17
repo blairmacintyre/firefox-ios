@@ -17,9 +17,7 @@ final class XRCameraRenderer: NSObject {
     var showsPlanes = false
 
     private weak var session: ARSession?
-    private var frameSync = XRFrameSync()
-    private var sentFrame: ARFrame?
-    private var displayedFrame: ARFrame?
+    private var frameSync = XRFrameSync<ARFrame>()
     private let commandQueue: MTLCommandQueue
     private let imagePipeline: MTLRenderPipelineState
     private let linePipeline: MTLRenderPipelineState
@@ -67,8 +65,6 @@ final class XRCameraRenderer: NSObject {
 
     func reset() {
         frameSync.reset()
-        sentFrame = nil
-        displayedFrame = nil
     }
 
     var viewport: XRViewport {
@@ -79,19 +75,10 @@ final class XRCameraRenderer: NSObject {
     // MARK: - Frame selection
 
     private func selectFrame(now: TimeInterval) -> ARFrame? {
-        guard let latest = session?.currentFrame else { return displayedFrame }
-        if frameSync.shouldSend(frameTimestamp: latest.timestamp, now: now) {
-            frameSync.didSend(frameTimestamp: latest.timestamp, now: now)
-            sentFrame = latest
-            onNewFrame?(latest, viewport)
+        guard let latest = session?.currentFrame else { return frameSync.displayed }
+        return frameSync.update(latest: latest, timestamp: latest.timestamp, now: now) { frame in
+            onNewFrame?(frame, viewport)
         }
-        let timestamp = frameSync.timestampToDisplay(latest: latest.timestamp, now: now)
-        if timestamp == latest.timestamp {
-            displayedFrame = latest
-        } else if timestamp == sentFrame?.timestamp {
-            displayedFrame = sentFrame
-        }
-        return displayedFrame
     }
 
     // MARK: - Drawing
