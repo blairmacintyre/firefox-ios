@@ -156,6 +156,12 @@ enum XRStrings {
         table: "WebXR",
         comment: "Button in the AR permission prompt that refuses the session."
     )
+    static let videoDelay = String(
+        localized: "WebXR.Session.VideoDelay",
+        defaultValue: "Video delay: %d frames",
+        table: "WebXR",
+        comment: "Shown briefly when the developer changes how long camera images are held. %d is a number of frames."
+    )
     static let close = String(
         localized: "WebXR.Session.Close",
         defaultValue: "Stop AR Session",

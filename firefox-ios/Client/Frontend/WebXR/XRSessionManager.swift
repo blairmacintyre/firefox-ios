@@ -23,6 +23,7 @@ protocol XRManagedSession: AnyObject {
     func appDidEnterBackground()
     func appWillEnterForeground()
     func viewportDidChange(to size: CGSize)
+    var videoDelayFrames: Int { get set }
 }
 
 extension XRPageSession: XRManagedSession {}
@@ -40,11 +41,25 @@ final class XRSessionManager {
     private var webViewState: XRWebViewState?
     private var permissions = XRPermissionStore()
     private let prompter: XRPermissionPrompting
+    private let defaults: UserDefaults
     private var observers: [NSObjectProtocol] = []
+    private var trackingMessage: String?
+    private var transientMessageTask: Task<Void, Never>?
+
+    static let videoDelayFramesKey = "WebXRVideoDelayFrames"
+    static let defaultVideoDelayFrames = 2
+
+    /// Display refreshes each camera image is held after the page draws its frame, so video and graphics match.
+    var videoDelayFrames: Int {
+        get { defaults.object(forKey: Self.videoDelayFramesKey) as? Int ?? Self.defaultVideoDelayFrames }
+        set { defaults.set(newValue, forKey: Self.videoDelayFramesKey) }
+    }
 
     init(notificationCenter: NotificationCenter = .default,
-         prompter: XRPermissionPrompting = XRAlertPermissionPrompter()) {
+         prompter: XRPermissionPrompting = XRAlertPermissionPrompter(),
+         defaults: UserDefaults = .standard) {
         self.prompter = prompter
+        self.defaults = defaults
         observers = [
             notificationCenter.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification,
@@ -91,6 +106,8 @@ final class XRSessionManager {
         }
         let overlay = XRSessionOverlayView(cameraView: session.cameraView)
         overlay.onClose = { [weak self] in self?.endActiveSession() }
+        overlay.onCloseLongPress = { [weak self] in self?.cycleVideoDelay() }
+        session.videoDelayFrames = videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
         host.xrHostView.addSubview(overlay)
         overlay.pinToSuperview()
@@ -108,6 +125,8 @@ final class XRSessionManager {
         activeSession = nil
         activeWebView = nil
         activeHost = nil
+        trackingMessage = nil
+        transientMessageTask?.cancel()
         webViewState?.restore()
         webViewState = nil
         overlay?.removeFromSuperview()
@@ -116,7 +135,24 @@ final class XRSessionManager {
 
     func setStatusMessage(_ message: String?, for session: XRManagedSession) {
         guard session === activeSession else { return }
-        overlay?.statusMessage = message
+        trackingMessage = message
+        if transientMessageTask == nil { overlay?.statusMessage = message }
+    }
+
+    /// Steps the video delay 0, 1, … 4, 0 and shows the new value briefly.
+    func cycleVideoDelay() {
+        guard let activeSession else { return }
+        let frames = (videoDelayFrames + 1) % 5
+        videoDelayFrames = frames
+        activeSession.videoDelayFrames = frames
+        overlay?.statusMessage = String(format: XRStrings.videoDelay, frames)
+        transientMessageTask?.cancel()
+        transientMessageTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2))
+            guard !Task.isCancelled, let self else { return }
+            self.transientMessageTask = nil
+            self.overlay?.statusMessage = self.trackingMessage
+        }
     }
 
     /// Ends the running session as if the user stopped it.
@@ -166,6 +202,8 @@ struct XRWebViewState {
     private weak var superview: UIView?
     private var appearance: Appearance
     private let bounces: Bool
+    private let insetAdjustment: UIScrollView.ContentInsetAdjustmentBehavior
+    private let obscuredInsets: UIEdgeInsets?
 
     /// Records the web view's state and makes it transparent so the camera view shows through.
     init(webView: WKWebView) {
@@ -173,7 +211,17 @@ struct XRWebViewState {
         superview = webView.superview
         appearance = Appearance(of: webView)
         bounces = webView.scrollView.bounces
+        insetAdjustment = webView.scrollView.contentInsetAdjustmentBehavior
+        if #available(iOS 26.0, *) {
+            obscuredInsets = webView.obscuredContentInsets
+            webView.obscuredContentInsets = .zero
+        } else {
+            obscuredInsets = nil
+        }
         webView.scrollView.bounces = false
+        // The page must fill the screen like the camera view, including the safe areas, or the graphics are
+        // clipped and drawn with a different projection than the video.
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         Self.makeTransparent(webView)
     }
 
@@ -192,6 +240,10 @@ struct XRWebViewState {
         webView.scrollView.backgroundColor = appearance.scrollViewBackgroundColor
         webView.underPageBackgroundColor = appearance.underPageBackgroundColor
         webView.scrollView.bounces = bounces
+        webView.scrollView.contentInsetAdjustmentBehavior = insetAdjustment
+        if #available(iOS 26.0, *), let obscuredInsets {
+            webView.obscuredContentInsets = obscuredInsets
+        }
         webView.removeFromSuperview()
         guard let superview else { return }
         superview.addSubview(webView)

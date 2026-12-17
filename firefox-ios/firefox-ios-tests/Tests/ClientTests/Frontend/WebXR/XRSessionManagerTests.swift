@@ -14,17 +14,22 @@ final class XRSessionManagerTests: XCTestCase {
     private var prompter: MockXRPermissionPrompter!
     private var host: MockXRSessionHost!
     private var subject: XRSessionManager!
+    private var defaults: UserDefaults!
 
     override func setUp() {
         super.setUp()
         notificationCenter = NotificationCenter()
         prompter = MockXRPermissionPrompter()
         host = MockXRSessionHost()
-        subject = XRSessionManager(notificationCenter: notificationCenter, prompter: prompter)
+        defaults = UserDefaults(suiteName: "XRSessionManagerTests")
+        defaults.removePersistentDomain(forName: "XRSessionManagerTests")
+        subject = XRSessionManager(notificationCenter: notificationCenter, prompter: prompter, defaults: defaults)
     }
 
     override func tearDown() {
         subject = nil
+        defaults.removePersistentDomain(forName: "XRSessionManagerTests")
+        defaults = nil
         host = nil
         prompter = nil
         notificationCenter = nil
@@ -166,6 +171,56 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertEqual(subject.overlay?.statusMessage, "Move your device")
     }
 
+    func test_sessionDidStart_embedsWebViewWithoutSafeAreaInsets() {
+        let webView = WKWebView()
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        XCTAssertEqual(webView.scrollView.contentInsetAdjustmentBehavior, .never)
+    }
+
+    func test_sessionDidEnd_restoresInsetAdjustment() {
+        let (webView, _) = makeWebViewInContainer()
+        webView.scrollView.contentInsetAdjustmentBehavior = .always
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        session.end(notifyPage: true)
+
+        XCTAssertEqual(webView.scrollView.contentInsetAdjustmentBehavior, .always)
+    }
+
+    // MARK: - Video delay
+
+    func test_sessionDidStart_appliesDefaultVideoDelay() {
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertEqual(session.videoDelayFrames, XRSessionManager.defaultVideoDelayFrames)
+    }
+
+    func test_cycleVideoDelay_stepsWrapsAndRemembers() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.cycleVideoDelay()
+        XCTAssertEqual(session.videoDelayFrames, 3)
+        subject.cycleVideoDelay()
+        subject.cycleVideoDelay()
+
+        XCTAssertEqual(session.videoDelayFrames, 0)
+        XCTAssertEqual(defaults.integer(forKey: XRSessionManager.videoDelayFramesKey), 0)
+        XCTAssertEqual(subject.overlay?.statusMessage, String(format: XRStrings.videoDelay, 0))
+    }
+
+    func test_cycleVideoDelay_withoutSession_doesNothing() {
+        subject.cycleVideoDelay()
+
+        XCTAssertEqual(subject.videoDelayFrames, XRSessionManager.defaultVideoDelayFrames)
+    }
+
     // MARK: - Browser events
 
     func test_webViewWillNavigate_activeWebView_endsWithoutNotifyingPage() {
@@ -264,6 +319,7 @@ private final class MockXRSession: XRManagedSession {
     private(set) var endCalls: [Bool] = []
     private(set) var viewportSizes: [CGSize] = []
     private(set) var lifecycleEvents: [String] = []
+    var videoDelayFrames = 0
 
     init(manager: XRSessionManager) {
         self.manager = manager

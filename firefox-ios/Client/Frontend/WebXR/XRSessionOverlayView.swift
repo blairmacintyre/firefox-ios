@@ -9,6 +9,8 @@ import UIKit
 /// and a status line for tracking problems.
 final class XRSessionOverlayView: UIView {
     var onClose: (() -> Void)?
+    /// Long press on the close button; a developer control until the WebXR settings exist.
+    var onCloseLongPress: (() -> Void)?
     /// Called when the overlay changes size after its first layout, for example on rotation.
     var onResize: ((CGSize) -> Void)?
 
@@ -44,6 +46,8 @@ final class XRSessionOverlayView: UIView {
         closeButton.translatesAutoresizingMaskIntoConstraints = false
         closeButton.accessibilityLabel = XRStrings.close
         closeButton.addAction(UIAction { [weak self] _ in self?.onClose?() }, for: .primaryActionTriggered)
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(closeButtonLongPressed(_:)))
+        closeButton.addGestureRecognizer(longPress)
         addSubview(closeButton)
         addSubview(statusLabel)
 
@@ -60,6 +64,12 @@ final class XRSessionOverlayView: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc
+    private func closeButtonLongPressed(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began else { return }
+        onCloseLongPress?()
     }
 
     /// Places the page between the camera view and the controls.

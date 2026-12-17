@@ -98,6 +98,12 @@ public final class XRPageSession {
         call(XRPageEvent.windowResize.rawValue, argument: ["width": size.width, "height": size.height])
     }
 
+    /// Display refreshes to hold each camera image after the page draws the matching frame (0 to 4).
+    public var videoDelayFrames: Int {
+        get { renderer.videoDelayFrames }
+        set { renderer.videoDelayFrames = min(max(newValue, 0), XRFrameSync<ARFrame>.maxHeldFrames) }
+    }
+
     public func setShowsDebugOverlay(_ shows: Bool) {
         renderer.showsPlanes = shows || showOptions.contains(.planes)
         call(XRPageEvent.showDebug.rawValue, argument: ["debug": shows])

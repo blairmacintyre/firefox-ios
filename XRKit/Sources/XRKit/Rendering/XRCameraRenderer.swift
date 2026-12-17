@@ -15,6 +15,10 @@ final class XRCameraRenderer: NSObject {
     /// Called with each camera frame that should be sent to the page.
     var onNewFrame: ((ARFrame, XRViewport) -> Void)?
     var showsPlanes = false
+    /// Display refreshes to hold a camera image after the page draws its frame, to match WebKit's compositing delay.
+    var videoDelayFrames = 0 {
+        didSet { frameSync.displayDelay = Double(videoDelayFrames) / Double(max(view.preferredFramesPerSecond, 1)) }
+    }
 
     private weak var session: ARSession?
     private var frameSync = XRFrameSync<ARFrame>()
@@ -62,7 +66,7 @@ final class XRCameraRenderer: NSObject {
     /// The page finished drawing a frame (named by its page timestamp, or the last one sent): draw that frame's
     /// image now rather than at the next refresh, so the video doesn't trail the page's graphics.
     func pageDidRenderFrame(pageTimestamp: Int?) {
-        guard frameSync.acknowledge(pageTimestamp: pageTimestamp) else { return }
+        guard frameSync.acknowledge(pageTimestamp: pageTimestamp, now: CACurrentMediaTime()) else { return }
         view.draw()
     }
 

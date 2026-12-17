@@ -74,6 +74,30 @@ final class XRFrameSyncTests: XCTestCase {
         XCTAssertEqual(step(&sync, latest: 4, now: 0.04).drawn, 2)
     }
 
+    func testDisplayDelayHoldsAcknowledgedFrame() {
+        var sync = XRFrameSync<Int>()
+        sync.displayDelay = 2.0 / 60
+        _ = step(&sync, latest: 1, now: 0)
+        XCTAssertFalse(sync.acknowledge(pageTimestamp: 1000, now: 0.01))
+        _ = step(&sync, latest: 2, now: 0.01)
+        XCTAssertFalse(sync.acknowledge(pageTimestamp: 1000, now: 0.01))
+
+        XCTAssertEqual(step(&sync, latest: 3, now: 0.02).drawn, 1, "frame 1 was the first drawn")
+        sync.acknowledge(pageTimestamp: 2000, now: 0.03)
+        XCTAssertEqual(step(&sync, latest: 4, now: 0.04).drawn, 1, "frame 2 is held")
+        XCTAssertEqual(step(&sync, latest: 5, now: 0.03 + 2.0 / 60).drawn, 2)
+    }
+
+    func testDisplayDelayHoldsAtMostFourFrames() {
+        var sync = XRFrameSync<Int>()
+        sync.displayDelay = 10
+        for frame in 1...6 {
+            _ = step(&sync, latest: frame, now: Double(frame))
+            sync.acknowledge(now: Double(frame))
+        }
+        XCTAssertEqual(sync.displayed, 2)
+    }
+
     func testPageTimestampIsWholeMilliseconds() {
         XCTAssertEqual(XRFrameSync<Int>.pageTimestamp(12.3456), 12345)
     }
