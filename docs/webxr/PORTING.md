@@ -1,0 +1,143 @@
+# WebXR Browser: porting inventory
+
+WebXR Browser is a fork of Firefox for iOS with a native ARKit-backed WebXR implementation. This document lists everything the 2020 **WebXR Viewer** branch changed. It records how each change is carried onto the `webxr2026` branch, which is cut from current upstream `main`.
+
+## Sources
+
+| What | Where |
+|---|---|
+| Old branch | local `webxr` (tip `e2e299d71`, 2020‑07‑29) |
+| Old base | local `main` (`f7c9bf7cc`, 2020‑06‑30). `git diff main webxr` is the clean XR delta. Do **not** diff against the 2019 merge-base: the last old commit (#6943) merged upstream in. |
+| Old JS layer | `../webxr-ios-js` (last commit `69e8192`, 2020‑05‑20), built on `blairmacintyre/webxr-polyfill#minimal-for-app` |
+| Frozen export | [`legacy-2020/`](legacy-2020/): original files at their original paths, plus patches. Reference only. Nothing there is compiled. |
+| New base | upstream `main` @ `release/v162.1` (`0d5a8872b1`, 2026‑12‑16). Merge newer upstream release branches forward over time. |
+
+### `legacy-2020/` layout
+
+- `files/`: verbatim copies at their 2020 paths.
+  - The XR core: `Client/Frontend/Browser/XR/**` and `Tab/Tab+WebXR.swift`.
+  - App glue.
+  - xcconfigs, entitlements and the XRViewer scheme.
+  - `Settings.bundle/Root.plist`.
+  - `LaunchScreen.xib`.
+  - The XR Viewer icon sets, splash images, favicon and share-extension icons.
+- `patches/modified-upstream-files.patch`: every edit to a pre-existing upstream file, excluding the project file, `package-lock.json` and test `Info.plist` version bumps.
+- `patches/project.pbxproj.patch`: the old project-file diff, for reference only.
+- `patches/all-changed-files.txt`: all 285 changed paths with their A/M/D status.
+
+## Decisions (Phase 0)
+
+- **Name:** "WebXR Browser". Every user-visible "Firefox" or "XRViewer" becomes "WebXR Browser". "Based on Firefox for iOS" appears in About/Settings, the App Store description, and the licenses page. MPL‑2.0 notices stay intact.
+- **Publisher:** Blair MacIntyre for now; later possibly an LLC or Northeastern University. Signing team `JK436Z482E`.
+- **Bundle IDs:** `com.blairmacintyre.webxrbrowser` for release and `com.blairmacintyre.webxrbrowser.dev` for dev. The app group is `group.com.blairmacintyre.webxrbrowser`. All of these live in one xcconfig, so a new publisher is a one-file change.
+- **Base:** `firefox-ios`, not SampleBrowser.
+- **Minimum iOS:** recent only. It will be raised as far as the needed ARKit and WebKit APIs require (decided in Phase 3).
+- **WebXR scope:** as much of the spec and its modules as ARKit can back. Slow paths are acceptable: raw camera images, depth images and meshes.
+- **JS layer location:** the polyfill URL can be overridden in an in-app setting, defaulting to the bundled copy. This lets researchers point the app at their own build.
+
+## Legend
+
+- **Port:** carry the code over largely as-is (modernized, moved into the `XRKit` package).
+- **Redo:** same intent, rewritten against the current upstream code at its new location.
+- **Drop:** not carried over.
+
+## 1. XR core (new files): Port into `XRKit`
+
+All of these are new in 2020 and self-contained. They move into a local Swift package (`XRKit`) instead of `Client/`.
+
+| 2020 file | Lines | Disposition / notes |
+|---|---:|---|
+| `XR/ARKController/XRARKController.swift` (+ `+ARSessionDelegate`, `+ARSessionObserver`, `+AppState`, `+Frame`, `+Camera`) | 1,112 | **Port.** Becomes the core of one app-wide `XRSessionManager`, not one per tab. Remove deprecated ARKit API use. Add Swift concurrency / `@MainActor`. |
+| `+Anchors.swift` | 517 | **Port.** Re-map to the WebXR Anchors and Plane Detection modules. |
+| `+Images.swift` | 450 | **Port.** Re-map to the image-tracking draft (`trackedImages`). |
+| `+WorldMap.swift` | 400 | **Port** as a vendor extension. Disabled in private tabs. |
+| `XRARKMetalController.swift`, `XRARKControllerProtocol.swift` | 215 | **Port.** The camera-feed view behind the transparent web view. |
+| `XRMetal/*` (renderer, geometry, shaders, materials, …) | ~1,700 | **Port.** Debug visualisation (planes, anchors) and the video background. The `XRShaderTypes.h` bridging-header import becomes a package-internal C target or a Swift-only struct. |
+| `XRWebController.swift` | 869 | **Redo.** Becomes a `TabContentScript` (upstream's message-handler pattern) plus a versioned bridge protocol. Its web-view-creation responsibilities go away. |
+| `XRMessageController.swift` | 607 | **Redo.** Alerts and toasts restyled with upstream ComponentLibrary / Toast. |
+| `XRAppState.swift`, `XRAppStateController.swift` | 340 | **Port**, slimmed down. Some state may move into upstream's Redux store if the UI needs it. |
+| `XRConstants.swift` | 163 | **Port.** Message names become a versioned protocol enum. Settings keys move to in-app settings. |
+| `XRUtilities.swift`, `XRHitTestResult.swift` | 225 | **Port.** |
+| `XRRequestXRPermissionsViewController.{swift,storyboard}`, `XRSwitchInputTableViewCell.*`, `XRSegmentedControlTableViewCell.*`, `XRActivityIndicatorButton.swift` | ~360 | **Redo** in code or SwiftUI. Per-origin, per-feature permissions. Nothing is persisted in private tabs. |
+| `Resources/webxrShim.js` | 169 | **Redo.** Built through upstream's `npm run build` user-script pipeline. Lazy-loads the full polyfill from the bundle, or from the user-configured URL. |
+| `Resources/webxrPolyfill.js` | 1 (minified) | **Drop.** Replaced by the rebuilt `webxr-ios-js` output, bundled at build time. |
+| `Tab/Tab+WebXR.swift` | 985 | **Redo.** Split into `XRSessionManager` (session lifecycle), the content script (bridge) and thin Tab/BVC hooks. Remove the `setupWebXRWebView()` custom web view; configure upstream's `TabWebView` instead. |
+
+## 2. Hooks in upstream code: Redo
+
+| 2020 location | What it did | New location (upstream `main`) | Notes |
+|---|---|---|---|
+| `Tab.swift`: `#if WEBXR` per-tab `arkController` / `webController` / `messageController` / `stateController` | Each tab owned its own ARKit stack | `firefox-ios/Client/TabManagement/Tab.swift` | **Redo.** One app-wide `XRSessionManager` (or one per window scene) attaches to the selected tab. A tab holds at most a weak reference or session ID. |
+| `Tab.swift`: web-view creation replaced by `setupWebXRWebView()` | Custom web view with XR message handlers | `Tab.createWebview(with:configuration:)` (`Tab.swift:537`) | **Redo.** Keep upstream's `TabWebView`. Register an `XRContentScript` via `tab.addContentScript(_:name:)` from `BrowserViewController.tab(_:didCreateWebView:)` (`BrowserViewController.swift:4497`), the way the other content scripts are added. |
+| `Tab.swift`: shim injection at document start (remote polyfill URL from `UserDefaults`) | Exposed `navigator.xr` | `firefox-ios/Client/Frontend/TabContentsScripts/UserScriptManager.swift` plus the webpack bundles (`npm run build`, `firefox-ios/Client/Frontend/UserContent/UserScripts/MainFrame`) | **Redo.** Add the shim as a main-frame, document-start user script. It lazy-loads the bundled polyfill, or the URL from the **JS layer URL** setting. |
+| `Tab.swift`: `webViewContainer.subviews[0].removeFromSuperview()` ×4, `stateController.setWebXR(false)` on load/reload/back/forward | Tore down the camera view on navigation | Navigation entry points in `Tab.swift` and `BrowserViewController+WebViewDelegates.swift:599` | **Redo** as `XRSessionManager.end(for: tab)`, called on navigation commit, tab close and tab switch. No view-hierarchy hacks. |
+| `BrowserViewController.swift`: `viewWillTransition` → `arkController.viewWillTransition(to:)` | Rotation | `firefox-ios/Client/Frontend/Browser/BrowserViewController/Views/BrowserViewController.swift:1716` | **Redo.** One-line forward to `XRSessionManager`. |
+| *(new)* camera view behind the web view | The camera view was inserted under the web view in `webViewContainer` | `BrowserViewController.contentContainer` (`ContentContainer`, `firefox-ios/Client/Frontend/Components/ContentContainer.swift`) | **Redo.** Insert the Metal view below the tab's web view inside `contentContainer`. The web view is made non-opaque only while a session is active. |
+| `BrowserViewController+WebViewDelegates.swift`: `didStartProvisionalNavigation` → `webController.onStartLoad` | Ended or paused the session on navigation | `.../BrowserViewController/Extensions/BrowserViewController+WebViewDelegates.swift:599` | **Redo** (a single call into `XRSessionManager`). |
+| *(implicit in 2020)* tab switch | Paused the session | `TabManagerDelegate.tabManager(_:didSelectedTabChange:previousTab:isRestoring:)` | **New hook.** Pause or end XR for `previousTab`. |
+| *(2020: app delegate notifications)* background/foreground | ARKit shutdown delay | `SceneDelegate.sceneDidEnterBackground` / `BrowserViewController.sceneDidEnterBackgroundNotification` (`BrowserViewController.swift:947`) | **Redo** per scene. Honour the `secondsInBackground` setting. |
+| `TabScrollController.swift`: no toolbar re-show while `state.webXR` | Fullscreen XR | `firefox-ios/Client/Frontend/Browser/TabScrollController/` (`LegacyTabScrollController`, `TabScrollHandler.showToolbars/hideToolbars`) | **Redo.** While XR is active, hide the toolbars and suppress scroll-driven re-show. Check both the legacy and new scroll handlers, and the bottom address bar. |
+| `PageActionMenu.swift`: WebXR Debug, Switch Camera, Reset Tracking (reset / remove anchors / save / load world map), Enter Fullscreen (Stop AR commented out) | XR controls in the page menu | `firefox-ios/Client/Frontend/Browser/MainMenu/` (MenuKit, Redux) | **Redo** as a "WebXR" submenu, shown only while a session is active. Add an explicit **Exit XR** button overlaid in the fullscreen session. |
+| `AppMenu.swift`: Home button loads `homeURL` from `UserDefaults` | XR home page | Homepage / new-tab settings | **Redo.** Set the default homepage to the WebXR Browser start page (configurable). Don't patch the menu. |
+| `AppDelegate.swift`: `registerWebXRDefaultsFromSettingsBundle()`; start local `WebServerXrViewer` in dev builds | Settings defaults and the dev server | `firefox-ios/Client/Application/AppDelegate.swift` | **Redo.** Register defaults in the WebXR settings model. Start the dev server only behind the dev build flag and a setting. |
+| `Shared/UserAgent.swift` | UA token | `BrowserKit/Sources/Shared/UserAgent.swift` (`uaBitFx`, line 201) | **Redo.** Watch `FXIOS-13391`: some sites special-case the `FxiOS/` token. |
+| User-visible "Firefox" strings | Rebrand | `BrowserKit/Sources/Shared/AppName.swift` (`AppName.shortName = "Firefox"`) plus a sweep of `firefox-ios/Shared/Strings.swift` and the `Info.plist` usage strings (e.g. `NSCameraUsageDescription`) | **Redo.** |
+| *(new)* WebXR settings screen | Replaces `Settings.bundle` | `firefox-ios/Client/Frontend/Settings/Main/` (`AppSettingsTableViewController.swift`, add a `WebXR/` section) | **New.** |
+
+## 3. App glue, configuration and branding
+
+| 2020 file | Disposition |
+|---|---|
+| `Client/Application/AppDelegate+WebXRViewer.swift` | **Redo.** Defaults come from the in-app WebXR settings, not `Settings.bundle`. |
+| `Client/Application/Settings.bundle/Root.plist` | **Redo** as an in-app "WebXR" settings screen. Keys: `homeURL`, `polyfillURL` (a **user-configurable JS layer**, defaulting to bundled), `secondsInBackground` (60), `distantAnchorsDistance` (3 m), `alwaysAllowWorldSensing`, `exposeWebXRAPI`, plus debug options. |
+| `Client/Application/WebServerXrViewer.swift` | **Redo** as a dev-only option: a local GCDWebServer, or upstream's `WebServer`, serving a `Web/` folder on port 8080 for testing local JS builds. |
+| `Client/Configuration/XRViewer{,Dev}.xcconfig` | **Redo** as `WebXRBrowser{,Dev}.xcconfig`. Holds the display name, bundle ID, team and app group, and blanks every Mozilla service key (Adjust, Sentry, Glean, MLPA, Pocket, …). |
+| `Client/Entitlements/XRViewer*.entitlements`, `Extensions/Entitlements/XRViewer*.entitlements` | **Redo** with the new app group and keychain group. |
+| `XRViewer.xcscheme`, `NotificationService.xcscheme`, `Fennec*.xcscheme` edits | **Redo** as a `WebXRBrowser` scheme. The NotificationService extension is dropped along with push. |
+| `Client/Client-Bridging-Header.h` (`XRShaderTypes.h`) | **Redo** inside `XRKit`. |
+| `LaunchScreen.xib` (full-bleed splash, black background) | **Redo** with new "WebXR Browser" artwork. |
+| AppIcon / AppIcon_Beta / AppIcon_Developer, splash, favicon, tour-Welcome, ShareTo icons | **Redo.** Start from the XR Viewer artwork in `legacy-2020/files/`, re-labelled "WebXR Browser". Remove all Firefox logos, including from `firefox-ios/Client/Assets`, onboarding, the home-page wordmark and the widgets. |
+| `Client/Info.plist` (URL scheme `xrviewer`, activity type, UIFileSharing) | **Redo.** URL scheme `webxrbrowser`, activity type `com.blairmacintyre.webxrbrowser.browsing`. Camera and motion usage strings name WebXR. |
+| `Strings.swift` + `QuickActions`, `UIAlertControllerExtensions`, `TabTrayControllerV1`, `AppSettingsOptions`, `ReaderModeHandlers`, `UserActivityHandler`, `SiriShortcuts`, `MenuHelper`, `RemoteTabsPanel`, `QRCodeViewController` | **Redo.** Upstream strings now use `AppName.shortName` / `.longName` in most places, so the rebrand is mostly a matter of changing `AppName`. Then sweep for any remaining literal "Firefox" in user-visible English strings. Non-English localizations are not shipped at first. |
+| `Shared/UserAgent.swift` (`WebXRViewer/x.y` UA token) | **Redo.** Replace `FxiOS/` with `WebXRBrowser/<version>` and keep the Safari tokens, so sites see a WebKit browser. |
+| `Shared/AppConstants.swift` (telemetry off, FxA client ID) | **Redo.** Upstream reworked this. Telemetry and Mozilla services are disabled through build settings and feature flags, not by editing constants. |
+| `Push/PushConfiguration.swift` (`xrv` autopush) | **Drop.** Push is not used. |
+| `AppDelegate.swift`: Adjust and Leanplum commented out | **Redo** by disabling through the xcconfig and feature flags (Leanplum no longer exists upstream). |
+| `UnifiedTelemetry.swift` appName | **Drop.** Glean is disabled entirely. |
+| `ClientTests/MockAccount.swift`, `XCUITests/*` string tweaks, ~25 test `Info.plist` version bumps | **Drop.** Tests are adjusted to the new branding as needed. |
+| `.gitignore` (`Web/`) | **Port.** |
+| `package-lock.json` | **Drop** (incidental). |
+
+## 4. Mozilla services to disable or remove (Phase 2)
+
+Prefer build-flag or feature-flag disabling, and hiding entry points, over deleting code. That keeps upstream merges small. Delete only where linking, entitlements or App Review require it.
+
+| Service | Upstream location | Action |
+|---|---|---|
+| Firefox Accounts, Sync, send-tab, remote tabs | `RustFxA`, `Account`, `Sync`, settings/menus | Disable and hide UI. Never start the FxA state machine. |
+| Rust application-services | `MozillaRustComponents` | **Keep.** Places (history and bookmarks) and logins storage depend on it. Only the FxA and sync parts go unused. |
+| Push / autopush | `Push`, NotificationService extension | Remove the extension and APNs entitlement. Disable registration. |
+| Glean telemetry, Nimbus experiments, Remote Settings | `Telemetry`, `nimbus.fml.yaml` | Disable upload. Nimbus runs with local defaults only, and no fetch. |
+| Adjust, Sentry | `AppDelegate`, xcconfig | Disable (empty keys plus code guard). |
+| Pocket / stories, sponsored tiles (Contile/UNIFIED_ADS), Merino / Firefox Suggest | Homepage, search | Disable and hide. |
+| VPNKit | `BrowserKit/Sources/VPNKit` | Remove entry points. |
+| LLMKit, SummarizeKit, QuickAnswersKit, MLPAKit, AppAttestKit | `BrowserKit/Sources/*` | Remove entry points. LLMKit is only a client for **Mozilla's hosted LiteLLM proxy**, authenticated with Apple App Attest tied to Mozilla's bundle ID. It serves page summaries and quick answers, and has no bring-your-own-key path. |
+| WebCompatReporterKit | | Disable. |
+| Default-browser prompts, marketing onboarding, What's New, microsurveys | Onboarding | Replace with a short WebXR Browser intro, or skip. |
+| CI (Bitrise, Taskcluster) | repo root | Not used. Replaced by GitHub Actions or Xcode Cloud later. |
+
+## 5. JS layer (`../webxr-ios-js`)
+
+The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
+
+## Status
+
+| Phase | State |
+|---|---|
+| 0. Decisions | done (see above) |
+| 1. Inventory + export | this document |
+| 2. Branch, rebrand, strip services | not started |
+| 3. XRKit + native hooks | not started |
+| 4. JS rebuild | not started |
+| 5. XR UI and permissions | not started |
+| 6. Release setup | not started |

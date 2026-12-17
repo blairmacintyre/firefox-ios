@@ -1,0 +1,1683 @@
+diff --git a/.gitignore b/.gitignore
+index 1ee1dfb8f..6f53e0923 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,3 +1,6 @@
++# for the content for the embedded localhost webserver for developers
++Web
++
+ # Xcode
+ build/
+ !taskcluster/ci/build
+diff --git a/Account/Info.plist b/Account/Info.plist
+index ce200073e..17e278bda 100644
+--- a/Account/Info.plist
++++ b/Account/Info.plist
+@@ -15,7 +15,7 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>FMWK</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>18.0</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+diff --git a/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme b/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme
+index 108699d01..bf8dd9c97 100644
+--- a/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme
++++ b/Client.xcodeproj/xcshareddata/xcschemes/Fennec.xcscheme
+@@ -124,9 +124,9 @@
+       buildConfiguration = "Fennec"
+       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
++      shouldUseLaunchSchemeArgsEnv = "NO"
+       language = "en"
+-      region = "US"
+-      shouldUseLaunchSchemeArgsEnv = "NO">
++      region = "US">
+       <PreActions>
+          <ExecutionAction
+             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
+@@ -145,6 +145,15 @@
+             </ActionContent>
+          </ExecutionAction>
+       </PreActions>
++      <MacroExpansion>
++         <BuildableReference
++            BuildableIdentifier = "primary"
++            BlueprintIdentifier = "F84B21BD1A090F8100AAB793"
++            BuildableName = "Client.app"
++            BlueprintName = "Client"
++            ReferencedContainer = "container:Client.xcodeproj">
++         </BuildableReference>
++      </MacroExpansion>
+       <Testables>
+          <TestableReference
+             skipped = "YES">
+@@ -295,17 +304,6 @@
+             </BuildableReference>
+          </TestableReference>
+       </Testables>
+-      <MacroExpansion>
+-         <BuildableReference
+-            BuildableIdentifier = "primary"
+-            BlueprintIdentifier = "F84B21BD1A090F8100AAB793"
+-            BuildableName = "Client.app"
+-            BlueprintName = "Client"
+-            ReferencedContainer = "container:Client.xcodeproj">
+-         </BuildableReference>
+-      </MacroExpansion>
+-      <AdditionalOptions>
+-      </AdditionalOptions>
+    </TestAction>
+    <LaunchAction
+       buildConfiguration = "Fennec"
+@@ -316,6 +314,7 @@
+       ignoresPersistentStateOnLaunch = "NO"
+       debugDocumentVersioning = "YES"
+       debugServiceExtension = "internal"
++      enableGPUFrameCaptureMode = "3"
+       allowLocationSimulation = "YES">
+       <BuildableProductRunnable
+          runnableDebuggingMode = "0">
+@@ -339,8 +338,6 @@
+             isEnabled = "YES">
+          </EnvironmentVariable>
+       </EnvironmentVariables>
+-      <AdditionalOptions>
+-      </AdditionalOptions>
+    </LaunchAction>
+    <ProfileAction
+       buildConfiguration = "Fennec"
+diff --git a/Client.xcodeproj/xcshareddata/xcschemes/Fennec_Enterprise_XCUITests.xcscheme b/Client.xcodeproj/xcshareddata/xcschemes/Fennec_Enterprise_XCUITests.xcscheme
+index 195ee1aa1..3101814ed 100644
+--- a/Client.xcodeproj/xcshareddata/xcschemes/Fennec_Enterprise_XCUITests.xcscheme
++++ b/Client.xcodeproj/xcshareddata/xcschemes/Fennec_Enterprise_XCUITests.xcscheme
+@@ -314,6 +314,9 @@
+                <Test
+                   Identifier = "NewTabSettingsTest/testToggleOffOnAdditionalContentBookmarks()">
+                </Test>
++	       <Test
++                  Identifier = "NewTabSettingsTest/testChangeNewTabSettingsShowCustomURL()">
++               </Test>
+                <Test
+                   Identifier = "NoImageTests">
+                </Test>
+diff --git a/Client/Application/AppDelegate.swift b/Client/Application/AppDelegate.swift
+index 37dc042b6..5ae1c9418 100644
+--- a/Client/Application/AppDelegate.swift
++++ b/Client/Application/AppDelegate.swift
+@@ -122,7 +122,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UIViewControllerRestorati
+ 
+         // Set up a web server that serves us static content. Do this early so that it is ready when the UI is presented.
+         setUpWebServer(profile)
+-
++        
+         let imageStore = DiskImageStore(files: profile.files, namespace: "TabManagerScreenshots", quality: UIConstants.ScreenshotQuality)
+ 
+         // Temporary fix for Bug 1390871 - NSInvalidArgumentException: -[WKContentView menuHelperFindInPage]: unrecognized selector
+@@ -204,10 +204,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UIViewControllerRestorati
+     }
+ 
+     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++        
++        #if WEBXR
++            registerWebXRDefaultsFromSettingsBundle()
++        #endif
++        
+         // Override point for customization after application launch.
+         var shouldPerformAdditionalDelegateHandling = true
+ 
+-        adjustIntegration?.triggerApplicationDidFinishLaunchingWithOptions(launchOptions)
++        // Turn off Adjust link attribution for XR Viewer
++//        adjustIntegration?.triggerApplicationDidFinishLaunchingWithOptions(launchOptions)
+ 
+         UIScrollView.doBadSwizzleStuff()
+ 
+@@ -237,11 +243,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UIViewControllerRestorati
+         // Leanplum usersearch variable setup for onboarding research
+         _ = OnboardingUserResearch()
+         // Leanplum setup
+-
+-        if let profile = self.profile, LeanPlumClient.shouldEnable(profile: profile) {
+-            LeanPlumClient.shared.setup(profile: profile)
+-            LeanPlumClient.shared.set(enabled: true)
+-        }
++        // Turn off Leanplum marketing for XR Viewer
++        // if let profile = self.profile, LeanPlumClient.shouldEnable(profile: profile) {
++        //     LeanPlumClient.shared.setup(profile: profile)
++        //     LeanPlumClient.shared.set(enabled: true)
++        // }
+ 
+         if #available(iOS 13.0, *) {
+             BGTaskScheduler.shared.register(forTaskWithIdentifier: "org.mozilla.ios.sync.part1", using: DispatchQueue.global()) { task in
+@@ -277,9 +283,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UIViewControllerRestorati
+             }
+         }
+ 
++        #if XRVIEWERDEV
++             let server = WebServerXrViewer.sharedInstance
++             do {
++                 try server.start()
++             } catch let err as NSError {
++                 print("Error: Unable to start Local WebServer in WebXR Viewer \(err)")
++             }
++        #endif
++
+         return shouldPerformAdditionalDelegateHandling
+     }
+-
++    
+     func application(_ application: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+         guard let routerpath = NavigationPath(url: url) else {
+             return false
+diff --git a/Client/Application/LaunchScreen.xib b/Client/Application/LaunchScreen.xib
+index 1f87a932e..c6403aaeb 100644
+--- a/Client/Application/LaunchScreen.xib
++++ b/Client/Application/LaunchScreen.xib
+@@ -1,34 +1,39 @@
+-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+-<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="7706" systemVersion="14E26a" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES">
++<?xml version="1.0" encoding="UTF-8"?>
++<document type="com.apple.InterfaceBuilder3.CocoaTouch.XIB" version="3.0" toolsVersion="15702" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" launchScreen="YES" useTraitCollections="YES" colorMatched="YES">
++    <device id="retina5_9" orientation="portrait" appearance="light"/>
+     <dependencies>
+-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="7703"/>
++        <deployment identifier="iOS"/>
++        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="15704"/>
++        <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
+     </dependencies>
+     <objects>
+         <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
+         <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+         <view contentMode="scaleToFill" id="iN0-l3-epB">
+-            <rect key="frame" x="0.0" y="0.0" width="480" height="480"/>
++            <rect key="frame" x="0.0" y="0.0" width="287" height="480"/>
+             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+             <subviews>
+-                <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="splash" translatesAutoresizingMaskIntoConstraints="NO" id="8jg-1f-0sB">
+-                    <rect key="frame" x="175" y="175" width="130" height="130"/>
+-                    <constraints>
+-                        <constraint firstAttribute="width" constant="130" id="V8U-lj-86g"/>
+-                        <constraint firstAttribute="height" constant="130" id="eV3-E9-QZk"/>
+-                    </constraints>
++                <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="splashHorizontal" translatesAutoresizingMaskIntoConstraints="NO" id="8jg-1f-0sB">
++                    <rect key="frame" x="0.0" y="0.0" width="287" height="480"/>
++                    <variation key="heightClass=regular-widthClass=compact" image="splashVertical"/>
+                 </imageView>
+             </subviews>
+-            <color key="backgroundColor" systemColor="systemBackgroundColor" cocoaTouchSystemColor="whiteColor"/>
++            <color key="backgroundColor" white="0.0" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+             <constraints>
++                <constraint firstItem="8jg-1f-0sB" firstAttribute="top" secondItem="iN0-l3-epB" secondAttribute="top" id="CWl-RQ-Zjn"/>
+                 <constraint firstItem="8jg-1f-0sB" firstAttribute="centerY" secondItem="iN0-l3-epB" secondAttribute="centerY" id="ITK-hU-DwR"/>
++                <constraint firstItem="8jg-1f-0sB" firstAttribute="leading" secondItem="iN0-l3-epB" secondAttribute="leading" id="YPF-TK-qsg"/>
++                <constraint firstAttribute="trailing" secondItem="8jg-1f-0sB" secondAttribute="trailing" id="e6U-9J-NkT"/>
++                <constraint firstAttribute="bottom" secondItem="8jg-1f-0sB" secondAttribute="bottom" id="gNL-rF-1Is"/>
+                 <constraint firstItem="8jg-1f-0sB" firstAttribute="centerX" secondItem="iN0-l3-epB" secondAttribute="centerX" id="grm-jt-xY2"/>
+             </constraints>
+             <nil key="simulatedStatusBarMetrics"/>
+             <freeformSimulatedSizeMetrics key="simulatedDestinationMetrics"/>
+-            <point key="canvasLocation" x="404" y="445"/>
++            <point key="canvasLocation" x="263.04347826086956" y="444.64285714285711"/>
+         </view>
+     </objects>
+     <resources>
+-        <image name="splash" width="400" height="390"/>
++        <image name="splashHorizontal" width="1104" height="621"/>
++        <image name="splashVertical" width="621" height="1104"/>
+     </resources>
+ </document>
+diff --git a/Client/Application/LeanplumIntegration.swift b/Client/Application/LeanplumIntegration.swift
+index a178dc9c4..d107a0d2d 100644
+--- a/Client/Application/LeanplumIntegration.swift
++++ b/Client/Application/LeanplumIntegration.swift
+@@ -29,7 +29,7 @@ private struct LPMessage {
+ 
+     // These defaults are not localized and will be overridden through Leanplum
+     static let DefaultAskToAskTitle = "Firefox Sync Requires Push"
+-    static let DefaultAskToAskMessage = "Firefox will stay in sync faster with Push Notifications enabled."
++    static let DefaultAskToAskMessage = "XRViewer will stay in sync faster with Push Notifications enabled."
+     static let DefaultOkButtonText = "Enable Push"
+     static let DefaultLaterButtonText = "Don’t Enable"
+ }
+diff --git a/Client/Application/QuickActions.swift b/Client/Application/QuickActions.swift
+index e3f8f9cd2..d4155da06 100644
+--- a/Client/Application/QuickActions.swift
++++ b/Client/Application/QuickActions.swift
+@@ -40,7 +40,7 @@ class QuickActions: NSObject {
+     static let TabTitleKey = "title"
+ 
+     fileprivate let lastBookmarkTitle = NSLocalizedString("Open Last Bookmark", tableName: "3DTouchActions", comment: "String describing the action of opening the last added bookmark from the home screen Quick Actions via 3D Touch")
+-    fileprivate let _lastTabTitle = NSLocalizedString("Open Last Tab", tableName: "3DTouchActions", comment: "String describing the action of opening the last tab sent to Firefox from the home screen Quick Actions via 3D Touch")
++    fileprivate let _lastTabTitle = NSLocalizedString("Open Last Tab", tableName: "3DTouchActions", comment: "String describing the action of opening the last tab sent to XRViewer from the home screen Quick Actions via 3D Touch")
+ 
+     static var sharedInstance = QuickActions()
+ 
+diff --git a/Client/Application/Settings.bundle/Root.plist b/Client/Application/Settings.bundle/Root.plist
+index f1b68b94e..ec057d08f 100644
+--- a/Client/Application/Settings.bundle/Root.plist
++++ b/Client/Application/Settings.bundle/Root.plist
+@@ -6,6 +6,98 @@
+ 	<string>Root</string>
+ 	<key>PreferenceSpecifiers</key>
+ 	<array>
++		<dict>
++			<key>Type</key>
++			<string>PSTextFieldSpecifier</string>
++			<key>Title</key>
++			<string>Home URL</string>
++			<key>Key</key>
++			<string>homeURL</string>
++			<key>DefaultValue</key>
++			<string>https://webxr-ios.webxrexperiments.com/splash.html</string>
++			<key>IsSecure</key>
++			<false/>
++			<key>KeyboardType</key>
++			<string>URL</string>
++			<key>AutocapitalizationType</key>
++			<string>None</string>
++			<key>AutocorrectionType</key>
++			<string>No</string>
++		</dict>
++		<dict>
++			<key>Type</key>
++			<string>PSTextFieldSpecifier</string>
++			<key>Title</key>
++			<string>WebXR Polyfill URL</string>
++			<key>Key</key>
++			<string>polyfillURL</string>
++			<key>DefaultValue</key>
++			<string>https://webxr-ios.webxrexperiments.com/dist/webxr-2.0.js</string>
++			<key>IsSecure</key>
++			<false/>
++			<key>KeyboardType</key>
++			<string>URL</string>
++			<key>AutocapitalizationType</key>
++			<string>None</string>
++			<key>AutocorrectionType</key>
++			<string>No</string>
++		</dict>
++		<dict>
++			<key>Type</key>
++			<string>PSTextFieldSpecifier</string>
++			<key>Title</key>
++			<string>ARKit Shutdown Delay (seconds)</string>
++			<key>Key</key>
++			<string>secondsInBackground</string>
++			<key>DefaultValue</key>
++			<string>60</string>
++			<key>IsSecure</key>
++			<false/>
++			<key>KeyboardType</key>
++			<string>NumberPad</string>
++			<key>AutocapitalizationType</key>
++			<string>None</string>
++			<key>AutocorrectionType</key>
++			<string>No</string>
++		</dict>
++		<dict>
++			<key>Type</key>
++			<string>PSTextFieldSpecifier</string>
++			<key>Title</key>
++			<string>Anchor retention threshold (meters)</string>
++			<key>Key</key>
++			<string>distantAnchorsDistance</string>
++			<key>DefaultValue</key>
++			<string>3</string>
++			<key>IsSecure</key>
++			<false/>
++			<key>KeyboardType</key>
++			<string>NumberPad</string>
++			<key>AutocapitalizationType</key>
++			<string>None</string>
++			<key>AutocorrectionType</key>
++			<string>No</string>
++		</dict>
++		<dict>
++			<key>Type</key>
++			<string>PSToggleSwitchSpecifier</string>
++			<key>Title</key>
++			<string>Always Allow World Sensing</string>
++			<key>Key</key>
++			<string>alwaysAllowWorldSensing</string>
++			<key>DefaultValue</key>
++			<false/>
++		</dict>
++		<dict>
++			<key>Type</key>
++			<string>PSToggleSwitchSpecifier</string>
++			<key>Title</key>
++			<string>Expose WebXR API (restart required)</string>
++			<key>Key</key>
++			<string>exposeWebXRAPI</string>
++			<key>DefaultValue</key>
++			<true/>
++		</dict>
+ 		<dict>
+ 			<key>Type</key>
+ 			<string>PSGroupSpecifier</string>
+diff --git a/Client/Client-Bridging-Header.h b/Client/Client-Bridging-Header.h
+index 60fd9c964..99fb8a6dd 100644
+--- a/Client/Client-Bridging-Header.h
++++ b/Client/Client-Bridging-Header.h
+@@ -12,4 +12,8 @@
+ #import "Shared-Bridging-Header.h"
+ #import "Storage-Bridging-Header.h"
+ 
++#if WEBXR
++#import "XRShaderTypes.h"
++#endif
++
+ #endif
+diff --git a/Client/Configuration/Fennec.enterprise.xcconfig b/Client/Configuration/Fennec.enterprise.xcconfig
+index f453ef0b4..1763a652b 100644
+--- a/Client/Configuration/Fennec.enterprise.xcconfig
++++ b/Client/Configuration/Fennec.enterprise.xcconfig
+@@ -2,7 +2,7 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-MOZ_BUNDLE_DISPLAY_NAME = Fennec
++MOZ_BUNDLE_DISPLAY_NAME = XRViewer
+ 
+ // Bundle Identifier
+ MOZ_BUNDLE_ID = org.mozilla.ios.FennecEnterprise
+diff --git a/Client/Configuration/Fennec.xcconfig b/Client/Configuration/Fennec.xcconfig
+index b3107a6a5..cca839083 100644
+--- a/Client/Configuration/Fennec.xcconfig
++++ b/Client/Configuration/Fennec.xcconfig
+@@ -2,7 +2,7 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-MOZ_BUNDLE_DISPLAY_NAME = Fennec ($(USER))
++MOZ_BUNDLE_DISPLAY_NAME = XRViewer
+ 
+ // Bundle Identifier
+ MOZ_BUNDLE_ID = org.mozilla.ios.Fennec
+diff --git a/Client/Configuration/Firefox.xcconfig b/Client/Configuration/Firefox.xcconfig
+index 8d97be9df..db94d39d9 100644
+--- a/Client/Configuration/Firefox.xcconfig
++++ b/Client/Configuration/Firefox.xcconfig
+@@ -2,7 +2,7 @@
+ // License, v. 2.0. If a copy of the MPL was not distributed with this
+ // file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-MOZ_BUNDLE_DISPLAY_NAME = Firefox
++MOZ_BUNDLE_DISPLAY_NAME = XRViewer
+ 
+ // Bundle Identifier
+ MOZ_BUNDLE_ID = org.mozilla.ios.Firefox
+diff --git a/Client/Extensions/UIAlertControllerExtensions.swift b/Client/Extensions/UIAlertControllerExtensions.swift
+index 65d54c396..95f29cc39 100644
+--- a/Client/Extensions/UIAlertControllerExtensions.swift
++++ b/Client/Extensions/UIAlertControllerExtensions.swift
+@@ -26,7 +26,7 @@ extension UIAlertController {
+         dontSendCallback: @escaping UIAlertActionCallback) -> UIAlertController {
+ 
+         let alert = UIAlertController(
+-            title: NSLocalizedString("Oops! Firefox crashed", comment: "Title for prompt displayed to user after the app crashes"),
++            title: NSLocalizedString("Oops! XRViewer crashed", comment: "Title for prompt displayed to user after the app crashes"),
+             message: NSLocalizedString("Send a crash report so Mozilla can fix the problem?", comment: "Message displayed in the crash dialog above the buttons used to select when sending reports"),
+             preferredStyle: .alert
+         )
+@@ -67,7 +67,7 @@ extension UIAlertController {
+     class func restoreTabsAlert(okayCallback: @escaping UIAlertActionCallback, noCallback: @escaping UIAlertActionCallback) -> UIAlertController {
+         let alert = UIAlertController(
+             title: NSLocalizedString("Well, this is embarrassing.", comment: "Restore Tabs Prompt Title"),
+-            message: NSLocalizedString("Looks like Firefox crashed previously. Would you like to restore your tabs?", comment: "Restore Tabs Prompt Description"),
++            message: NSLocalizedString("Looks like XRViewer crashed previously. Would you like to restore your tabs?", comment: "Restore Tabs Prompt Description"),
+             preferredStyle: .alert
+         )
+ 
+diff --git a/Client/Frontend/Browser/BrowserViewController.swift b/Client/Frontend/Browser/BrowserViewController.swift
+index 803b91dc1..e5eb025f6 100644
+--- a/Client/Frontend/Browser/BrowserViewController.swift
++++ b/Client/Frontend/Browser/BrowserViewController.swift
+@@ -148,6 +148,13 @@ class BrowserViewController: UIViewController {
+ 
+         dismissVisibleMenus()
+ 
++        #if WEBXR
++        if let tab = tabManager.selectedTab,
++            let arkController = tab.arkController {
++            arkController.viewWillTransition(to: size)
++        }
++        #endif
++        
+         coordinator.animate(alongsideTransition: { context in
+             self.scrollController.updateMinimumZoom()
+             self.topTabsViewController?.scrollToCurrentTab(false, centerCell: false)
+diff --git a/Client/Frontend/Browser/BrowserViewController/BrowserViewController+WebViewDelegates.swift b/Client/Frontend/Browser/BrowserViewController/BrowserViewController+WebViewDelegates.swift
+index 784fc62a8..f41d6f803 100644
+--- a/Client/Frontend/Browser/BrowserViewController/BrowserViewController+WebViewDelegates.swift
++++ b/Client/Frontend/Browser/BrowserViewController/BrowserViewController+WebViewDelegates.swift
+@@ -295,6 +295,13 @@ extension BrowserViewController: WKNavigationDelegate {
+                 hideReaderModeBar(animated: false)
+             }
+         }
++        
++        #if WEBXR
++        if let tab = tabManager.selectedTab {
++            tab.webController?.onStartLoad?()
++        }
++        #endif
++        
+     }
+ 
+     // Recognize an Apple Maps URL. This will trigger the native app. But only if a search query is present. Otherwise
+diff --git a/Client/Frontend/Browser/QRCodeViewController.swift b/Client/Frontend/Browser/QRCodeViewController.swift
+index c95659a5b..d3e499956 100644
+--- a/Client/Frontend/Browser/QRCodeViewController.swift
++++ b/Client/Frontend/Browser/QRCodeViewController.swift
+@@ -125,7 +125,7 @@ class QRCodeViewController: UIViewController {
+         shapeLayer.path = rectPath.cgPath
+         maskView.layer.mask = shapeLayer
+     }
+-
++    
+     private func setupConstraints() {
+         maskView.snp.remakeConstraints { (make) in
+             make.edges.equalTo(view)
+diff --git a/Client/Frontend/Browser/Tab.swift b/Client/Frontend/Browser/Tab.swift
+index 5f2955ec4..c5ec7f98f 100644
+--- a/Client/Frontend/Browser/Tab.swift
++++ b/Client/Frontend/Browser/Tab.swift
+@@ -9,6 +9,10 @@ import Shared
+ import SwiftyJSON
+ import XCGLogger
+ 
++#if WEBXR
++import ARKit
++#endif
++
+ fileprivate var debugTabCount = 0
+ 
+ func mostRecentTab(inTabs tabs: [Tab]) -> Tab? {
+@@ -188,8 +192,20 @@ class Tab: NSObject {
+     /// tab instance, queue it for later until we become foregrounded.
+     fileprivate var alertQueue = [JSAlertInfo]()
+ 
+-    weak var browserViewController: BrowserViewController?
+-
++    weak var browserViewController:BrowserViewController?
++    
++    #if WEBXR
++    lazy var stateController: AppStateController = AppStateController(state: AppState.defaultState())
++    var arkController: ARKController?
++    var webController: WebController?
++    var messageController: MessageController?
++//    var overlayController: UIOverlayController?
++//    private var animator: Animator?
++    var deferredHitTest: (Int, CGFloat, CGFloat, ResultArrayBlock)? = nil
++    var timerSessionRunningInBackground: Timer?
++    var savedRender: Block? = nil
++    #endif
++    
+     init(bvc: BrowserViewController, configuration: WKWebViewConfiguration, isPrivate: Bool = false) {
+         self.configuration = configuration
+         self.nightMode = false
+@@ -243,7 +259,17 @@ class Tab: NSObject {
+         if webView == nil {
+             configuration.userContentController = WKUserContentController()
+             configuration.allowsInlineMediaPlayback = true
+-            let webView = TabWebView(frame: .zero, configuration: configuration)
++            
++            #if WEBXR
++                let tmpView = setupWebXRWebView()
++                guard let webView = tmpView else {
++                    print("Unable to grab webController webView")
++                    return
++                }
++            #else
++              let webView = TabWebView(frame: .zero, configuration: configuration)
++            #endif
++            
+             webView.delegate = self
+ 
+             webView.accessibilityLabel = NSLocalizedString("Web content", comment: "Accessibility label for the main web content view")
+@@ -255,16 +281,18 @@ class Tab: NSObject {
+                 webView.allowsLinkPreview = false
+             }
+ 
++            #if !WEBXR
+             // Night mode enables this by toggling WKWebView.isOpaque, otherwise this has no effect.
+             webView.backgroundColor = .black
+-
++            #endif
++            
+             // Turning off masking allows the web content to flow outside of the scrollView's frame
+             // which allows the content appear beneath the toolbars in the BrowserViewController
+             webView.scrollView.layer.masksToBounds = false
+             webView.navigationDelegate = navigationDelegate
+ 
+             restore(webView)
+-
++            
+             self.webView = webView
+             self.webView?.addObserver(self, forKeyPath: KVOConstants.URL.rawValue, options: .new, context: nil)
+             UserScriptManager.shared.injectUserScriptsIntoTab(self, nightMode: nightMode, noImageMode: noImageMode)
+@@ -422,10 +450,16 @@ class Tab: NSObject {
+     }
+ 
+     func goBack() {
++        if browserViewController?.webViewContainer.subviews.count ?? 1 > 1 {
++            browserViewController?.webViewContainer.subviews[0].removeFromSuperview()
++        }
+         _ = webView?.goBack()
+     }
+ 
+     func goForward() {
++        if browserViewController?.webViewContainer.subviews.count ?? 1 > 1 {
++            browserViewController?.webViewContainer.subviews[0].removeFromSuperview()
++        }
+         _ = webView?.goForward()
+     }
+ 
+@@ -434,7 +468,12 @@ class Tab: NSObject {
+     }
+ 
+     @discardableResult func loadRequest(_ request: URLRequest) -> WKNavigation? {
++        if browserViewController?.webViewContainer.subviews.count ?? 1 > 1 {
++            browserViewController?.webViewContainer.subviews[0].removeFromSuperview()
++        }
++        
+         if let webView = webView {
++            stateController.setWebXR(false)
+             // Convert about:reader?url=http://example.com URLs to local ReaderMode URLs
+             if let url = request.url, let syncedReaderModeURL = url.decodeReaderModeURL, let localReaderModeURL = syncedReaderModeURL.encodeReaderModeURL(WebServer.sharedInstance.baseReaderModeURL()) {
+                 let readerModeRequest = PrivilegedRequest(url: localReaderModeURL) as URLRequest
+@@ -445,7 +484,17 @@ class Tab: NSObject {
+             if let url = request.url, url.isFileURL, request.isPrivileged {
+                 return webView.loadFileURL(url, allowingReadAccessTo: url)
+             }
+-
++            if UserDefaults.standard.bool(forKey: Constant.exposeWebXRAPIKey()) {
++                if let webView = self.webView,
++                    let path = Bundle.main.path(forResource: "webxrShim", ofType: "js"),
++                    var source = try? String(contentsOfFile: path)
++                {
++                    let polyfillURL = UserDefaults.standard.string(forKey: Constant.polyfillURLKey()) ?? "https://webxr-ios.webxrexperiments.com/dist/webxr-2.0.js"
++                    source = "{ const REALAPI_URL = '\(polyfillURL)'; " + source
++                    let userScript = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
++                    webView.configuration.userContentController.addUserScript(userScript)
++                }
++            }
+             return webView.load(request)
+         }
+         return nil
+@@ -456,6 +505,12 @@ class Tab: NSObject {
+     }
+ 
+     func reload() {
++        if browserViewController?.webViewContainer.subviews.count ?? 1 > 1 {
++            browserViewController?.webViewContainer.subviews[0].removeFromSuperview()
++        }
++        
++        stateController.setWebXR(false)
++        
+         // If the current page is an error page, and the reload button is tapped, load the original URL
+         if let url = webView?.url, let internalUrl = InternalURL(url), let page = internalUrl.originalURLFromErrorPage {
+             webView?.replaceLocation(with: page)
+diff --git a/Client/Frontend/Browser/TabScrollController.swift b/Client/Frontend/Browser/TabScrollController.swift
+index d405c4d89..5c69ca553 100644
+--- a/Client/Frontend/Browser/TabScrollController.swift
++++ b/Client/Frontend/Browser/TabScrollController.swift
+@@ -81,6 +81,8 @@ class TabScrollingController: NSObject {
+     fileprivate var lastContentOffset: CGFloat = 0
+     fileprivate var scrollDirection: ScrollDirection = .down
+     fileprivate var toolbarState: ToolbarState = .visible
++    
++    fileprivate var xr: Bool? { return tab?.stateController.state.webXR }
+ 
+     override init() {
+         super.init()
+@@ -122,7 +124,7 @@ class TabScrollingController: NSObject {
+ 
+     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+         if keyPath == "contentSize" {
+-            if !checkScrollHeightIsLargeEnoughForScrolling() && !toolbarsShowing {
++            if !checkScrollHeightIsLargeEnoughForScrolling() && !toolbarsShowing && !(xr ?? false) {
+                 showToolbars(animated: true, completion: nil)
+             }
+         }
+diff --git a/Client/Frontend/Browser/TabTrayControllerV1.swift b/Client/Frontend/Browser/TabTrayControllerV1.swift
+index 1d4cf3162..cdae334a2 100644
+--- a/Client/Frontend/Browser/TabTrayControllerV1.swift
++++ b/Client/Frontend/Browser/TabTrayControllerV1.swift
+@@ -895,7 +895,7 @@ fileprivate class EmptyPrivateTabsView: UIView {
+ 
+         titleLabel.text =  NSLocalizedString("Private Browsing",
+             tableName: "PrivateBrowsing", comment: "Title displayed for when there are no open tabs while in private mode")
+-        descriptionLabel.text = NSLocalizedString("Firefox won’t remember any of your history or cookies, but new bookmarks will be saved.",
++        descriptionLabel.text = NSLocalizedString("XRViewer won’t remember any of your history or cookies, but new bookmarks will be saved.",
+             tableName: "PrivateBrowsing", comment: "Description text displayed when there are no open tabs while in private mode")
+ 
+         addSubview(titleLabel)
+diff --git a/Client/Frontend/Extensions/SiriShortcuts.swift b/Client/Frontend/Extensions/SiriShortcuts.swift
+index 1255ee669..605733fa3 100644
+--- a/Client/Frontend/Extensions/SiriShortcuts.swift
++++ b/Client/Frontend/Extensions/SiriShortcuts.swift
+@@ -10,7 +10,7 @@ import Shared
+ @available(iOS 12.0, *)
+ class SiriShortcuts {
+     enum activityType: String {
+-        case openURL = "org.mozilla.ios.Firefox.newTab"
++        case openURL = "org.mozilla.ios.XRViewer.newTab"
+     }
+ 
+     func getActivity(for type: activityType) -> NSUserActivity? {
+diff --git a/Client/Frontend/Library/RemoteTabsPanel.swift b/Client/Frontend/Library/RemoteTabsPanel.swift
+index abfc3d07b..1294db1d1 100644
+--- a/Client/Frontend/Library/RemoteTabsPanel.swift
++++ b/Client/Frontend/Library/RemoteTabsPanel.swift
+@@ -106,7 +106,7 @@ enum RemoteTabsError {
+         case .noClients:
+             return Strings.EmptySyncedTabsPanelNullStateDescription
+         case .noTabs:
+-            return NSLocalizedString("You don’t have any tabs open in Firefox on your other devices.", comment: "Error message in the remote tabs panel")
++            return NSLocalizedString("You don’t have any tabs open in XRViewer on your other devices.", comment: "Error message in the remote tabs panel")
+         case .failedToSync:
+             return NSLocalizedString("There was a problem accessing tabs from your other devices. Try again in a few moments.", comment: "Error message in the remote tabs panel")
+         }
+diff --git a/Client/Frontend/Reader/ReaderModeHandlers.swift b/Client/Frontend/Reader/ReaderModeHandlers.swift
+index f5aef0a4b..2fcbc2de0 100644
+--- a/Client/Frontend/Reader/ReaderModeHandlers.swift
++++ b/Client/Frontend/Reader/ReaderModeHandlers.swift
+@@ -64,11 +64,11 @@ struct ReaderModeHandlers {
+                                 let readerViewLoading = try NSMutableString(contentsOfFile: readerViewLoadingPath, encoding: String.Encoding.utf8.rawValue)
+                                 readerViewLoading.replaceOccurrences(of: "%ORIGINAL-URL%", with: url.absoluteString,
+                                     options: .literal, range: NSRange(location: 0, length: readerViewLoading.length))
+-                                readerViewLoading.replaceOccurrences(of: "%LOADING-TEXT%", with: NSLocalizedString("Loading content…", comment: "Message displayed when the reader mode page is loading. This message will appear only when sharing to Firefox reader mode from another app."),
++                                readerViewLoading.replaceOccurrences(of: "%LOADING-TEXT%", with: NSLocalizedString("Loading content…", comment: "Message displayed when the reader mode page is loading. This message will appear only when sharing to XRViewer reader mode from another app."),
+                                     options: .literal, range: NSRange(location: 0, length: readerViewLoading.length))
+-                                readerViewLoading.replaceOccurrences(of: "%LOADING-FAILED-TEXT%", with: NSLocalizedString("The page could not be displayed in Reader View.", comment: "Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to Firefox reader mode from another app."),
++                                readerViewLoading.replaceOccurrences(of: "%LOADING-FAILED-TEXT%", with: NSLocalizedString("The page could not be displayed in Reader View.", comment: "Message displayed when the reader mode page could not be loaded. This message will appear only when sharing to XRViewer reader mode from another app."),
+                                     options: .literal, range: NSRange(location: 0, length: readerViewLoading.length))
+-                                readerViewLoading.replaceOccurrences(of: "%LOAD-ORIGINAL-TEXT%", with: NSLocalizedString("Load original page", comment: "Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to Firefox reader mode from another app."),
++                                readerViewLoading.replaceOccurrences(of: "%LOAD-ORIGINAL-TEXT%", with: NSLocalizedString("Load original page", comment: "Link for going to the non-reader page when the reader view could not be loaded. This message will appear only when sharing to XRViewer reader mode from another app."),
+                                     options: .literal, range: NSRange(location: 0, length: readerViewLoading.length))
+                                 return GCDWebServerDataResponse(html: readerViewLoading as String)
+                             } catch _ {
+diff --git a/Client/Frontend/Settings/AppSettingsOptions.swift b/Client/Frontend/Settings/AppSettingsOptions.swift
+index e5564d0f4..07e0431e8 100644
+--- a/Client/Frontend/Settings/AppSettingsOptions.swift
++++ b/Client/Frontend/Settings/AppSettingsOptions.swift
+@@ -607,7 +607,7 @@ class VersionSetting: Setting {
+     }
+ 
+     override var title: NSAttributedString? {
+-        return NSAttributedString(string: String(format: NSLocalizedString("Version %@ (%@)", comment: "Version number of Firefox shown in settings"),  VersionSetting.appVersion, VersionSetting.appBuildNumber), attributes: [NSAttributedString.Key.foregroundColor: UIColor.theme.tableView.rowText])
++        return NSAttributedString(string: String(format: NSLocalizedString("Version %@ (%@)", comment: "Version number of XRViewer shown in settings"),  VersionSetting.appVersion, VersionSetting.appBuildNumber), attributes: [NSAttributedString.Key.foregroundColor: UIColor.theme.tableView.rowText])
+     }
+     
+     public static var appVersion: String {
+@@ -907,7 +907,7 @@ class ClearPrivateDataSetting: Setting {
+ 
+ class PrivacyPolicySetting: Setting {
+     override var title: NSAttributedString? {
+-        return NSAttributedString(string: NSLocalizedString("Privacy Policy", comment: "Show Firefox Browser Privacy Policy page from the Privacy section in the settings. See https://www.mozilla.org/privacy/firefox/"), attributes: [NSAttributedString.Key.foregroundColor: UIColor.theme.tableView.rowText])
++        return NSAttributedString(string: NSLocalizedString("Privacy Policy", comment: "Show XRViewer Browser Privacy Policy page from the Privacy section in the settings. See https://www.mozilla.org/privacy/firefox/"), attributes: [NSAttributedString.Key.foregroundColor: UIColor.theme.tableView.rowText])
+     }
+ 
+     override var url: URL? {
+diff --git a/Client/Frontend/Strings.swift b/Client/Frontend/Strings.swift
+index 850767e4b..afd294b25 100644
+--- a/Client/Frontend/Strings.swift
++++ b/Client/Frontend/Strings.swift
+@@ -109,7 +109,7 @@ extension Strings {
+     public static let SettingsDeleteWebsiteSearchButton = NSLocalizedString("Settings.WebsiteData.ButtonDelete", value: "Delete", comment: "Button to delete website in search results")
+     public static let SettingsDoneWebsiteSearchButton = NSLocalizedString("Settings.WebsiteData.ButtonDone", value: "Done", comment: "Button to exit edit website search results")
+     public static let SettingsDisconnectSyncAlertTitle = NSLocalizedString("Settings.Disconnect.Title", value: "Disconnect Sync?", comment: "Title of the alert when prompting the user asking to disconnect.")
+-    public static let SettingsDisconnectSyncAlertBody = NSLocalizedString("Settings.Disconnect.Body", value: "Firefox will stop syncing with your account, but won’t delete any of your browsing data on this device.", comment: "Body of the alert when prompting the user asking to disconnect.")
++    public static let SettingsDisconnectSyncAlertBody = NSLocalizedString("Settings.Disconnect.Body", value: "XRViewer will stop syncing with your account, but won’t delete any of your browsing data on this device.", comment: "Body of the alert when prompting the user asking to disconnect.")
+     public static let SettingsDisconnectSyncButton = NSLocalizedString("Settings.Disconnect.Button", value: "Disconnect Sync", comment: "Button displayed at the bottom of settings page allowing users to Disconnect from FxA")
+     public static let SettingsDisconnectCancelAction = NSLocalizedString("Settings.Disconnect.CancelButton", value: "Cancel", comment: "Cancel action button in alert when user is prompted for disconnect")
+     public static let SettingsDisconnectDestructiveAction = NSLocalizedString("Settings.Disconnect.DestructiveButton", value: "Disconnect", comment: "Destructive action button in alert when user is prompted for disconnect")
+@@ -125,7 +125,7 @@ extension Strings {
+     public static let ErrorPagesAdvancedButton = NSLocalizedString("ErrorPages.Advanced.Button", value: "Advanced", comment: "Label for button to perform advanced actions on the error page")
+     public static let ErrorPagesAdvancedWarning1 = NSLocalizedString("ErrorPages.AdvancedWarning1.Text", value: "Warning: we can’t confirm your connection to this website is secure.", comment: "Warning text when clicking the Advanced button on error pages")
+     public static let ErrorPagesAdvancedWarning2 = NSLocalizedString("ErrorPages.AdvancedWarning2.Text", value: "It may be a misconfiguration or tampering by an attacker. Proceed if you accept the potential risk.", comment: "Additional warning text when clicking the Advanced button on error pages")
+-    public static let ErrorPagesCertWarningDescription = NSLocalizedString("ErrorPages.CertWarning.Description", value: "The owner of %@ has configured their website improperly. To protect your information from being stolen, Firefox has not connected to this website.", comment: "Warning text on the certificate error page")
++    public static let ErrorPagesCertWarningDescription = NSLocalizedString("ErrorPages.CertWarning.Description", value: "The owner of %@ has configured their website improperly. To protect your information from being stolen, XRViewer has not connected to this website.", comment: "Warning text on the certificate error page")
+     public static let ErrorPagesCertWarningTitle = NSLocalizedString("ErrorPages.CertWarning.Title", value: "This Connection is Untrusted", comment: "Title on the certificate error page")
+     public static let ErrorPagesGoBackButton = NSLocalizedString("ErrorPages.GoBack.Button", value: "Go Back", comment: "Label for button to go back from the error page")
+     public static let ErrorPagesVisitOnceButton = NSLocalizedString("ErrorPages.VisitOnce.Button", value: "Visit site anyway", comment: "Button label to temporarily continue to the site from the certificate error page")
+@@ -161,7 +161,7 @@ extension Strings {
+     public static let RecentlyClosedTabsButtonTitle = NSLocalizedString("HistoryPanel.RecentlyClosedTabsButton.Title", value: "Recently Closed", comment: "Title for the Recently Closed button in the History Panel")
+     public static let RecentlyClosedTabsPanelTitle = NSLocalizedString("RecentlyClosedTabsPanel.Title", value: "Recently Closed", comment: "Title for the Recently Closed Tabs Panel")
+     public static let HistoryPanelClearHistoryButtonTitle = NSLocalizedString("HistoryPanel.ClearHistoryButtonTitle", value: "Clear Recent History…", comment: "Title for button in the history panel to clear recent history")
+-    public static let FirefoxHomePage = NSLocalizedString("Firefox.HomePage.Title", value: "Firefox Home Page", comment: "Title for firefox about:home page in tab history list")
++    public static let FirefoxHomePage = NSLocalizedString("Firefox.HomePage.Title", value: "XRViewer Home Page", comment: "Title for XRViewer about:home page in tab history list")
+ }
+ 
+ // Clear recent history action menu
+@@ -260,7 +260,7 @@ extension Strings {
+     public static let FxAResendEmail = NSLocalizedString("FxA.ResendEmail", value: "Resend Email", comment: "Button label to resend email")
+     public static let FxAAccountVerifyEmail = NSLocalizedString("Verify your email address", comment: "Text message in the settings table view")
+     public static let FxAAccountVerifyPassword = NSLocalizedString("Enter your password to connect", comment: "Text message in the settings table view")
+-    public static let FxAAccountUpgradeFirefox = NSLocalizedString("Upgrade Firefox to connect", comment: "Text message in the settings table view")
++    public static let FxAAccountUpgradeFirefox = NSLocalizedString("Upgrade XRViewer to connect", comment: "Text message in the settings table view")
+ }
+ 
+ //Hotkey Titles
+@@ -289,7 +289,7 @@ extension Strings {
+     public static let SettingsNewTabTitle = NSLocalizedString("Settings.NewTab.Title", value: "New Tab", comment: "Title displayed in header of the setting panel.")
+     public static let NewTabSectionNameFooter =
+         NSLocalizedString("Settings.NewTab.TopSectionNameFooter", value: "Choose what to load when opening a new tab", comment: "Footer at the bottom of the New Tab screen after entering New Tab in settings")
+-    public static let SettingsNewTabTopSites = NSLocalizedString("Settings.NewTab.Option.FirefoxHome", value: "Firefox Home", comment: "Option in settings to show Firefox Home when you open a new tab")
++    public static let SettingsNewTabTopSites = NSLocalizedString("Settings.NewTab.Option.FirefoxHome", value: "XRViewer Home", comment: "Option in settings to show XRViewer Home when you open a new tab")
+     public static let SettingsNewTabBookmarks = NSLocalizedString("Settings.NewTab.Option.Bookmarks", value: "Bookmarks", comment: "Option in settings to show bookmarks when you open a new tab")
+     public static let SettingsNewTabHistory = NSLocalizedString("Settings.NewTab.Option.History", value: "History", comment: "Option in settings to show history when you open a new tab")
+     public static let SettingsNewTabReadingList = NSLocalizedString("Settings.NewTab.Option.ReadingList", value: "Show your Reading List", comment: "Option in settings to show reading list when you open a new tab")
+@@ -302,7 +302,7 @@ extension Strings {
+     public static let SettingsNewTabPocketFooter = NSLocalizedString("Settings.NewTab.Option.PocketFooter", value: "Great content from around the web.", comment: "Footer caption for pocket settings")
+     public static let SettingsNewTabHiglightsHistory = NSLocalizedString("Settings.NewTab.Option.HighlightsHistory", value: "Visited", comment: "Option in settings to turn off history in the highlights section")
+     public static let SettingsNewTabHighlightsBookmarks = NSLocalizedString("Settings.NewTab.Option.HighlightsBookmarks", value: "Recent Bookmarks", comment: "Option in the settings to turn off recent bookmarks in the Highlights section")
+-    public static let SettingsTopSitesCustomizeTitle = NSLocalizedString("Settings.NewTab.Option.CustomizeTitle", value: "Customize Firefox Home", comment: "The title for the section to customize top sites in the new tab settings page.")
++    public static let SettingsTopSitesCustomizeTitle = NSLocalizedString("Settings.NewTab.Option.CustomizeTitle", value: "Customize XRViewer Home", comment: "The title for the section to customize top sites in the new tab settings page.")
+     public static let SettingsTopSitesCustomizeFooter = NSLocalizedString("Settings.NewTab.Option.CustomizeFooter", value: "The sites you visit most", comment: "The footer for the section to customize top sites in the new tab settings page.")
+ 
+ }
+@@ -382,7 +382,7 @@ extension Strings {
+     public static let GoButtonTittle = NSLocalizedString("ClipboardToast.GoToCopiedLink.Button", value: "Go", comment: "The button to open a new tab with the copied link")
+ 
+     public static let SettingsOfferClipboardBarTitle = NSLocalizedString("Settings.OfferClipboardBar.Title", value: "Offer to Open Copied Links", comment: "Title of setting to enable the Go to Copied URL feature. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349")
+-    public static let SettingsOfferClipboardBarStatus = NSLocalizedString("Settings.OfferClipboardBar.Status", value: "When Opening Firefox", comment: "Description displayed under the ”Offer to Open Copied Link” option. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349")
++    public static let SettingsOfferClipboardBarStatus = NSLocalizedString("Settings.OfferClipboardBar.Status", value: "When Opening XRViewer", comment: "Description displayed under the ”Offer to Open Copied Link” option. See https://bug1223660.bmoattachments.org/attachment.cgi?id=8898349")
+ }
+ 
+ // Link Previews
+@@ -393,11 +393,11 @@ extension Strings {
+ 
+ // errors
+ extension Strings {
+-    public static let UnableToDownloadError = NSLocalizedString("Downloads.Error.Message", value: "Downloads aren’t supported in Firefox yet.", comment: "The message displayed to a user when they try and perform the download of an asset that Firefox cannot currently handle.")
++    public static let UnableToDownloadError = NSLocalizedString("Downloads.Error.Message", value: "Downloads aren’t supported in XRViewer yet.", comment: "The message displayed to a user when they try and perform the download of an asset that XRViewer cannot currently handle.")
+     public static let UnableToAddPassErrorTitle = NSLocalizedString("AddPass.Error.Title", value: "Failed to Add Pass", comment: "Title of the 'Add Pass Failed' alert. See https://support.apple.com/HT204003 for context on Wallet.")
+     public static let UnableToAddPassErrorMessage = NSLocalizedString("AddPass.Error.Message", value: "An error occured while adding the pass to Wallet. Please try again later.", comment: "Text of the 'Add Pass Failed' alert.  See https://support.apple.com/HT204003 for context on Wallet.")
+     public static let UnableToAddPassErrorDismiss = NSLocalizedString("AddPass.Error.Dismiss", value: "OK", comment: "Button to dismiss the 'Add Pass Failed' alert.  See https://support.apple.com/HT204003 for context on Wallet.")
+-    public static let UnableToOpenURLError = NSLocalizedString("OpenURL.Error.Message", value: "Firefox cannot open the page because it has an invalid address.", comment: "The message displayed to a user when they try to open a URL that cannot be handled by Firefox, or any external app.")
++    public static let UnableToOpenURLError = NSLocalizedString("OpenURL.Error.Message", value: "XRViewer cannot open the page because it has an invalid address.", comment: "The message displayed to a user when they try to open a URL that cannot be handled by XRViewer, or any external app.")
+     public static let UnableToOpenURLErrorTitle = NSLocalizedString("OpenURL.Error.Title", value: "Cannot Open Page", comment: "Title of the message shown when the user attempts to navigate to an invalid link.")
+ }
+ 
+@@ -451,7 +451,7 @@ extension Strings {
+ 
+ // Photo Library access.
+ extension Strings {
+-    public static let PhotoLibraryFirefoxWouldLikeAccessTitle = NSLocalizedString("PhotoLibrary.FirefoxWouldLikeAccessTitle", value: "Firefox would like to access your Photos", comment: "See http://mzl.la/1G7uHo7")
++    public static let PhotoLibraryFirefoxWouldLikeAccessTitle = NSLocalizedString("PhotoLibrary.FirefoxWouldLikeAccessTitle", value: "XRViewer would like to access your Photos", comment: "See http://mzl.la/1G7uHo7")
+     public static let PhotoLibraryFirefoxWouldLikeAccessMessage = NSLocalizedString("PhotoLibrary.FirefoxWouldLikeAccessMessage", value: "This allows you to save the image to your Camera Roll.", comment: "See http://mzl.la/1G7uHo7")
+ }
+ 
+@@ -498,7 +498,7 @@ extension Strings {
+     public static let ScanQRCodeViewTitle = NSLocalizedString("ScanQRCode.View.Title", value: "Scan QR Code", comment: "Title for the QR code scanner view.")
+     public static let ScanQRCodeInstructionsLabel = NSLocalizedString("ScanQRCode.Instructions.Label", value: "Align QR code within frame to scan", comment: "Text for the instructions label, displayed in the QR scanner view")
+     public static let ScanQRCodeInvalidDataErrorMessage = NSLocalizedString("ScanQRCode.InvalidDataError.Message", value: "The data is invalid", comment: "Text of the prompt that is shown to the user when the data is invalid")
+-    public static let ScanQRCodePermissionErrorMessage = NSLocalizedString("ScanQRCode.PermissionError.Message", value: "Please allow Firefox to access your device’s camera in ‘Settings’ -> ‘Privacy’ -> ‘Camera’.", comment: "Text of the prompt user to setup the camera authorization.")
++    public static let ScanQRCodePermissionErrorMessage = NSLocalizedString("ScanQRCode.PermissionError.Message", value: "Please allow XRViewer to access your device’s camera in ‘Settings’ -> ‘Privacy’ -> ‘Camera’.", comment: "Text of the prompt user to setup the camera authorization.")
+     public static let ScanQRCodeErrorOKButton = NSLocalizedString("ScanQRCode.Error.OK.Button", value: "OK", comment: "OK button to dismiss the error prompt.")
+ }
+ 
+@@ -527,7 +527,7 @@ extension Strings {
+     public static let AppMenuHistoryTitleString = NSLocalizedString("Menu.OpenHistoryAction.AccessibilityLabel.v2", tableName: "Menu", value: "History", comment: "Accessibility label for the button, displayed in the menu, used to open the History home panel. Please keep as short as possible, <15 chars of space available.")
+     public static let AppMenuDownloadsTitleString = NSLocalizedString("Menu.OpenDownloadsAction.AccessibilityLabel.v2", tableName: "Menu", value: "Downloads", comment: "Accessibility label for the button, displayed in the menu, used to open the Downloads home panel. Please keep as short as possible, <15 chars of space available.")
+     public static let AppMenuSyncedTabsTitleString = NSLocalizedString("Menu.OpenSyncedTabsAction.AccessibilityLabel.v2", tableName: "Menu", value: "Synced Tabs", comment: "Accessibility label for the button, displayed in the menu, used to open the Synced Tabs home panel. Please keep as short as possible, <15 chars of space available.")
+-    public static let AppMenuLibrarySeeAllTitleString = NSLocalizedString("Menu.SeeAllAction.Title", tableName: "Menu", value: "See All", comment: "Label for the button, displayed in Firefox Home, used to see all Library panels.")
++    public static let AppMenuLibrarySeeAllTitleString = NSLocalizedString("Menu.SeeAllAction.Title", tableName: "Menu", value: "See All", comment: "Label for the button, displayed in XRViewer Home, used to see all Library panels.")
+     public static let AppMenuButtonAccessibilityLabel = NSLocalizedString("Toolbar.Menu.AccessibilityLabel", value: "Menu", comment: "Accessibility label for the Menu button.")
+     public static let TabTrayDeleteMenuButtonAccessibilityLabel = NSLocalizedString("Toolbar.Menu.CloseAllTabs", value: "Close All Tabs", comment: "Accessibility label for the Close All Tabs menu button.")
+     public static let AppMenuNightMode = NSLocalizedString("Menu.NightModeTurnOn.Label", value: "Enable Night Mode", comment: "Label for the button, displayed in the menu, turns on night mode.")
+@@ -559,7 +559,7 @@ extension Strings {
+ 
+     public static let TrackingProtectionOptionOnOffFooter = NSLocalizedString("Settings.TrackingProtectionOption.EnabledStateFooterLabel", value: "Tracking is the collection of your browsing data across multiple websites.", comment: "Description label shown on tracking protection options screen.")
+     public static let TrackingProtectionOptionProtectionLevelTitle = NSLocalizedString("Settings.TrackingProtection.ProtectionLevelTitle", value: "Protection Level", comment: "Title for tracking protection options section where level can be selected.")
+-    public static let TrackingProtectionOptionBlockListsHeader = NSLocalizedString("Settings.TrackingProtection.BlockListsHeader", value: "You can choose which list Firefox will use to block Web elements that may track your browsing activity.", comment: "Header description for tracking protection options section where Basic/Strict block list can be selected")
++    public static let TrackingProtectionOptionBlockListsHeader = NSLocalizedString("Settings.TrackingProtection.BlockListsHeader", value: "You can choose which list XRViewer will use to block Web elements that may track your browsing activity.", comment: "Header description for tracking protection options section where Basic/Strict block list can be selected")
+     public static let TrackingProtectionOptionBlockListLevelStandard = NSLocalizedString("Settings.TrackingProtectionOption.BasicBlockList", value: "Standard (default)", comment: "Tracking protection settings option for using the basic blocklist.")
+    // public static let TrackingProtectionOptionBlockListLevelStandardDescription = NSLocalizedString("Settings.TrackingProtectionOption.BlockListBasicDescription", value: "Allows some trackers so websites function properly.", comment: "Tracking protection settings option description for using the basic blocklist.")
+     public static let TrackingProtectionOptionBlockListLevelStrict = NSLocalizedString("Settings.TrackingProtectionOption.BlockListStrict", value: "Strict", comment: "Tracking protection settings option for using the strict blocklist.")
+@@ -580,7 +580,7 @@ extension Strings {
+ 
+ // Tracking Protection menu
+ extension Strings {
+-    public static let TPBlockingDescription = NSLocalizedString("Menu.TrackingProtectionBlocking.Description", value: "Firefox is blocking parts of the page that may track your browsing.", comment: "Description of the Tracking protection menu when TP is blocking parts of the page")
++    public static let TPBlockingDescription = NSLocalizedString("Menu.TrackingProtectionBlocking.Description", value: "XRViewer is blocking parts of the page that may track your browsing.", comment: "Description of the Tracking protection menu when TP is blocking parts of the page")
+     public static let TPNoBlockingDescription = NSLocalizedString("Menu.TrackingProtectionNoBlocking.Description", value: "No tracking elements detected on this page.", comment: "The description of the Tracking Protection menu item when no scripts are blocked but tracking protection is enabled.")
+     public static let TPBlockingDisabledDescription = NSLocalizedString("Menu.TrackingProtectionBlockingDisabled.Description", value: "Block online trackers", comment: "The description of the Tracking Protection menu item when tracking is enabled")
+     public static let TPBlockingMoreInfo = NSLocalizedString("Menu.TrackingProtectionMoreInfo.Description", value: "Learn more about how Tracking Protection blocks online trackers that collect your browsing data across multiple websites.", comment: "more info about what tracking protection is about")
+@@ -594,7 +594,7 @@ extension Strings {
+ 
+     // TP Page menu title
+     public static let TPPageMenuTitle = NSLocalizedString("Menu.TrackingProtection.TitlePrefix", value: "Protections for %@", comment: "Title on tracking protection menu showing the domain. eg. Protections for mozilla.org")
+-    public static let TPPageMenuNoTrackersBlocked = NSLocalizedString("Menu.TrackingProtection.NoTrackersBlockedTitle", value: "No trackers known to Firefox were detected on this page.", comment: "Message in menu when no trackers blocked.")
++    public static let TPPageMenuNoTrackersBlocked = NSLocalizedString("Menu.TrackingProtection.NoTrackersBlockedTitle", value: "No trackers known to XRViewer were detected on this page.", comment: "Message in menu when no trackers blocked.")
+     public static let TPPageMenuBlockedTitle = NSLocalizedString("Menu.TrackingProtection.BlockedTitle", value: "Blocked", comment: "Title on tracking protection menu for blocked items.")
+ 
+     // Category Titles
+@@ -644,9 +644,9 @@ extension Strings {
+ extension Strings {
+     public static let SendUsageSettingTitle = NSLocalizedString("Settings.SendUsage.Title", value: "Send Usage Data", comment: "The title for the setting to send usage data.")
+     public static let SendUsageSettingLink = NSLocalizedString("Settings.SendUsage.Link", value: "Learn More.", comment: "title for a link that explains how mozilla collects telemetry")
+-    public static let SendUsageSettingMessage = NSLocalizedString("Settings.SendUsage.Message", value: "Mozilla strives to only collect what we need to provide and improve Firefox for everyone.", comment: "A short description that explains why mozilla collects usage data.")
++    public static let SendUsageSettingMessage = NSLocalizedString("Settings.SendUsage.Message", value: "Mozilla strives to only collect what we need to provide and improve XRViewer for everyone.", comment: "A short description that explains why mozilla collects usage data.")
+     public static let SettingsSiriSectionName = NSLocalizedString("Settings.Siri.SectionName", value: "Siri Shortcuts", comment: "The option that takes you to the siri shortcuts settings page")
+-    public static let SettingsSiriSectionDescription = NSLocalizedString("Settings.Siri.SectionDescription", value: "Use Siri shortcuts to quickly open Firefox via Siri", comment: "The description that describes what siri shortcuts are")
++    public static let SettingsSiriSectionDescription = NSLocalizedString("Settings.Siri.SectionDescription", value: "Use Siri shortcuts to quickly open XRViewer via Siri", comment: "The description that describes what siri shortcuts are")
+     public static let SettingsSiriOpenURL = NSLocalizedString("Settings.Siri.OpenTabShortcut", value: "Open New Tab", comment: "The description of the open new tab siri shortcut")
+ }
+ 
+@@ -660,7 +660,7 @@ extension Strings {
+ // Intro Onboarding slides
+ extension Strings {
+     // First Card
+-    public static let CardTitleWelcome = NSLocalizedString("Intro.Slides.Welcome.Title.v2", tableName: "Intro", value: "Welcome to Firefox", comment: "Title for the first panel 'Welcome' in the First Run tour.")
++    public static let CardTitleWelcome = NSLocalizedString("Intro.Slides.Welcome.Title.v2", tableName: "Intro", value: "Welcome to XRViewer", comment: "Title for the first panel 'Welcome' in the First Run tour.")
+     public static let CardTitleAutomaticPrivacy = NSLocalizedString("Intro.Slides.Automatic.Privacy.Title", tableName: "Intro", value: "Automatic Privacy", comment: "Title for the first item in the table related to automatic privacy")
+     public static let CardDescriptionAutomaticPrivacy = NSLocalizedString("Intro.Slides.Automatic.Privacy.Description", tableName: "Intro", value: "Enhanced Tracking Protection blocks malware and stops trackers.", comment: "Description for the first item in the table related to automatic privacy")
+     public static let CardTitleFastSearch = NSLocalizedString("Intro.Slides.Fast.Search.Title", tableName: "Intro", value: "Fast Search", comment: "Title for the second item in the table related to fast searching via address bar")
+@@ -681,7 +681,7 @@ extension Strings {
+     public static let CardTextWelcome = NSLocalizedString("Intro.Slides.Welcome.Description.v2", tableName: "Intro", value: "Fast, private, and on your side.", comment: "Description for the 'Welcome' panel in the First Run tour.")
+     public static let CardTextSearch = NSLocalizedString("Intro.Slides.Search.Description", tableName: "Intro", value: "Searching for something different? Choose another default search engine (or add your own) in Settings.", comment: "Description for the 'Favorite Search Engine' panel in the First Run tour.")
+     public static let CardTextPrivate = NSLocalizedString("Intro.Slides.Private.Description", tableName: "Intro", value: "Tap the mask icon to slip into Private Browsing mode.", comment: "Description for the 'Private Browsing' panel in the First Run tour.")
+-    public static let CardTextMail = NSLocalizedString("Intro.Slides.Mail.Description", tableName: "Intro", value: "Use any email app — not just Mail — with Firefox.", comment: "Description for the 'Mail' panel in the First Run tour.")
++    public static let CardTextMail = NSLocalizedString("Intro.Slides.Mail.Description", tableName: "Intro", value: "Use any email app — not just Mail — with XRViewer.", comment: "Description for the 'Mail' panel in the First Run tour.")
+     public static let CardTextSync = NSLocalizedString("Intro.Slides.TrailheadSync.Description", tableName: "Intro", value: "Sign in to your account to sync and access more features.", comment: "Description for the 'Sync' panel in the First Run tour.")
+     public static let SignInButtonTitle = NSLocalizedString("Turn on Sync…", tableName: "Intro", comment: "The button that opens the sign in page for sync. See http://mzl.la/1T8gxwo")
+     public static let StartBrowsingButtonTitle = NSLocalizedString("Start Browsing", tableName: "Intro", comment: "See http://mzl.la/1T8gxwo")
+@@ -710,7 +710,7 @@ extension Strings {
+     public static let SendToErrorMessage = NSLocalizedString("SendTo.Error.Message", bundle: applicationBundle(), value: "Only HTTP and HTTPS links can be shared.", comment: "Message in error prompt explaining why the URL is invalid.")
+     public static let SendToCloseButton = NSLocalizedString("SendTo.Cancel.Button", bundle: applicationBundle(), value: "Close", comment: "Close button in top navigation bar")
+     public static let SendToNotSignedInText = NSLocalizedString("SendTo.NotSignedIn.Title", bundle: applicationBundle(), value: "You are not signed in to your Firefox Account.", comment: "See http://mzl.la/1ISlXnU")
+-    public static let SendToNotSignedInMessage = NSLocalizedString("SendTo.NotSignedIn.Message", bundle: applicationBundle(), value: "Please open Firefox, go to Settings and sign in to continue.", comment: "See http://mzl.la/1ISlXnU")
++    public static let SendToNotSignedInMessage = NSLocalizedString("SendTo.NotSignedIn.Message", bundle: applicationBundle(), value: "Please open XRViewer, go to Settings and sign in to continue.", comment: "See http://mzl.la/1ISlXnU")
+     public static let SendToNoDevicesFound = NSLocalizedString("SendTo.NoDevicesFound.Message", bundle: applicationBundle(), value: "You don’t have any other devices connected to this Firefox Account available to sync.", comment: "Error message shown in the remote tabs panel")
+     public static let SendToTitle = NSLocalizedString("SendTo.NavBar.Title", bundle: applicationBundle(), value: "Send Tab", comment: "Title of the dialog that allows you to send a tab to a different device")
+     public static let SendToSendButtonTitle = NSLocalizedString("SendTo.SendAction.Text", bundle: applicationBundle(), value: "Send", comment: "Navigation bar button to Send the current page to a device")
+@@ -719,17 +719,17 @@ extension Strings {
+ 
+     // The above items are re-used strings from the old extension. New strings below.
+ 
+-    public static let ShareAddToReadingList = NSLocalizedString("ShareExtension.AddToReadingListAction.Title", value: "Add to Reading List", comment: "Action label on share extension to add page to the Firefox reading list.")
++    public static let ShareAddToReadingList = NSLocalizedString("ShareExtension.AddToReadingListAction.Title", value: "Add to Reading List", comment: "Action label on share extension to add page to the XRViewer reading list.")
+     public static let ShareAddToReadingListDone = NSLocalizedString("ShareExtension.AddToReadingListActionDone.Title", value: "Added to Reading List", comment: "Share extension label shown after user has performed 'Add to Reading List' action.")
+-    public static let ShareBookmarkThisPage = NSLocalizedString("ShareExtension.BookmarkThisPageAction.Title", value: "Bookmark This Page", comment: "Action label on share extension to bookmark the page in Firefox.")
++    public static let ShareBookmarkThisPage = NSLocalizedString("ShareExtension.BookmarkThisPageAction.Title", value: "Bookmark This Page", comment: "Action label on share extension to bookmark the page in XRViewer.")
+     public static let ShareBookmarkThisPageDone = NSLocalizedString("ShareExtension.BookmarkThisPageActionDone.Title", value: "Bookmarked", comment: "Share extension label shown after user has performed 'Bookmark this Page' action.")
+ 
+-    public static let ShareOpenInFirefox = NSLocalizedString("ShareExtension.OpenInFirefoxAction.Title", value: "Open in Firefox", comment: "Action label on share extension to immediately open page in Firefox.")
+-    public static let ShareSearchInFirefox = NSLocalizedString("ShareExtension.SeachInFirefoxAction.Title", value: "Search in Firefox", comment: "Action label on share extension to search for the selected text in Firefox.")
+-    public static let ShareOpenInPrivateModeNow = NSLocalizedString("ShareExtension.OpenInPrivateModeAction.Title", value: "Open in Private Mode", comment: "Action label on share extension to immediately open page in Firefox in private mode.")
++    public static let ShareOpenInFirefox = NSLocalizedString("ShareExtension.OpenInFirefoxAction.Title", value: "Open in XRViewer", comment: "Action label on share extension to immediately open page in XRViewer.")
++    public static let ShareSearchInFirefox = NSLocalizedString("ShareExtension.SeachInFirefoxAction.Title", value: "Search in XRViewer", comment: "Action label on share extension to search for the selected text in XRViewer.")
++    public static let ShareOpenInPrivateModeNow = NSLocalizedString("ShareExtension.OpenInPrivateModeAction.Title", value: "Open in Private Mode", comment: "Action label on share extension to immediately open page in XRViewer in private mode.")
+ 
+-    public static let ShareLoadInBackground = NSLocalizedString("ShareExtension.LoadInBackgroundAction.Title", value: "Load in Background", comment: "Action label on share extension to load the page in Firefox when user switches apps to bring it to foreground.")
+-    public static let ShareLoadInBackgroundDone = NSLocalizedString("ShareExtension.LoadInBackgroundActionDone.Title", value: "Loading in Firefox", comment: "Share extension label shown after user has performed 'Load in Background' action.")
++    public static let ShareLoadInBackground = NSLocalizedString("ShareExtension.LoadInBackgroundAction.Title", value: "Load in Background", comment: "Action label on share extension to load the page in XRViewer when user switches apps to bring it to foreground.")
++    public static let ShareLoadInBackgroundDone = NSLocalizedString("ShareExtension.LoadInBackgroundActionDone.Title", value: "Loading in XRViewer", comment: "Share extension label shown after user has performed 'Load in Background' action.")
+ 
+ }
+ 
+@@ -776,7 +776,7 @@ extension Strings {
+ extension Strings {
+     // Dark Mode Cover Sheet
+     public static let CoverSheetV22DarkModeTitle = NSLocalizedString("CoverSheet.v22.DarkMode.Title", value: "Dark theme now includes a dark keyboard and dark splash screen.", comment: "Title for the new dark mode change in the version 22 app release.")
+-    public static let CoverSheetV22DarkModeDescription = NSLocalizedString("CoverSheet.v22.DarkMode.Description", value: "For iOS 13 users, Firefox now automatically switches to a dark theme when your phone is set to Dark Mode. To change this behavior, go to Settings > Theme.", comment: "Description for the new dark mode change in the version 22 app release. It describes the new automatic dark theme and how to change the theme settings.")
++    public static let CoverSheetV22DarkModeDescription = NSLocalizedString("CoverSheet.v22.DarkMode.Description", value: "For iOS 13 users, XRViewer now automatically switches to a dark theme when your phone is set to Dark Mode. To change this behavior, go to Settings > Theme.", comment: "Description for the new dark mode change in the version 22 app release. It describes the new automatic dark theme and how to change the theme settings.")
+     
+     // ETP Cover Sheet
+     public static let CoverSheetETPTitle = NSLocalizedString("CoverSheet.v24.ETP.Title", value: "Protection Against Ad Tracking", comment: "Title for the new ETP mode i.e. standard vs strict")
+diff --git a/Client/Frontend/Widgets/PhotonActionSheet/AppMenu.swift b/Client/Frontend/Widgets/PhotonActionSheet/AppMenu.swift
+index cf6d06e44..05b84e891 100644
+--- a/Client/Frontend/Widgets/PhotonActionSheet/AppMenu.swift
++++ b/Client/Frontend/Widgets/PhotonActionSheet/AppMenu.swift
+@@ -18,11 +18,10 @@ extension PhotonActionSheetProtocol {
+         }
+ 
+         let openHomePage = PhotonActionSheetItem(title: Strings.AppMenuOpenHomePageTitleString, iconString: "menu-Home") { _, _ in
+-            let page = NewTabAccessors.getHomePage(self.profile.prefs)
+-            if page == .homePage, let homePageURL = HomeButtonHomePageAccessors.getHomePage(self.profile.prefs) {
+-                tab.loadRequest(PrivilegedRequest(url: homePageURL) as URLRequest)
+-            } else if let homePanelURL = page.url {
+-                tab.loadRequest(PrivilegedRequest(url: homePanelURL) as URLRequest)
++            if let string = UserDefaults.standard.string(forKey: Constant.homeURLKey()),
++                let url = URL(string: string)
++            {
++                tab.loadRequest(URLRequest(url: url))
+             }
+         }
+ 
+diff --git a/Client/Frontend/Widgets/PhotonActionSheet/PageActionMenu.swift b/Client/Frontend/Widgets/PhotonActionSheet/PageActionMenu.swift
+index c70df4830..963b6a9c7 100644
+--- a/Client/Frontend/Widgets/PhotonActionSheet/PageActionMenu.swift
++++ b/Client/Frontend/Widgets/PhotonActionSheet/PageActionMenu.swift
+@@ -168,6 +168,65 @@ extension PhotonActionSheetProtocol {
+             }
+         }
+ 
++        let xrToggleDebug = PhotonActionSheetItem(title: "WebXR Debug", iconString: "menu-Info") { _, _ in
++            guard let bvc = presentableVC as? BrowserViewController,
++                let tab = bvc.tabManager.selectedTab
++                else {
++                return
++            }
++            if tab.stateController.state.showMode != .urlDebug {
++                tab.stateController.setShowMode(ShowMode.urlDebug)
++            } else {
++                tab.stateController.setShowMode(ShowMode.url)
++            }
++        }
++
++        let xrSwitchCamera = PhotonActionSheetItem(title: "Switch Camera", iconString: "menu-sync") { _, _ in
++            guard let bvc = presentableVC as? BrowserViewController,
++                let tab = bvc.tabManager.selectedTab
++                else {
++                return
++            }
++            tab.arkController?.switchCameraButtonTapped(tab.stateController.state)
++        }
++        
++        let xrResetTracking = PhotonActionSheetItem(title: "Reset Tracking", iconString: "menu-sync") { _, _ in
++            guard let bvc = presentableVC as? BrowserViewController,
++                let tab = bvc.tabManager.selectedTab
++                else {
++                return
++            }
++            tab.messageController?.showMessageAboutResetTracking(buttonView, { option in
++                let state = tab.stateController.state
++                switch option {
++                    case .resetTracking:
++                        tab.arkController?.runSessionResettingTrackingAndRemovingAnchors(with: state)
++                    case .removeExistingAnchors:
++                        tab.arkController?.runSessionRemovingAnchors(with: state)
++                    case .saveWorldMap:
++                        tab.arkController?.saveWorldMap()
++                    case .loadSavedWorldMap:
++                        tab.arkController?.loadSavedMap()
++                }
++            })
++        }
++        
++        let xrStopAR = PhotonActionSheetItem(title: "Stop AR", iconString: "menu-CloseTabs") { _, _ in
++            guard let bvc = presentableVC as? BrowserViewController,
++                let tab = bvc.tabManager.selectedTab
++                else {
++                return
++            }
++            tab.webController?.onStopAR?()
++        }
++        
++        let xrReenterFullscreen = PhotonActionSheetItem(title: "Enter Fullscreen", iconString: "menu-sync") { _, _ in
++            guard let bvc = presentableVC as? BrowserViewController else {
++                return
++            }
++            bvc.scrollController.hideToolbars(animated: true)
++        }
++        
+         var mainActions = [sharePage]
+ 
+         // Disable bookmarking and reading list if the URL is too long.
+@@ -179,7 +238,9 @@ extension PhotonActionSheetProtocol {
+             }
+         }
+ 
+-        mainActions.append(contentsOf: [sendToDevice, copyURL])
++        // Removing the xrStopAR option until ability to resume session after stopping is added,
++        // currently all XR requests launch a new session
++        mainActions.append(contentsOf: [sendToDevice, copyURL, xrToggleDebug, xrSwitchCamera, xrResetTracking, xrReenterFullscreen])
+ 
+         let pinAction = (isPinned ? removeTopSitesPin : pinToTopSites)
+         var commonActions = [toggleDesktopSite, pinAction]
+diff --git a/Client/Helpers/MenuHelper.swift b/Client/Helpers/MenuHelper.swift
+index e1109b871..ba50f4779 100644
+--- a/Client/Helpers/MenuHelper.swift
++++ b/Client/Helpers/MenuHelper.swift
+@@ -49,7 +49,7 @@ open class MenuHelper: NSObject {
+         let findInPageTitle = NSLocalizedString("Find in Page", tableName: "FindInPage", comment: "Text selection menu item")
+         let findInPageItem = UIMenuItem(title: findInPageTitle, action: MenuHelper.SelectorFindInPage)
+ 
+-        let searchTitle = NSLocalizedString("UIMenuItem.SearchWithFirefox", value: "Search with Firefox", comment: "Search in New Tab Text selection menu item")
++        let searchTitle = NSLocalizedString("UIMenuItem.SearchWithFirefox", value: "Search with XRViewer", comment: "Search in New Tab Text selection menu item")
+         let searchItem = UIMenuItem(title: searchTitle, action: MenuHelper.SelectorSearchWithFirefox)
+       
+         UIMenuController.shared.menuItems = [pasteAndGoItem, copyItem, revealPasswordItem, hidePasswordItem, openAndFillItem, findInPageItem, searchItem]
+diff --git a/Client/Helpers/UserActivityHandler.swift b/Client/Helpers/UserActivityHandler.swift
+index d2fa87e86..ead2cbc91 100644
+--- a/Client/Helpers/UserActivityHandler.swift
++++ b/Client/Helpers/UserActivityHandler.swift
+@@ -9,9 +9,9 @@ import CoreSpotlight
+ import MobileCoreServices
+ import WebKit
+ 
+-private let browsingActivityType: String = "org.mozilla.ios.firefox.browsing"
++private let browsingActivityType: String = "org.mozilla.ios.XRViewer.browsing"
+ 
+-private let searchableIndex = CSSearchableIndex(name: "firefox")
++private let searchableIndex = CSSearchableIndex(name: "XRViewer")
+ 
+ class UserActivityHandler {
+     init() {
+diff --git a/Client/Info.plist b/Client/Info.plist
+index b90cdee54..bbb2b22b8 100644
+--- a/Client/Info.plist
++++ b/Client/Info.plist
+@@ -6,20 +6,8 @@
+ 	<string>$(ADJUST_APP_TOKEN)</string>
+ 	<key>AdjustEnvironment</key>
+ 	<string>$(ADJUST_ENVIRONMENT)</string>
+-	<key>MozDevelopmentTeam</key>
+-	<string>$(DEVELOPMENT_TEAM)</string>
+-	<key>LeanplumAppId</key>
+-	<string></string>
+-	<key>LeanplumProductionKey</key>
+-	<string></string>
+-	<key>LeanplumDevelopmentKey</key>
+-	<string></string>
+ 	<key>AppIdentifierPrefix</key>
+ 	<string>$(APP_IDENTIFIER_PREFIX)</string>
+-	<key>PocketEnvironmentAPIKey</key>
+-	<string>$(POCKET_API_KEY)</string>
+-	<key>MozWhatsNewTopic</key>
+-	<string>whats-new-ios-18</string>
+ 	<key>BGTaskSchedulerPermittedIdentifiers</key>
+ 	<array>
+ 		<string>org.mozilla.ios.sync.part1</string>
+@@ -40,7 +28,7 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.0.1</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleURLTypes</key>
+@@ -50,7 +38,7 @@
+ 			<string>org.mozilla.Client</string>
+ 			<key>CFBundleURLSchemes</key>
+ 			<array>
+-				<string>firefox</string>
++				<string>xrviewer</string>
+ 				<string>$(MOZ_INTERNAL_URL_SCHEME)</string>
+ 			</array>
+ 		</dict>
+@@ -78,27 +66,43 @@
+ 	</array>
+ 	<key>LSRequiresIPhoneOS</key>
+ 	<true/>
++	<key>LSSupportsOpeningDocumentsInPlace</key>
++	<true/>
++	<key>LeanplumAppId</key>
++	<string></string>
++	<key>LeanplumDevelopmentKey</key>
++	<string></string>
++	<key>LeanplumProductionKey</key>
++	<string></string>
++	<key>MozDevelopmentTeam</key>
++	<string>$(DEVELOPMENT_TEAM)</string>
++	<key>MozWhatsNewTopic</key>
++	<string>whats-new-ios-18</string>
+ 	<key>NSAppTransportSecurity</key>
+ 	<dict>
+ 		<key>NSAllowsArbitraryLoads</key>
+ 		<true/>
+ 	</dict>
+-	<key>NSLocationWhenInUseUsageDescription</key>
+-	<string>Websites you visit may request your location.</string>
+-	<key>NSPhotoLibraryUsageDescription</key>
+-	<string>This lets you save and upload photos.</string>
+ 	<key>NSCameraUsageDescription</key>
+ 	<string>This lets you take and upload photos.</string>
++	<key>NSFaceIDUsageDescription</key>
++	<string>XRViewer requires Face ID to access your saved logins.</string>
++	<key>NSLocationWhenInUseUsageDescription</key>
++	<string>Websites you visit may request your location.</string>
+ 	<key>NSMicrophoneUsageDescription</key>
+ 	<string>This lets you take and upload videos.</string>
+ 	<key>NSPhotoLibraryAddUsageDescription</key>
+ 	<string>This lets you save photos.</string>
+-	<key>NSFaceIDUsageDescription</key>
+-	<string>Firefox requires Face ID to access your saved logins.</string>
++	<key>NSPhotoLibraryUsageDescription</key>
++	<string>This lets you save and upload photos.</string>
+ 	<key>NSUserActivityTypes</key>
+ 	<array>
+-		<string>org.mozilla.ios.firefox.browsing</string>
++		<string>org.mozilla.ios.xrviewer.browsing</string>
+ 	</array>
++	<key>PocketEnvironmentAPIKey</key>
++	<string>$(POCKET_API_KEY)</string>
++	<key>SentryDSN</key>
++	<string>$(SENTRY_DSN)</string>
+ 	<key>UIAppFonts</key>
+ 	<array>
+ 		<string>CharisSILB.ttf</string>
+@@ -147,12 +151,16 @@
+ 		<string>processing</string>
+ 		<string>remote-notification</string>
+ 	</array>
++	<key>UIFileSharingEnabled</key>
++	<true/>
+ 	<key>UILaunchStoryboardName</key>
+ 	<string>LaunchScreen</string>
+ 	<key>UIRequiredDeviceCapabilities</key>
+ 	<array>
+ 		<string>armv7</string>
+ 	</array>
++	<key>UIStatusBarHidden</key>
++	<true/>
+ 	<key>UISupportedInterfaceOrientations</key>
+ 	<array>
+ 		<string>UIInterfaceOrientationPortrait</string>
+@@ -167,8 +175,6 @@
+ 		<string>UIInterfaceOrientationLandscapeLeft</string>
+ 		<string>UIInterfaceOrientationLandscapeRight</string>
+ 	</array>
+-	<key>SentryDSN</key>
+-	<string>$(SENTRY_DSN)</string>
+ 	<key>UIViewControllerBasedStatusBarAppearance</key>
+ 	<true/>
+ 	<key>UTImportedTypeDeclarations</key>
+@@ -186,11 +192,5 @@
+ 			<string></string>
+ 		</dict>
+ 	</array>
+-	<key>UIFileSharingEnabled</key>
+-	<true/>
+-	<key>LSSupportsOpeningDocumentsInPlace</key>
+-	<true/>
+-	<key>UIStatusBarHidden</key>
+-	<true/>
+ </dict>
+ </plist>
+diff --git a/Client/Telemetry/UnifiedTelemetry.swift b/Client/Telemetry/UnifiedTelemetry.swift
+index 421a9188d..4170058b1 100644
+--- a/Client/Telemetry/UnifiedTelemetry.swift
++++ b/Client/Telemetry/UnifiedTelemetry.swift
+@@ -46,7 +46,7 @@ class UnifiedTelemetry {
+         NotificationCenter.default.addObserver(self, selector: #selector(uploadError), name: Telemetry.notificationReportError, object: nil)
+ 
+         let telemetryConfig = Telemetry.default.configuration
+-        telemetryConfig.appName = "Fennec"
++        telemetryConfig.appName = "XRViewer"
+         telemetryConfig.userDefaultsSuiteName = AppInfo.sharedContainerIdentifier
+         telemetryConfig.dataDirectory = .cachesDirectory
+         telemetryConfig.updateChannel = AppConstants.BuildChannel.rawValue
+diff --git a/Extensions/NotificationService/Info.plist b/Extensions/NotificationService/Info.plist
+index 649e7ecd5..2dab312db 100644
+--- a/Extensions/NotificationService/Info.plist
++++ b/Extensions/NotificationService/Info.plist
+@@ -2,8 +2,6 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
+-	<key>MozDevelopmentTeam</key>
+-	<string>$(DEVELOPMENT_TEAM)</string>
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>en</string>
+ 	<key>CFBundleDisplayName</key>
+@@ -19,9 +17,11 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>XPC!</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.0.1</string>
++	<string>2.0</string>
+ 	<key>CFBundleVersion</key>
+ 	<string>1</string>
++	<key>MozDevelopmentTeam</key>
++	<string>$(DEVELOPMENT_TEAM)</string>
+ 	<key>NSExtension</key>
+ 	<dict>
+ 		<key>NSExtensionPointIdentifier</key>
+diff --git a/Extensions/ShareTo/Info.plist b/Extensions/ShareTo/Info.plist
+index be7caa896..930bf074c 100644
+--- a/Extensions/ShareTo/Info.plist
++++ b/Extensions/ShareTo/Info.plist
+@@ -2,8 +2,6 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
+-	<key>MozDevelopmentTeam</key>
+-	<string>$(DEVELOPMENT_TEAM)</string>
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>en</string>
+ 	<key>CFBundleDisplayName</key>
+@@ -19,11 +17,13 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>XPC!</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.0.1</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+ 	<string>1</string>
++	<key>MozDevelopmentTeam</key>
++	<string>$(DEVELOPMENT_TEAM)</string>
+ 	<key>NSExtension</key>
+ 	<dict>
+ 		<key>NSExtensionAttributes</key>
+diff --git a/Extensions/Today/Info.plist b/Extensions/Today/Info.plist
+index 694dd77ba..35437a051 100644
+--- a/Extensions/Today/Info.plist
++++ b/Extensions/Today/Info.plist
+@@ -2,8 +2,6 @@
+ <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+ <plist version="1.0">
+ <dict>
+-	<key>MozDevelopmentTeam</key>
+-	<string>$(DEVELOPMENT_TEAM)</string>
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>en</string>
+ 	<key>CFBundleDisplayName</key>
+@@ -19,11 +17,15 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>XPC!</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>0.0.1</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+ 	<string>1</string>
++	<key>MozDevelopmentTeam</key>
++	<string>$(DEVELOPMENT_TEAM)</string>
++	<key>MozInternalURLScheme</key>
++	<string>$(MOZ_INTERNAL_URL_SCHEME)</string>
+ 	<key>NSExtension</key>
+ 	<dict>
+ 		<key>NSExtensionPointIdentifier</key>
+@@ -31,7 +33,5 @@
+ 		<key>NSExtensionPrincipalClass</key>
+ 		<string>TodayViewController</string>
+ 	</dict>
+-	<key>MozInternalURLScheme</key>
+-	<string>$(MOZ_INTERNAL_URL_SCHEME)</string>
+ </dict>
+ </plist>
+diff --git a/Push/PushConfiguration.swift b/Push/PushConfiguration.swift
+index 3ce5cb555..9b4a4da0e 100644
+--- a/Push/PushConfiguration.swift
++++ b/Push/PushConfiguration.swift
+@@ -10,6 +10,7 @@ public enum PushConfigurationLabel: String {
+     case firefoxBeta = "FirefoxBeta"
+     case firefoxNightlyEnterprise = "FirefoxNightly"
+     case firefox = "Firefox"
++    case xrviewer = "XRViewer"
+ 
+     public func toConfiguration() -> PushConfiguration {
+         switch self {
+@@ -18,6 +19,7 @@ public enum PushConfigurationLabel: String {
+         case .firefoxBeta: return FirefoxBetaPushConfiguration()
+         case .firefoxNightlyEnterprise: return FirefoxNightlyEnterprisePushConfiguration()
+         case .firefox: return FirefoxPushConfiguration()
++        case .xrviewer: return XRViewerPushConfiguration()
+         }
+     }
+ }
+@@ -71,12 +73,24 @@ public struct FirefoxNightlyEnterprisePushConfiguration: PushConfiguration {
+ 
+ public struct FirefoxPushConfiguration: PushConfiguration {
+     public init() {}
+-    public let label = PushConfigurationLabel.firefox
+-    public let endpointURL = NSURL(string: "https://updates.push.services.mozilla.com/v1/apns/firefox")!
++    public let label = PushConfigurationLabel.xrviewer
++    public let endpointURL = NSURL(string: "https://updates.push.services.mozilla.com/v1/apns/xrv")!
+ }
+ 
+ public struct FirefoxStagingPushConfiguration: PushConfiguration {
+     public init() {}
+-    public let label = PushConfigurationLabel.firefox
+-    public let endpointURL = NSURL(string: "https://updates-autopush.stage.mozaws.net/v1/apns/firefox")!
++    public let label = PushConfigurationLabel.xrviewer
++    public let endpointURL = NSURL(string: "https://updates-autopush.stage.mozaws.net/v1/apns/xrv")!
++}
++
++public struct XRViewerPushConfiguration: PushConfiguration {
++    public init() {}
++    public let label = PushConfigurationLabel.xrviewer
++    public let endpointURL = NSURL(string: "https://updates.push.services.mozilla.com/v1/apns/xrv")!
++}
++
++public struct XRViewerStagingPushConfiguration: PushConfiguration {
++    public init() {}
++    public let label = PushConfigurationLabel.xrviewer
++    public let endpointURL = NSURL(string: "https://updates-autopush.stage.mozaws.net/v1/apns/xrv")!
+ }
+diff --git a/Shared/AppConstants.swift b/Shared/AppConstants.swift
+index 8b36bf8ab..9d62f965d 100644
+--- a/Shared/AppConstants.swift
++++ b/Shared/AppConstants.swift
+@@ -28,7 +28,7 @@ public struct KeychainKey {
+ public struct AppConstants {
+     public static let IsRunningTest = NSClassFromString("XCTestCase") != nil || ProcessInfo.processInfo.arguments.contains(LaunchArguments.Test)
+ 
+-    public static let FxAiOSClientId = "1b1a3e44c54fbb58"
++    public static let FxAiOSClientId = "3712f838fc48dd2d"  //1b1a3e44c54fbb58"
+ 
+     /// Build Channel.
+     public static let BuildChannel: AppBuildChannel = {
+@@ -50,6 +50,9 @@ public struct AppConstants {
+         if scheme == "FirefoxNightly.enterprise" {
+             return "FirefoxNightly"
+         }
++        if scheme.starts(with: "XRViewer") {
++            return "XRViewer"
++        }
+         return scheme
+     }()
+ 
+@@ -71,15 +74,16 @@ public struct AppConstants {
+ 
+     /// Toggle the use of Leanplum.
+     public static let MOZ_ENABLE_LEANPLUM: Bool = {
+-        #if MOZ_CHANNEL_RELEASE
+-            return true
+-        #elseif MOZ_CHANNEL_BETA
+-            return true
+-        #elseif MOZ_CHANNEL_FENNEC
+-            return true
+-        #else
+-            return false
+-        #endif
++        return false;
++//        #if MOZ_CHANNEL_RELEASE
++//            return true
++//        #elseif MOZ_CHANNEL_BETA
++//            return true
++//        #elseif MOZ_CHANNEL_FENNEC
++//            return true
++//        #else
++//            return false
++//        #endif
+     }()
+ 
+     /// The maximum length of a URL stored by Firefox. Shared with Places on desktop.
+@@ -93,15 +97,16 @@ public struct AppConstants {
+ 
+     ///  Toggle FxA Leanplum A/B test for prompting push permissions
+     public static let MOZ_FXA_LEANPLUM_AB_PUSH_TEST: Bool = {
+-        #if MOZ_CHANNEL_RELEASE
+-            return true
+-        #elseif MOZ_CHANNEL_BETA
+-            return true
+-        #elseif MOZ_CHANNEL_FENNEC
+-            return true
+-        #else
+-            return false
+-        #endif
++        return false;
++//        #if MOZ_CHANNEL_RELEASE
++//            return true
++//        #elseif MOZ_CHANNEL_BETA
++//            return true
++//        #elseif MOZ_CHANNEL_FENNEC
++//            return true
++//        #else
++//            return false
++//        #endif
+     }()
+ 
+     ///  Toggle use of Document Services — initially language detection.
+diff --git a/Shared/Supporting Files/Info.plist b/Shared/Supporting Files/Info.plist
+index ce200073e..17e278bda 100644
+--- a/Shared/Supporting Files/Info.plist	
++++ b/Shared/Supporting Files/Info.plist	
+@@ -15,7 +15,7 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>FMWK</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>18.0</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+diff --git a/Shared/UserAgent.swift b/Shared/UserAgent.swift
+index 3af4c0a85..ca3d14cd8 100644
+--- a/Shared/UserAgent.swift
++++ b/Shared/UserAgent.swift
+@@ -8,7 +8,7 @@ import UIKit
+ open class UserAgent {
+     public static let uaBitSafari = "Safari/605.1.15"
+     public static let uaBitMobile = "Mobile/15E148"
+-    public static let uaBitFx = "FxiOS/\(AppInfo.appVersion)"
++    public static let uaBitFx = "WebXRViewer/\(AppInfo.appVersion)"
+     public static let product = "Mozilla/5.0"
+     public static let platform = "AppleWebKit/605.1.15"
+     public static let platformDetails = "(KHTML, like Gecko)"
+@@ -29,19 +29,19 @@ open class UserAgent {
+     }
+ 
+     public static var syncUserAgent: String {
+-        return clientUserAgent(prefix: "Firefox-iOS-Sync")
++        return clientUserAgent(prefix: "XRViewer-iOS-Sync")
+     }
+ 
+     public static var tokenServerClientUserAgent: String {
+-        return clientUserAgent(prefix: "Firefox-iOS-Token")
++        return clientUserAgent(prefix: "XRViewer-iOS-Token")
+     }
+ 
+     public static var fxaUserAgent: String {
+-        return clientUserAgent(prefix: "Firefox-iOS-FxA")
++        return clientUserAgent(prefix: "XRViewer-iOS-FxA")
+     }
+ 
+     public static var defaultClientUserAgent: String {
+-        return clientUserAgent(prefix: "Firefox-iOS")
++        return clientUserAgent(prefix: "XRViewer-iOS")
+     }
+ 
+     public static func isDesktop(ua: String) -> Bool {
+@@ -49,7 +49,7 @@ open class UserAgent {
+     }
+     
+     public static func desktopUserAgent() -> String {
+-        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.1 Safari/605.1.15"
++        return "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_4) AppleWebKit/605.1.15 (KHTML, like Gecko) \(uaBitGoogleIpad) \(uaBitFx) \(uaBitSafari)"
+     }
+ 
+     public static func mobileUserAgent() -> String {
+@@ -135,10 +135,10 @@ public struct UserAgentBuilder {
+     }
+     
+     public static func defaultMobileUserAgent() -> UserAgentBuilder {
+-        return UserAgentBuilder(product: UserAgent.product, systemInfo: "(\(UIDevice.current.model); CPU OS \(UIDevice.current.systemVersion.replacingOccurrences(of: ".", with: "_")) like Mac OS X)", platform: UserAgent.platform, platformDetails: UserAgent.platformDetails, extensions: "FxiOS/\(AppInfo.appVersion)  \(UserAgent.uaBitMobile) \(UserAgent.uaBitSafari)")
++        return UserAgentBuilder(product: UserAgent.product, systemInfo: "(\(UIDevice.current.model); CPU OS \(UIDevice.current.systemVersion.replacingOccurrences(of: ".", with: "_")) like Mac OS X)", platform: UserAgent.platform, platformDetails: UserAgent.platformDetails, extensions: "\(UserAgent.uaBitFx) \(UserAgent.uaBitMobile) \(UserAgent.uaBitSafari)")
+     }
+     
+     public static func defaultDesktopUserAgent() -> UserAgentBuilder {
+-        return UserAgentBuilder(product: UserAgent.product, systemInfo: "(Macintosh; Intel Mac OS X 10.15)", platform: UserAgent.platform, platformDetails: UserAgent.platformDetails, extensions: "FxiOS/\(AppInfo.appVersion) \(UserAgent.uaBitSafari)")
++        return UserAgentBuilder(product: UserAgent.product, systemInfo: "(Macintosh; Intel Mac OS X 10.15)", platform: UserAgent.platform, platformDetails: UserAgent.platformDetails, extensions: "\(UserAgent.uaBitFx) \(UserAgent.uaBitSafari)")
+     }
+ }
+diff --git a/SharedTests/UtilsTests.swift b/SharedTests/UtilsTests.swift
+index 054e2cb63..9a117162f 100644
+--- a/SharedTests/UtilsTests.swift
++++ b/SharedTests/UtilsTests.swift
+@@ -3,7 +3,7 @@
+  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+ 
+ import Foundation
+-import Shared
++//import Shared
+ import XCTest
+ 
+ /**
+diff --git a/Sync/Info.plist b/Sync/Info.plist
+index ce200073e..17e278bda 100644
+--- a/Sync/Info.plist
++++ b/Sync/Info.plist
+@@ -15,7 +15,7 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>FMWK</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>18.0</string>
++	<string>2.0</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+diff --git a/SyncTelemetry/Info.plist b/SyncTelemetry/Info.plist
+index a94bb0410..0ae39de6c 100644
+--- a/SyncTelemetry/Info.plist
++++ b/SyncTelemetry/Info.plist
+@@ -15,7 +15,7 @@
+ 	<key>CFBundlePackageType</key>
+ 	<string>FMWK</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>18.0</string>
++	<string>2.0</string>
+ 	<key>CFBundleVersion</key>
+ 	<string>$(CURRENT_PROJECT_VERSION)</string>
+ 	<key>NSPrincipalClass</key>
+diff --git a/XCUITests/CopiedLinksTests.swift b/XCUITests/CopiedLinksTests.swift
+index c1487a6fe..022e04e93 100644
+--- a/XCUITests/CopiedLinksTests.swift
++++ b/XCUITests/CopiedLinksTests.swift
+@@ -10,14 +10,14 @@ class CopiedLinksTests: BaseTestCase {
+         navigator.goto(SettingsScreen)
+ 
+         //Check Offer to open copied links, when opening firefox is off
+-        let value = app.tables.cells.switches["Offer to Open Copied Links, When Opening Firefox"].value
++        let value = app.tables.cells.switches["Offer to Open Copied Links, When Opening XRViewer"].value
+         XCTAssertEqual(value as? String, "0")
+ 
+         //Switch on, Offer to open copied links, when opening firefox
+-        app.tables.cells.switches["Offer to Open Copied Links, When Opening Firefox"].tap()
++        app.tables.cells.switches["Offer to Open Copied Links, When Opening XRViewer"].tap()
+ 
+         //Check Offer to open copied links, when opening firefox is on
+-        let value2 = app.tables.cells.switches["Offer to Open Copied Links, When Opening Firefox"].value
++        let value2 = app.tables.cells.switches["Offer to Open Copied Links, When Opening XRViewer"].value
+         XCTAssertEqual(value2 as? String, "1")
+ 
+         app.navigationBars["Settings"]/*@START_MENU_TOKEN@*/.buttons["Done"]/*[[".buttons[\"Done\"]",".buttons[\"AppSettingsTableViewController.navigationItem.leftBarButtonItem\"]"],[[[-1,1],[-1,0]]],[1]]@END_MENU_TOKEN@*/.tap()
+@@ -27,7 +27,7 @@ class CopiedLinksTests: BaseTestCase {
+         settingsmenuitemCell.tap()
+ 
+         //Check Offer to open copied links, when opening firefox is on
+-        let value3 = app.tables.cells.switches["Offer to Open Copied Links, When Opening Firefox"].value
++        let value3 = app.tables.cells.switches["Offer to Open Copied Links, When Opening XRViewer"].value
+         XCTAssertEqual(value3 as? String, "1")
+     }
+ }
+diff --git a/XCUITests/FirstRunTourTests.swift b/XCUITests/FirstRunTourTests.swift
+index f06e0b597..0eb722f6e 100644
+--- a/XCUITests/FirstRunTourTests.swift
++++ b/XCUITests/FirstRunTourTests.swift
+@@ -13,7 +13,7 @@ class FirstRunTourTests: BaseTestCase {
+         // Complet the First run from first screen to the latest one
+         // Check that the first's tour screen is shown as well as all the elements in there
+ 
+-        waitForExistence(app.staticTexts["Welcome to Firefox"])
++        waitForExistence(app.staticTexts["Welcome to XRViewer"])
+         XCTAssertTrue(app.buttons["nextOnboardingButton"].exists)
+         XCTAssertTrue(app.buttons["signInOnboardingButton"].exists)
+         XCTAssertTrue(app.buttons["signUpOnboardingButton"].exists)
+@@ -46,6 +46,6 @@ class FirstRunTourTests: BaseTestCase {
+         goToNextScreen()
+         tapStartBrowsingButton()
+         navigator.goto(ShowTourInSettings)
+-        waitForExistence(app.staticTexts["Welcome to Firefox"])
++        waitForExistence(app.staticTexts["Welcome to XRViewer"])
+     }
+ }
+diff --git a/XCUITests/NavigationTest.swift b/XCUITests/NavigationTest.swift
+index a7f1ba49c..ac5885d6d 100644
+--- a/XCUITests/NavigationTest.swift
++++ b/XCUITests/NavigationTest.swift
+@@ -92,6 +92,7 @@ class NavigationTest: BaseTestCase {
+         signInToFirefoxStaticText.tap()
+         checkFirefoxSyncScreenShownViaSettings()
+ 
++        // Disable check, page load issues on iOS13.3 sims, issue #5937
+         // After that it is possible to go back to Settings
+         let closeButton = app.navigationBars["Client.FxAWebView"].buttons.element(boundBy: 0)
+         closeButton.tap()
+diff --git a/XCUITests/NewTabSettings.swift b/XCUITests/NewTabSettings.swift
+index d68a6141b..ca0a320e3 100644
+--- a/XCUITests/NewTabSettings.swift
++++ b/XCUITests/NewTabSettings.swift
+@@ -59,7 +59,6 @@ class NewTabSettingsTest: BaseTestCase {
+         XCTAssertEqual(valueTyped, "mozilla.org")
+         // Open new page and check that the custom url is used
+         navigator.performAction(Action.OpenNewTabFromTabTray)
+-
+         navigator.nowAt(NewTabScreen)
+         // Disabling and modifying this check xcode 11.3 update Issue 5937
+         // Let's just check that website is open
+diff --git a/XCUITests/SearchTest.swift b/XCUITests/SearchTest.swift
+index fdd46b2d7..557f79a85 100644
+--- a/XCUITests/SearchTest.swift
++++ b/XCUITests/SearchTest.swift
+@@ -196,8 +196,8 @@ class SearchTests: BaseTestCase {
+             waitForExistence(app.menuItems["show.next.items.menu.button"], timeout: 5)
+             app.menuItems["show.next.items.menu.button"].tap()
+         }
+-        waitForExistence(app.menuItems["Search with Firefox"])
+-        app.menuItems["Search with Firefox"].tap()
++        waitForExistence(app.menuItems["Search with XRViewer"])
++        app.menuItems["Search with XRViewer"].tap()
+         waitUntilPageLoad()
+         waitForValueContains(app.textFields["url"], value: "google")
+         // Now there should be two tabs open
+diff --git a/XCUITests/SyncFAUITests.swift b/XCUITests/SyncFAUITests.swift
+index bc2d6a16d..974806049 100644
+--- a/XCUITests/SyncFAUITests.swift
++++ b/XCUITests/SyncFAUITests.swift
+@@ -40,7 +40,8 @@ class SyncUITests: BaseTestCase {
+         XCTAssertEqual(mailPlaceholder, defaultMailPlaceholder, "The mail placeholder does not show the correct value")
+         XCTAssertTrue(app.webViews.buttons["Continue"].exists)
+     }
+-
++    // Disabling, xcode 11.3 update Issue 5937
++    /*
+     func testTypeOnGivenFields() {
+         navigator.goto(FxASigninScreen)
+         waitForExistence(app.navigationBars["Turn on Sync"], timeout: 60)
+@@ -64,7 +65,7 @@ class SyncUITests: BaseTestCase {
+         userState.fxaPassword = "atleasteight"
+         navigator.performAction(Action.FxATypePassword)
+         waitForExistence(app.secureTextFields["Repeat password"], timeout: 10)
+-    }
++    }*/
+ 
+     func testCreateAnAccountLink() {
+         navigator.goto(FxASigninScreen)
+@@ -75,7 +76,8 @@ class SyncUITests: BaseTestCase {
+         navigator.performAction(Action.FxATapOnContinueButton)
+         waitForExistence(app.webViews.buttons["Create account"])
+     }
+-
++    // Disabling, xcode 11.3 update Issue 5937
++    /*
+     func testShowPassword() {
+         // The aim of this test is to check if the option to show password is shown when user starts typing and dissapears when no password is typed
+         navigator.goto(FxASigninScreen)
+diff --git a/XCUITests/TrackingProtectionTests.swift b/XCUITests/TrackingProtectionTests.swift
+index 4f04673ec..a5f2b7aed 100644
+--- a/XCUITests/TrackingProtectionTests.swift
++++ b/XCUITests/TrackingProtectionTests.swift
+@@ -4,7 +4,7 @@
+ 
+ import XCTest
+ 
+-let blockedElementsString = "Firefox is blocking parts of the page that may track your browsing."
++let blockedElementsString = "XRViewer is blocking parts of the page that may track your browsing."
+ let tpIsDisabledViaToggleString = "Block online trackers"
+ let tpIsDisabledString = "The site includes elements that may track your browsing. You have disabled protection."
+ let noTrackingElementsString = "tp.no-trackers-blocked"
+diff --git a/XCUITests/TranslationSnackBarTest.swift b/XCUITests/TranslationSnackBarTest.swift
+index 5a41cede6..f0d2fc9f0 100644
+--- a/XCUITests/TranslationSnackBarTest.swift
++++ b/XCUITests/TranslationSnackBarTest.swift
+@@ -5,7 +5,6 @@
+ import XCTest
+ 
+ class TranslationSnackBarTest: BaseTestCase {
+-
+     // This test checks to the correct functionalty of the Translation prompt and Translation is done corrrectly using Google
+     func testSnackBarDisplayed() {
+         userState.localeIsExpectedDifferent = true

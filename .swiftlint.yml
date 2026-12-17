@@ -267,6 +267,8 @@ excluded: # paths to ignore during linting. Takes precedence over `included`.
   - firefox-ios/Storage/Generated/Metrics.swift
   - firefox-ios/ThirdParty
   - test-fixtures/tmp
+  # WebXR Browser: frozen 2020 reference export
+  - docs/webxr/legacy-2020
   - firefox-ios/firefox-ios-tests/Tests/UITests/
   - l10n-screenshots-dd/
   - DerivedData/

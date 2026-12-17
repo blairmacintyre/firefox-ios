@@ -1,0 +1,2768 @@
+diff --git a/Client.xcodeproj/project.pbxproj b/Client.xcodeproj/project.pbxproj
+index 2924066ae..4d4676ce6 100644
+--- a/Client.xcodeproj/project.pbxproj
++++ b/Client.xcodeproj/project.pbxproj
+@@ -328,6 +328,50 @@
+ 		884CA7492344A301002E4711 /* TextContentDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 884CA7482344A301002E4711 /* TextContentDetector.swift */; };
+ 		8D8251811F4DE67F00780643 /* AdvancedAccountSettingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D8251721F4DE67E00780643 /* AdvancedAccountSettingViewController.swift */; };
+ 		8DCD3BCD1ED5B7FA00446D38 /* FxADeepLinkingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DCD3BCC1ED5B7FA00446D38 /* FxADeepLinkingTests.swift */; };
++		8E49C69524AF90A9004E851E /* XRWebController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66824AF90A9004E851E /* XRWebController.swift */; };
++		8E49C69624AF90A9004E851E /* XRSegmentedControlTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8E49C66924AF90A9004E851E /* XRSegmentedControlTableViewCell.xib */; };
++		8E49C69724AF90A9004E851E /* XRUtilities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66A24AF90A9004E851E /* XRUtilities.swift */; };
++		8E49C69824AF90A9004E851E /* XRHitTestResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66B24AF90A9004E851E /* XRHitTestResult.swift */; };
++		8E49C69924AF90A9004E851E /* XRARKController+Anchors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66D24AF90A9004E851E /* XRARKController+Anchors.swift */; };
++		8E49C69A24AF90A9004E851E /* XRARKController+ARSessionDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66E24AF90A9004E851E /* XRARKController+ARSessionDelegate.swift */; };
++		8E49C69B24AF90A9004E851E /* XRARKController+WorldMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C66F24AF90A9004E851E /* XRARKController+WorldMap.swift */; };
++		8E49C69C24AF90A9004E851E /* XRShaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67124AF90A9004E851E /* XRShaders.metal */; };
++		8E49C69D24AF90A9004E851E /* XRBlinnPhong.metal in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67224AF90A9004E851E /* XRBlinnPhong.metal */; };
++		8E49C69E24AF90A9004E851E /* XRNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67324AF90A9004E851E /* XRNode.swift */; };
++		8E49C69F24AF90A9004E851E /* XRGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67424AF90A9004E851E /* XRGeometry.swift */; };
++		8E49C6A024AF90A9004E851E /* XRBufferAllocator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67524AF90A9004E851E /* XRBufferAllocator.swift */; };
++		8E49C6A124AF90A9004E851E /* XRScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67624AF90A9004E851E /* XRScene.swift */; };
++		8E49C6A224AF90A9004E851E /* XRCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67724AF90A9004E851E /* XRCamera.swift */; };
++		8E49C6A324AF90A9004E851E /* XRShaderManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67824AF90A9004E851E /* XRShaderManager.swift */; };
++		8E49C6A424AF90A9004E851E /* XRRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67924AF90A9004E851E /* XRRenderer.swift */; };
++		8E49C6A524AF90A9004E851E /* XRPlane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67A24AF90A9004E851E /* XRPlane.swift */; };
++		8E49C6A624AF90A9004E851E /* XRTransform.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67B24AF90A9004E851E /* XRTransform.swift */; };
++		8E49C6A724AF90A9004E851E /* XRLight.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67D24AF90A9004E851E /* XRLight.swift */; };
++		8E49C6A824AF90A9004E851E /* XRMaterial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67E24AF90A9004E851E /* XRMaterial.swift */; };
++		8E49C6A924AF90A9004E851E /* XRARKController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C67F24AF90A9004E851E /* XRARKController.swift */; };
++		8E49C6AA24AF90A9004E851E /* XRARKController+ARSessionObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68024AF90A9004E851E /* XRARKController+ARSessionObserver.swift */; };
++		8E49C6AB24AF90A9004E851E /* XRARKMetalController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68124AF90A9004E851E /* XRARKMetalController.swift */; };
++		8E49C6AC24AF90A9004E851E /* XRARKControllerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68224AF90A9004E851E /* XRARKControllerProtocol.swift */; };
++		8E49C6AD24AF90A9004E851E /* XRARKController+Frame.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68324AF90A9004E851E /* XRARKController+Frame.swift */; };
++		8E49C6AE24AF90A9004E851E /* XRARKController+Images.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68424AF90A9004E851E /* XRARKController+Images.swift */; };
++		8E49C6AF24AF90A9004E851E /* XRARKController+AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68524AF90A9004E851E /* XRARKController+AppState.swift */; };
++		8E49C6B024AF90A9004E851E /* XRARKController+Camera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68624AF90A9004E851E /* XRARKController+Camera.swift */; };
++		8E49C6B124AF90A9004E851E /* XRConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68724AF90A9004E851E /* XRConstants.swift */; };
++		8E49C6B224AF90A9004E851E /* XRRequestXRPermissionsViewController.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 8E49C68824AF90A9004E851E /* XRRequestXRPermissionsViewController.storyboard */; };
++		8E49C6B324AF90A9004E851E /* XRAppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68924AF90A9004E851E /* XRAppState.swift */; };
++		8E49C6B424AF90A9004E851E /* webxrPolyfill.js in Resources */ = {isa = PBXBuildFile; fileRef = 8E49C68B24AF90A9004E851E /* webxrPolyfill.js */; };
++		8E49C6B524AF90A9004E851E /* webxrShim.js in Resources */ = {isa = PBXBuildFile; fileRef = 8E49C68C24AF90A9004E851E /* webxrShim.js */; };
++		8E49C6B624AF90A9004E851E /* XRMessageController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68D24AF90A9004E851E /* XRMessageController.swift */; };
++		8E49C6B724AF90A9004E851E /* XRSegmentedControlTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68E24AF90A9004E851E /* XRSegmentedControlTableViewCell.swift */; };
++		8E49C6B824AF90A9004E851E /* XRActivityIndicatorButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C68F24AF90A9004E851E /* XRActivityIndicatorButton.swift */; };
++		8E49C6B924AF90A9004E851E /* XRRequestXRPermissionsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C69024AF90A9004E851E /* XRRequestXRPermissionsViewController.swift */; };
++		8E49C6BA24AF90A9004E851E /* XRSwitchInputTableViewCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8E49C69124AF90A9004E851E /* XRSwitchInputTableViewCell.xib */; };
++		8E49C6BB24AF90A9004E851E /* XRAppStateController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C69224AF90A9004E851E /* XRAppStateController.swift */; };
++		8E49C6BC24AF90A9004E851E /* XRSwitchInputTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E49C69324AF90A9004E851E /* XRSwitchInputTableViewCell.swift */; };
++		8E63EE8F24AF94EE0022A76E /* Tab+WebXR.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E63EE8E24AF94EE0022A76E /* Tab+WebXR.swift */; };
++		8EE5003924A54B4600248844 /* AppDelegate+WebXRViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE5003824A54B4600248844 /* AppDelegate+WebXRViewer.swift */; };
++		8EF9B56A24AF73C100B2A3C2 /* Leanplum.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8EF9B56924AF73C100B2A3C2 /* Leanplum.framework */; };
++		8EF9B56E24AF76E800B2A3C2 /* WebServerXrViewer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EF9B56D24AF76E800B2A3C2 /* WebServerXrViewer.swift */; };
+ 		A83E5AB71C1D993D0026D912 /* UIPasteboardExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A83E5AB61C1D993D0026D912 /* UIPasteboardExtensions.swift */; };
+ 		A83E5B1A1C1DA8BF0026D912 /* image.gif in Resources */ = {isa = PBXBuildFile; fileRef = A83E5B181C1DA8BF0026D912 /* image.gif */; };
+ 		A83E5B1B1C1DA8BF0026D912 /* image.png in Resources */ = {isa = PBXBuildFile; fileRef = A83E5B191C1DA8BF0026D912 /* image.png */; };
+@@ -391,7 +435,6 @@
+ 		D04D1B862097859B0074B35F /* DownloadToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = D04D1B852097859B0074B35F /* DownloadToast.swift */; };
+ 		D04D1B92209790B60074B35F /* Toast.swift in Sources */ = {isa = PBXBuildFile; fileRef = D04D1B91209790B60074B35F /* Toast.swift */; };
+ 		D053D6742211CD53006C6B64 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D053D6732211CD53006C6B64 /* KeychainStore.swift */; };
+-		D05434C02257DE9A00FDE4EF /* Leanplum.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D05434BF2257DE9900FDE4EF /* Leanplum.framework */; };
+ 		D05434D9225BAA6200FDE4EF /* RustPlaces.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05434D8225BAA6200FDE4EF /* RustPlaces.swift */; };
+ 		D05434E3225BBC4100FDE4EF /* RustShared.swift in Sources */ = {isa = PBXBuildFile; fileRef = D05434E2225BBC4100FDE4EF /* RustShared.swift */; };
+ 		D05435192261171200FDE4EF /* Storage.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2FCAE21A1ABB51F800877008 /* Storage.framework */; };
+@@ -1471,12 +1514,63 @@
+ 		884CA7482344A301002E4711 /* TextContentDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextContentDetector.swift; sourceTree = "<group>"; };
+ 		8D8251721F4DE67E00780643 /* AdvancedAccountSettingViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AdvancedAccountSettingViewController.swift; sourceTree = "<group>"; };
+ 		8DCD3BCC1ED5B7FA00446D38 /* FxADeepLinkingTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FxADeepLinkingTests.swift; sourceTree = "<group>"; };
++		8E49C66824AF90A9004E851E /* XRWebController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRWebController.swift; sourceTree = "<group>"; };
++		8E49C66924AF90A9004E851E /* XRSegmentedControlTableViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = XRSegmentedControlTableViewCell.xib; sourceTree = "<group>"; };
++		8E49C66A24AF90A9004E851E /* XRUtilities.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRUtilities.swift; sourceTree = "<group>"; };
++		8E49C66B24AF90A9004E851E /* XRHitTestResult.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRHitTestResult.swift; sourceTree = "<group>"; };
++		8E49C66D24AF90A9004E851E /* XRARKController+Anchors.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+Anchors.swift"; sourceTree = "<group>"; };
++		8E49C66E24AF90A9004E851E /* XRARKController+ARSessionDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+ARSessionDelegate.swift"; sourceTree = "<group>"; };
++		8E49C66F24AF90A9004E851E /* XRARKController+WorldMap.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+WorldMap.swift"; sourceTree = "<group>"; };
++		8E49C67124AF90A9004E851E /* XRShaders.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = XRShaders.metal; sourceTree = "<group>"; };
++		8E49C67224AF90A9004E851E /* XRBlinnPhong.metal */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.metal; path = XRBlinnPhong.metal; sourceTree = "<group>"; };
++		8E49C67324AF90A9004E851E /* XRNode.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRNode.swift; sourceTree = "<group>"; };
++		8E49C67424AF90A9004E851E /* XRGeometry.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRGeometry.swift; sourceTree = "<group>"; };
++		8E49C67524AF90A9004E851E /* XRBufferAllocator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRBufferAllocator.swift; sourceTree = "<group>"; };
++		8E49C67624AF90A9004E851E /* XRScene.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRScene.swift; sourceTree = "<group>"; };
++		8E49C67724AF90A9004E851E /* XRCamera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRCamera.swift; sourceTree = "<group>"; };
++		8E49C67824AF90A9004E851E /* XRShaderManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRShaderManager.swift; sourceTree = "<group>"; };
++		8E49C67924AF90A9004E851E /* XRRenderer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRRenderer.swift; sourceTree = "<group>"; };
++		8E49C67A24AF90A9004E851E /* XRPlane.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRPlane.swift; sourceTree = "<group>"; };
++		8E49C67B24AF90A9004E851E /* XRTransform.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRTransform.swift; sourceTree = "<group>"; };
++		8E49C67C24AF90A9004E851E /* XRShaderTypes.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XRShaderTypes.h; sourceTree = "<group>"; };
++		8E49C67D24AF90A9004E851E /* XRLight.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRLight.swift; sourceTree = "<group>"; };
++		8E49C67E24AF90A9004E851E /* XRMaterial.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRMaterial.swift; sourceTree = "<group>"; };
++		8E49C67F24AF90A9004E851E /* XRARKController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRARKController.swift; sourceTree = "<group>"; };
++		8E49C68024AF90A9004E851E /* XRARKController+ARSessionObserver.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+ARSessionObserver.swift"; sourceTree = "<group>"; };
++		8E49C68124AF90A9004E851E /* XRARKMetalController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRARKMetalController.swift; sourceTree = "<group>"; };
++		8E49C68224AF90A9004E851E /* XRARKControllerProtocol.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRARKControllerProtocol.swift; sourceTree = "<group>"; };
++		8E49C68324AF90A9004E851E /* XRARKController+Frame.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+Frame.swift"; sourceTree = "<group>"; };
++		8E49C68424AF90A9004E851E /* XRARKController+Images.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+Images.swift"; sourceTree = "<group>"; };
++		8E49C68524AF90A9004E851E /* XRARKController+AppState.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+AppState.swift"; sourceTree = "<group>"; };
++		8E49C68624AF90A9004E851E /* XRARKController+Camera.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "XRARKController+Camera.swift"; sourceTree = "<group>"; };
++		8E49C68724AF90A9004E851E /* XRConstants.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRConstants.swift; sourceTree = "<group>"; };
++		8E49C68824AF90A9004E851E /* XRRequestXRPermissionsViewController.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = XRRequestXRPermissionsViewController.storyboard; sourceTree = "<group>"; };
++		8E49C68924AF90A9004E851E /* XRAppState.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRAppState.swift; sourceTree = "<group>"; };
++		8E49C68B24AF90A9004E851E /* webxrPolyfill.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = webxrPolyfill.js; sourceTree = "<group>"; };
++		8E49C68C24AF90A9004E851E /* webxrShim.js */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.javascript; path = webxrShim.js; sourceTree = "<group>"; };
++		8E49C68D24AF90A9004E851E /* XRMessageController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRMessageController.swift; sourceTree = "<group>"; };
++		8E49C68E24AF90A9004E851E /* XRSegmentedControlTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRSegmentedControlTableViewCell.swift; sourceTree = "<group>"; };
++		8E49C68F24AF90A9004E851E /* XRActivityIndicatorButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRActivityIndicatorButton.swift; sourceTree = "<group>"; };
++		8E49C69024AF90A9004E851E /* XRRequestXRPermissionsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRRequestXRPermissionsViewController.swift; sourceTree = "<group>"; };
++		8E49C69124AF90A9004E851E /* XRSwitchInputTableViewCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = XRSwitchInputTableViewCell.xib; sourceTree = "<group>"; };
++		8E49C69224AF90A9004E851E /* XRAppStateController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRAppStateController.swift; sourceTree = "<group>"; };
++		8E49C69324AF90A9004E851E /* XRSwitchInputTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = XRSwitchInputTableViewCell.swift; sourceTree = "<group>"; };
++		8E63EE8E24AF94EE0022A76E /* Tab+WebXR.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = "Tab+WebXR.swift"; sourceTree = "<group>"; };
++		8EE5003824A54B4600248844 /* AppDelegate+WebXRViewer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+WebXRViewer.swift"; sourceTree = "<group>"; };
++		8EF9B56924AF73C100B2A3C2 /* Leanplum.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Leanplum.framework; path = Carthage/Build/iOS/Leanplum.framework; sourceTree = "<group>"; };
++		8EF9B56D24AF76E800B2A3C2 /* WebServerXrViewer.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WebServerXrViewer.swift; sourceTree = "<group>"; };
+ 		A83E5AB61C1D993D0026D912 /* UIPasteboardExtensions.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; name = UIPasteboardExtensions.swift; path = Extensions/UIPasteboardExtensions.swift; sourceTree = "<group>"; };
+ 		A83E5B181C1DA8BF0026D912 /* image.gif */ = {isa = PBXFileReference; lastKnownFileType = image.gif; path = image.gif; sourceTree = "<group>"; };
+ 		A83E5B191C1DA8BF0026D912 /* image.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = image.png; sourceTree = "<group>"; };
+ 		A83E5B1C1C1DA8D80026D912 /* UIPasteboardExtensionsTests.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = UIPasteboardExtensionsTests.swift; sourceTree = "<group>"; };
+ 		A9072B7F1D07B34100459960 /* NoImageModeHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NoImageModeHelper.swift; sourceTree = "<group>"; };
+ 		A93067E71D0FE18E00C49C6E /* NightModeHelper.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NightModeHelper.swift; sourceTree = "<group>"; };
++		B615FA2F23A0252800724C0B /* XRViewerDevApplication.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = XRViewerDevApplication.entitlements; sourceTree = "<group>"; };
++		B615FA3023A0257500724C0B /* XRViewerApplication.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = XRViewerApplication.entitlements; sourceTree = "<group>"; };
++		B615FA3123A026D300724C0B /* XRViewerDev.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = XRViewerDev.entitlements; sourceTree = "<group>"; };
++		B615FA3223A0278000724C0B /* XRViewer.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = XRViewer.entitlements; sourceTree = "<group>"; };
++		B6E4680E239EB969007468EC /* XRViewer.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = XRViewer.xcconfig; path = Configuration/XRViewer.xcconfig; sourceTree = "<group>"; };
++		B6E46811239EB99B007468EC /* XRViewerDev.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = XRViewerDev.xcconfig; path = Configuration/XRViewerDev.xcconfig; sourceTree = "<group>"; };
+ 		C400467B1CF4E43E00B08303 /* BackForwardListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackForwardListViewController.swift; sourceTree = "<group>"; };
+ 		C40046F91CF8E0B200B08303 /* BackForwardListAnimator.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BackForwardListAnimator.swift; sourceTree = "<group>"; };
+ 		C45F44681D087DB600CB7EF0 /* TopTabsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = TopTabsViewController.swift; sourceTree = "<group>"; };
+@@ -1532,7 +1626,6 @@
+ 		D04D1B852097859B0074B35F /* DownloadToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadToast.swift; sourceTree = "<group>"; };
+ 		D04D1B91209790B60074B35F /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+ 		D053D6732211CD53006C6B64 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+-		D05434BF2257DE9900FDE4EF /* Leanplum.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Leanplum.framework; path = Carthage/Build/iOS/Leanplum.framework; sourceTree = "<group>"; };
+ 		D05434D8225BAA6200FDE4EF /* RustPlaces.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustPlaces.swift; sourceTree = "<group>"; };
+ 		D05434E2225BBC4100FDE4EF /* RustShared.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RustShared.swift; sourceTree = "<group>"; };
+ 		D0543529226687A400FDE4EF /* UIBarButtonItemExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIBarButtonItemExtensions.swift; sourceTree = "<group>"; };
+@@ -1932,6 +2025,7 @@
+ 			buildActionMask = 2147483647;
+ 			files = (
+ 				C8E18F20222EDED000E30E52 /* SafariServices.framework in Frameworks */,
++				8EF9B56A24AF73C100B2A3C2 /* Leanplum.framework in Frameworks */,
+ 				C8E18F1E222EDE4500E30E52 /* Accelerate.framework in Frameworks */,
+ 				E6231C051B90A472005ABB0D /* libxml2.2.tbd in Frameworks */,
+ 				EBCF403B221CBC5B00B38F28 /* SwiftProtobuf.framework in Frameworks */,
+@@ -1957,7 +2051,6 @@
+ 				EBA31D861F799BE20055463D /* Telemetry.framework in Frameworks */,
+ 				7B604FBB1C495D8A006EEEC3 /* XCGLogger.framework in Frameworks */,
+ 				1FCF5C2524351CB4003AB95D /* Glean.framework in Frameworks */,
+-				D05434C02257DE9A00FDE4EF /* Leanplum.framework in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -2668,8 +2761,8 @@
+ 		7B604FC11C496005006EEEC3 /* Frameworks */ = {
+ 			isa = PBXGroup;
+ 			children = (
++				8EF9B56924AF73C100B2A3C2 /* Leanplum.framework */,
+ 				1FCF5C2324351CB4003AB95D /* Glean.framework */,
+-				D05434BF2257DE9900FDE4EF /* Leanplum.framework */,
+ 				C8E18F1F222EDED000E30E52 /* SafariServices.framework */,
+ 				C8E18F1D222EDE4400E30E52 /* Accelerate.framework */,
+ 				EBCF403C221CBC9A00B38F28 /* MozillaAppServices.framework */,
+@@ -2719,6 +2812,86 @@
+ 			path = Menu;
+ 			sourceTree = "<group>";
+ 		};
++		8E49C66724AF90A9004E851E /* XR */ = {
++			isa = PBXGroup;
++			children = (
++				8E49C66824AF90A9004E851E /* XRWebController.swift */,
++				8E49C66924AF90A9004E851E /* XRSegmentedControlTableViewCell.xib */,
++				8E49C66A24AF90A9004E851E /* XRUtilities.swift */,
++				8E49C66B24AF90A9004E851E /* XRHitTestResult.swift */,
++				8E49C66C24AF90A9004E851E /* ARKController */,
++				8E49C68724AF90A9004E851E /* XRConstants.swift */,
++				8E49C68824AF90A9004E851E /* XRRequestXRPermissionsViewController.storyboard */,
++				8E49C68924AF90A9004E851E /* XRAppState.swift */,
++				8E49C68A24AF90A9004E851E /* Resources */,
++				8E49C68D24AF90A9004E851E /* XRMessageController.swift */,
++				8E49C68E24AF90A9004E851E /* XRSegmentedControlTableViewCell.swift */,
++				8E49C68F24AF90A9004E851E /* XRActivityIndicatorButton.swift */,
++				8E49C69024AF90A9004E851E /* XRRequestXRPermissionsViewController.swift */,
++				8E49C69124AF90A9004E851E /* XRSwitchInputTableViewCell.xib */,
++				8E49C69224AF90A9004E851E /* XRAppStateController.swift */,
++				8E49C69324AF90A9004E851E /* XRSwitchInputTableViewCell.swift */,
++			);
++			path = XR;
++			sourceTree = "<group>";
++		};
++		8E49C66C24AF90A9004E851E /* ARKController */ = {
++			isa = PBXGroup;
++			children = (
++				8E49C66D24AF90A9004E851E /* XRARKController+Anchors.swift */,
++				8E49C66E24AF90A9004E851E /* XRARKController+ARSessionDelegate.swift */,
++				8E49C66F24AF90A9004E851E /* XRARKController+WorldMap.swift */,
++				8E49C67024AF90A9004E851E /* XRMetal */,
++				8E49C67F24AF90A9004E851E /* XRARKController.swift */,
++				8E49C68024AF90A9004E851E /* XRARKController+ARSessionObserver.swift */,
++				8E49C68124AF90A9004E851E /* XRARKMetalController.swift */,
++				8E49C68224AF90A9004E851E /* XRARKControllerProtocol.swift */,
++				8E49C68324AF90A9004E851E /* XRARKController+Frame.swift */,
++				8E49C68424AF90A9004E851E /* XRARKController+Images.swift */,
++				8E49C68524AF90A9004E851E /* XRARKController+AppState.swift */,
++				8E49C68624AF90A9004E851E /* XRARKController+Camera.swift */,
++			);
++			path = ARKController;
++			sourceTree = "<group>";
++		};
++		8E49C67024AF90A9004E851E /* XRMetal */ = {
++			isa = PBXGroup;
++			children = (
++				8E49C67124AF90A9004E851E /* XRShaders.metal */,
++				8E49C67224AF90A9004E851E /* XRBlinnPhong.metal */,
++				8E49C67324AF90A9004E851E /* XRNode.swift */,
++				8E49C67424AF90A9004E851E /* XRGeometry.swift */,
++				8E49C67524AF90A9004E851E /* XRBufferAllocator.swift */,
++				8E49C67624AF90A9004E851E /* XRScene.swift */,
++				8E49C67724AF90A9004E851E /* XRCamera.swift */,
++				8E49C67824AF90A9004E851E /* XRShaderManager.swift */,
++				8E49C67924AF90A9004E851E /* XRRenderer.swift */,
++				8E49C67A24AF90A9004E851E /* XRPlane.swift */,
++				8E49C67B24AF90A9004E851E /* XRTransform.swift */,
++				8E49C67C24AF90A9004E851E /* XRShaderTypes.h */,
++				8E49C67D24AF90A9004E851E /* XRLight.swift */,
++				8E49C67E24AF90A9004E851E /* XRMaterial.swift */,
++			);
++			path = XRMetal;
++			sourceTree = "<group>";
++		};
++		8E49C68A24AF90A9004E851E /* Resources */ = {
++			isa = PBXGroup;
++			children = (
++				8E49C68B24AF90A9004E851E /* webxrPolyfill.js */,
++				8E49C68C24AF90A9004E851E /* webxrShim.js */,
++			);
++			path = Resources;
++			sourceTree = "<group>";
++		};
++		8E63EE8D24AF94EE0022A76E /* Tab */ = {
++			isa = PBXGroup;
++			children = (
++				8E63EE8E24AF94EE0022A76E /* Tab+WebXR.swift */,
++			);
++			path = Tab;
++			sourceTree = "<group>";
++		};
+ 		C86E4F6F2493BA8E0087BFD9 /* Generated */ = {
+ 			isa = PBXGroup;
+ 			children = (
+@@ -3016,6 +3189,7 @@
+ 				3BF56D261CDBBE1F00AC4D75 /* SimpleToast.swift */,
+ 				E68AEDAF1B18F81A00133D99 /* SwipeAnimator.swift */,
+ 				D3A994961A3686BD008AD1AC /* Tab.swift */,
++				8E63EE8D24AF94EE0022A76E /* Tab */,
+ 				E4CD9F2C1A6DC91200318571 /* TabLocationView.swift */,
+ 				D3968F241A38FE8500CEFD3B /* TabManager.swift */,
+ 				7BA0601A1C0F4DE200DFADB6 /* TabPeekViewController.swift */,
+@@ -3039,6 +3213,7 @@
+ 				63306D422110B3CD00F25400 /* TabManagerStore.swift */,
+ 				39CE74F321A72309007AE4F2 /* TranslationToastHandler.swift */,
+ 				39CE74FA21A8513B007AE4F2 /* TranslationService.swift */,
++				8E49C66724AF90A9004E851E /* XR */,
+ 			);
+ 			path = Browser;
+ 			sourceTree = "<group>";
+@@ -3050,6 +3225,8 @@
+ 				E40A18F81EDC73D5006B7F28 /* FennecEnterprise.entitlements */,
+ 				E40A18F91EDC73D5006B7F28 /* Firefox.entitlements */,
+ 				E40A18FA1EDC73D5006B7F28 /* FirefoxBeta.entitlements */,
++				B615FA3123A026D300724C0B /* XRViewerDev.entitlements */,
++				B615FA3223A0278000724C0B /* XRViewer.entitlements */,
+ 			);
+ 			path = Entitlements;
+ 			sourceTree = "<group>";
+@@ -3130,6 +3307,8 @@
+ 				E6DCC1ED1DCBB6AA00CEC4B7 /* Fennec.enterprise.xcconfig */,
+ 				E6FCC43C1C40565200DF6113 /* FirefoxBeta.xcconfig */,
+ 				E60961891B62B8C800DD640F /* Firefox.xcconfig */,
++				B6E4680E239EB969007468EC /* XRViewer.xcconfig */,
++				B6E46811239EB99B007468EC /* XRViewerDev.xcconfig */,
+ 			);
+ 			name = Configuration;
+ 			sourceTree = "<group>";
+@@ -3188,6 +3367,7 @@
+ 				EB9854FD2422686F0040F24B /* AppDelegate+PushNotifications.swift */,
+ 				EB98550024226EF60040F24B /* AppDelegate+SyncSentTabs.swift */,
+ 				D3BE7B451B054F8600641031 /* TestAppDelegate.swift */,
++				8EE5003824A54B4600248844 /* AppDelegate+WebXRViewer.swift */,
+ 			);
+ 			name = Delegates;
+ 			sourceTree = "<group>";
+@@ -3199,6 +3379,8 @@
+ 				E6F738751EB7A97100B50143 /* FirefoxBetaApplication.entitlements */,
+ 				E6F738741EB7A8D300B50143 /* FennecApplication.entitlements */,
+ 				E62AC15F1E956AFC00843532 /* FennecEnterpriseApplication.entitlements */,
++				B615FA3023A0257500724C0B /* XRViewerApplication.entitlements */,
++				B615FA2F23A0252800724C0B /* XRViewerDevApplication.entitlements */,
+ 			);
+ 			path = Entitlements;
+ 			sourceTree = "<group>";
+@@ -3546,6 +3728,7 @@
+ 				E6639F171BF11E17002D0853 /* Settings.bundle */,
+ 				7BEFC67F1BFF68C30059C952 /* QuickActions.swift */,
+ 				D8EFFA0B1FF5B1FA001D3A09 /* NavigationRouter.swift */,
++				8EF9B56D24AF76E800B2A3C2 /* WebServerXrViewer.swift */,
+ 			);
+ 			path = Application;
+ 			sourceTree = "<group>";
+@@ -4177,15 +4360,13 @@
+ 					};
+ 					390527491C874D35007E0BB7 = {
+ 						CreatedOnToolsVersion = 7.2.1;
+-						DevelopmentTeam = 43AQ936H96;
+ 						LastSwiftMigration = 1000;
+-						ProvisioningStyle = Manual;
++						ProvisioningStyle = Automatic;
+ 					};
+ 					397848DA1ED86605004C0C0B = {
+ 						CreatedOnToolsVersion = 8.3.2;
+-						DevelopmentTeam = 43AQ936H96;
+ 						LastSwiftMigration = 1000;
+-						ProvisioningStyle = Manual;
++						ProvisioningStyle = Automatic;
+ 						SystemCapabilities = {
+ 							com.apple.Push = {
+ 								enabled = 0;
+@@ -4241,9 +4422,8 @@
+ 					};
+ 					F84B21BD1A090F8100AAB793 = {
+ 						CreatedOnToolsVersion = 6.1;
+-						DevelopmentTeam = 43AQ936H96;
+ 						LastSwiftMigration = 1000;
+-						ProvisioningStyle = Manual;
++						ProvisioningStyle = Automatic;
+ 						SystemCapabilities = {
+ 							com.apple.ApplicationGroups.iOS = {
+ 								enabled = 1;
+@@ -4270,9 +4450,8 @@
+ 					};
+ 					F84B22481A0920C600AAB793 = {
+ 						CreatedOnToolsVersion = 6.1;
+-						DevelopmentTeam = 43AQ936H96;
+ 						LastSwiftMigration = 1000;
+-						ProvisioningStyle = Manual;
++						ProvisioningStyle = Automatic;
+ 						SystemCapabilities = {
+ 							com.apple.ApplicationGroups.iOS = {
+ 								enabled = 1;
+@@ -4498,6 +4677,7 @@
+ 				E4B7B77E1A793CF20022C5E0 /* FiraSans-SemiBold.ttf in Resources */,
+ 				F84B220B1A0910F600AAB793 /* Images.xcassets in Resources */,
+ 				F35B8D2B1D6380EA008E3D61 /* SessionRestore.html in Resources */,
++				8E49C6B224AF90A9004E851E /* XRRequestXRPermissionsViewController.storyboard in Resources */,
+ 				7B42406E1CA04CAC009B5C28 /* Menu.xcassets in Resources */,
+ 				E49943F71AE69EDD00BF9DE4 /* Intro.xcassets in Resources */,
+ 				3BC659591E5BA505006D560F /* top_sites.json in Resources */,
+@@ -4507,9 +4687,12 @@
+ 				E4CD9F541A71506400318571 /* Reader.html in Resources */,
+ 				7B2142FE1E5E055000CDD3FC /* InfoPlist.strings in Resources */,
+ 				E69922171B94E3EF007C480D /* Licenses.html in Resources */,
++				8E49C6B424AF90A9004E851E /* webxrPolyfill.js in Resources */,
+ 				E4CD9F5B1A71506C00318571 /* Reader.css in Resources */,
++				8E49C6BA24AF90A9004E851E /* XRSwitchInputTableViewCell.xib in Resources */,
+ 				D0FCF8061FE4772D004A7995 /* AllFramesAtDocumentEnd.js in Resources */,
+ 				E4B7B7611A793CF20022C5E0 /* CharisSILB.ttf in Resources */,
++				8E49C69624AF90A9004E851E /* XRSegmentedControlTableViewCell.xib in Resources */,
+ 				EBC9D38622D4D56F0011D881 /* disconnect-block-cookies-analytics.json in Resources */,
+ 				D37524871C6E8B5A00A5F6C2 /* topdomains.txt in Resources */,
+ 				E4B7B7621A793CF20022C5E0 /* CharisSILBI.ttf in Resources */,
+@@ -4523,6 +4706,7 @@
+ 				EBC9D38722D4D56F0011D881 /* disconnect-block-cookies-content.json in Resources */,
+ 				D30684F11C84F12A002D8D82 /* SearchPlugins in Resources */,
+ 				74821FFE1DB6D3AC00EEEA72 /* MailSchemes.plist in Resources */,
++				8E49C6B524AF90A9004E851E /* webxrShim.js in Resources */,
+ 				FA9294011D6584A200AC8D33 /* QRCode.xcassets in Resources */,
+ 				EBC9D38822D4D56F0011D881 /* disconnect-block-cookies-social.json in Resources */,
+ 				D308EE561CBF0BF5006843F2 /* CertError.css in Resources */,
+@@ -5066,6 +5250,7 @@
+ 			isa = PBXSourcesBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
++				8E49C6A124AF90A9004E851E /* XRScene.swift in Sources */,
+ 				D04CD74A216CF86B004FF5B0 /* SiriShortcuts.swift in Sources */,
+ 				EB9A179F20E6C1A200B12184 /* ThemedWidgets.swift in Sources */,
+ 				E68E39BE1C46F42000B85F42 /* AppSettingsTableViewController.swift in Sources */,
+@@ -5084,12 +5269,14 @@
+ 				435D660323D793DF0046EFA2 /* UpdateModel.swift in Sources */,
+ 				EBF47E701F7979DF00899189 /* UnifiedTelemetry.swift in Sources */,
+ 				E68F36981EA694000048CF44 /* PanelDataObservers.swift in Sources */,
++				8E49C6A624AF90A9004E851E /* XRTransform.swift in Sources */,
+ 				31ADB5DA1E58CEC300E87909 /* ClipboardBarDisplayHandler.swift in Sources */,
+ 				745DAB3F1CDAB09E00D44181 /* HistoryBackButton.swift in Sources */,
+ 				EB9A179D20E69A7F00B12184 /* Theme.swift in Sources */,
+ 				43DDB96C240995A70058A068 /* ETPModel.swift in Sources */,
+ 				274A36C9239EB94000A21587 /* LibraryPanelButton.swift in Sources */,
+ 				435D660523D794B90046EFA2 /* UpdateViewModel.swift in Sources */,
++				8E49C6B824AF90A9004E851E /* XRActivityIndicatorButton.swift in Sources */,
+ 				D0152245229855A8009DE753 /* OneLineCell.swift in Sources */,
+ 				D3B6923F1B9F9A58004B87A4 /* FindInPageHelper.swift in Sources */,
+ 				EB9A179C20E69A7F00B12184 /* DarkTheme.swift in Sources */,
+@@ -5109,6 +5296,7 @@
+ 				C892DA0D22D39A980080F1F7 /* TrackingProtectionMenu.swift in Sources */,
+ 				C817B34D1FC609500086018E /* UIScrollViewSwizzled.swift in Sources */,
+ 				39F819C61FD70F5D009E31E4 /* TabEventHandlers.swift in Sources */,
++				8E49C6B624AF90A9004E851E /* XRMessageController.swift in Sources */,
+ 				E65607611C08B4E200534B02 /* SearchInputView.swift in Sources */,
+ 				FA6B2AC21D41F02D00429414 /* Punycode.swift in Sources */,
+ 				43446CEA2412066500F5C643 /* UIViewControllerExtension.swift in Sources */,
+@@ -5119,13 +5307,16 @@
+ 				EBB89509219398E500EB91A0 /* TabContentBlocker+ContentScript.swift in Sources */,
+ 				D3BE7B461B054F8600641031 /* TestAppDelegate.swift in Sources */,
+ 				3BB50E111D6274CD004B33DF /* FirefoxHomeTopSitesCell.swift in Sources */,
++				8E49C6A224AF90A9004E851E /* XRCamera.swift in Sources */,
+ 				0B62EFD21AD63CD100ACB9CD /* Clearables.swift in Sources */,
+ 				7482205C1DBAB56300EEEA72 /* MailProviders.swift in Sources */,
+ 				C40046FA1CF8E0B200B08303 /* BackForwardListAnimator.swift in Sources */,
+ 				DD31E0FB1B382B520077078A /* TabPrintPageRenderer.swift in Sources */,
+ 				D81E45131F82C56D004EFFBA /* NewTabContentSettingsViewController.swift in Sources */,
++				8E49C69A24AF90A9004E851E /* XRARKController+ARSessionDelegate.swift in Sources */,
+ 				E4CD9E911A6897FB00318571 /* ReaderMode.swift in Sources */,
+ 				E68E7ADE1CAC208A00FDCA76 /* RemovePasscodeViewController.swift in Sources */,
++				8E49C6B324AF90A9004E851E /* XRAppState.swift in Sources */,
+ 				74C027451B2A348C001B1E88 /* SessionData.swift in Sources */,
+ 				274A36CC239EB99400A21587 /* LibraryPanelContextMenu.swift in Sources */,
+ 				D314E7F71A37B98700426A76 /* TabToolbar.swift in Sources */,
+@@ -5135,6 +5326,7 @@
+ 				C4E3983D1D21F1E7004E89BA /* TopTabsViews.swift in Sources */,
+ 				FA9293D41D6580E100AC8D33 /* QRCodeViewController.swift in Sources */,
+ 				E6108FF91C84E91C005D25E8 /* BasePasscodeViewController.swift in Sources */,
++				8E63EE8F24AF94EE0022A76E /* Tab+WebXR.swift in Sources */,
+ 				39F4C10A2045DB2E00746155 /* FocusHelper.swift in Sources */,
+ 				E4CD9F2D1A6DC91200318571 /* TabLocationView.swift in Sources */,
+ 				0BB5B2881AC0A2B90052877D /* SnackBar.swift in Sources */,
+@@ -5142,6 +5334,7 @@
+ 				7BEFC6801BFF68C30059C952 /* QuickActions.swift in Sources */,
+ 				D0C95E36200FDC5500E4E51C /* MetadataParserHelper.swift in Sources */,
+ 				0BF1B7E31AC60DEA00A7B407 /* InsetButton.swift in Sources */,
++				8E49C69F24AF90A9004E851E /* XRGeometry.swift in Sources */,
+ 				D87F84AC20B891160091F2DA /* TabDisplayManager.swift in Sources */,
+ 				D0C95EF6201A55A800E4E51C /* BrowserViewController+UIDropInteractionDelegate.swift in Sources */,
+ 				D31CF65C1CC1959A001D0BD0 /* PrivilegedRequest.swift in Sources */,
+@@ -5151,6 +5344,7 @@
+ 				D3B6923D1B9F9444004B87A4 /* FindInPageBar.swift in Sources */,
+ 				2F44FC721A9E840300FD20CC /* SettingsNavigationController.swift in Sources */,
+ 				74821F8E1DAD8F1400EEEA72 /* FirefoxHomeHighlightCell.swift in Sources */,
++				8E49C69924AF90A9004E851E /* XRARKController+Anchors.swift in Sources */,
+ 				E69E06BA1C76173D00D0F926 /* RequirePasscodeIntervalViewController.swift in Sources */,
+ 				D0E89A2920910917001CE5C7 /* DownloadsPanel.swift in Sources */,
+ 				D3BA7E0E1B0E934F00153782 /* ContextMenuHelper.swift in Sources */,
+@@ -5158,8 +5352,10 @@
+ 				0BB5B30B1AC0AD1F0052877D /* LoginsHelper.swift in Sources */,
+ 				C86E4F712493BA8E0087BFD9 /* Metrics.swift in Sources */,
+ 				E69E06C91C76198000D0F926 /* AuthenticationManagerConstants.swift in Sources */,
++				8E49C6AF24AF90A9004E851E /* XRARKController+AppState.swift in Sources */,
+ 				392ED7E61D0AEFEF009D9B62 /* HomePageAccessors.swift in Sources */,
+ 				7BA8D1C71BA037F500C8AE9E /* OpenInHelper.swift in Sources */,
++				8E49C69824AF90A9004E851E /* XRHitTestResult.swift in Sources */,
+ 				E4B423BE1AB9FE6A007E66C8 /* ReaderModeCache.swift in Sources */,
+ 				396CDB55203C5B870034A3A3 /* TabTrayController+KeyCommands.swift in Sources */,
+ 				74E36D781B71323500D69DA1 /* SettingsContentViewController.swift in Sources */,
+@@ -5172,6 +5368,7 @@
+ 				D0EAE0E2228B3762001C875A /* DrawerViewController.swift in Sources */,
+ 				E689C7301E0C7617008BAADB /* NSAttributedStringExtensions.swift in Sources */,
+ 				D0C95E0E200FD3B200E4E51C /* PrintHelper.swift in Sources */,
++				8E49C69C24AF90A9004E851E /* XRShaders.metal in Sources */,
+ 				EB9854FF2422686F0040F24B /* AppDelegate+PushNotifications.swift in Sources */,
+ 				E64ED8FA1BC55AE300DAF864 /* UIAlertControllerExtensions.swift in Sources */,
+ 				39CE74F821A83105007AE4F2 /* TranslationSettingsController.swift in Sources */,
+@@ -5180,6 +5377,7 @@
+ 				39CE74F421A72309007AE4F2 /* TranslationToastHandler.swift in Sources */,
+ 				D04CD74B216CF86B004FF5B0 /* DevicePickerViewController.swift in Sources */,
+ 				E63ED8E11BFD25580097D08E /* LoginListViewController.swift in Sources */,
++				8E49C6A024AF90A9004E851E /* XRBufferAllocator.swift in Sources */,
+ 				D0625CA8208FC47A0081F3B2 /* BrowserViewController+DownloadQueueDelegate.swift in Sources */,
+ 				2F44FCC71A9E8CF500FD20CC /* SearchSettingsTableViewController.swift in Sources */,
+ 				39A359E41BFCCE94006B9E87 /* UserActivityHandler.swift in Sources */,
+@@ -5189,16 +5387,19 @@
+ 				39CE74FB21A8513B007AE4F2 /* TranslationService.swift in Sources */,
+ 				E65075521E37F6D1006961AC /* UIViewExtensions.swift in Sources */,
+ 				C8F457A81F1FD75A000CB895 /* BrowserViewController+WebViewDelegates.swift in Sources */,
++				8E49C6A924AF90A9004E851E /* XRARKController.swift in Sources */,
+ 				E6927EC01C7B6FB800D03F75 /* ErrorToast.swift in Sources */,
+ 				D30B101E1AA7F9C600C01CA3 /* LibraryPanels.swift in Sources */,
+ 				F84B22041A0910F600AAB793 /* AppDelegate.swift in Sources */,
+ 				D8C75DF3207584C400BB8AD0 /* UIImageViewAligned.m in Sources */,
++				8E49C6BB24AF90A9004E851E /* XRAppStateController.swift in Sources */,
+ 				E653422D1C5944F90039DD9E /* BrowserPrompts.swift in Sources */,
+ 				2FDE87FE1ABB3817005317B1 /* RemoteTabsPanel.swift in Sources */,
+ 				39DD030D1CD53E1900BC09B3 /* HomePageHelper.swift in Sources */,
+ 				43DDB97624099F200058A068 /* ETPViewModel.swift in Sources */,
+ 				C4F3B29A1CFCF93A00966259 /* ButtonToast.swift in Sources */,
+ 				EBA3B2D02268F40C00728BDB /* SyncMenuButton.swift in Sources */,
++				8E49C69524AF90A9004E851E /* XRWebController.swift in Sources */,
+ 				D31A0FC71A65D6D000DC8C7E /* SearchSuggestClient.swift in Sources */,
+ 				435D7CC5246209AA0043ACB9 /* IntroViewControllerV2.swift in Sources */,
+ 				A83E5AB71C1D993D0026D912 /* UIPasteboardExtensions.swift in Sources */,
+@@ -5211,6 +5412,7 @@
+ 				7BA0601B1C0F4DE200DFADB6 /* TabPeekViewController.swift in Sources */,
+ 				6669B5E2211418A200CA117B /* WebsiteDataSearchResultsViewController.swift in Sources */,
+ 				E6D8D5E71B569D70009E5A58 /* BrowserTrayAnimators.swift in Sources */,
++				8E49C69724AF90A9004E851E /* XRUtilities.swift in Sources */,
+ 				EBC4869E2195F58300CDA48D /* AboutHomeHandler.swift in Sources */,
+ 				DDA24A431FD84D630098F159 /* DefaultSearchPrefs.swift in Sources */,
+ 				E65075611E37F77D006961AC /* MenuHelper.swift in Sources */,
+@@ -5220,6 +5422,7 @@
+ 				C8E2E80E23D20FD2005AACE6 /* FxAWebViewController.swift in Sources */,
+ 				3BB50E201D627539004B33DF /* FirefoxHomeViewController.swift in Sources */,
+ 				F84B22241A09122500AAB793 /* LibraryViewController.swift in Sources */,
++				8E49C6B024AF90A9004E851E /* XRARKController+Camera.swift in Sources */,
+ 				39455F771FC83F430088A22C /* TabEventHandler.swift in Sources */,
+ 				E47616C71AB74CA600E7DD25 /* ReaderModeBarView.swift in Sources */,
+ 				D821E90E2141B71C00452C55 /* SiriSettingsViewController.swift in Sources */,
+@@ -5229,11 +5432,13 @@
+ 				63306D432110B3CD00F25400 /* TabManagerStore.swift in Sources */,
+ 				D83822001FC7961D00303C12 /* DispatchQueueExtensions.swift in Sources */,
+ 				D03F8EB22004014E003C2224 /* FaviconHandler.swift in Sources */,
++				8E49C6BC24AF90A9004E851E /* XRSwitchInputTableViewCell.swift in Sources */,
+ 				EBC486992195F46B00CDA48D /* InternalSchemeHandler.swift in Sources */,
+ 				2F44FCC51A9E85E900FD20CC /* SettingsTableViewController.swift in Sources */,
+ 				A9072B801D07B34100459960 /* NoImageModeHelper.swift in Sources */,
+ 				D8AA923421A602DC002605C0 /* HomePageSettingViewController.swift in Sources */,
+ 				EBC4869D2195F58300CDA48D /* ErrorPageHelper.swift in Sources */,
++				8E49C6A524AF90A9004E851E /* XRPlane.swift in Sources */,
+ 				E660BDD91BB06521009AC090 /* TabsButton.swift in Sources */,
+ 				63306D3921103EAE00F25400 /* SavedTab.swift in Sources */,
+ 				2F44FCCB1A9E972E00FD20CC /* SearchEnginePicker.swift in Sources */,
+@@ -5241,8 +5446,10 @@
+ 				D04D1B92209790B60074B35F /* Toast.swift in Sources */,
+ 				D34DC8531A16C40C00D49B7B /* Profile.swift in Sources */,
+ 				274A36CE239EB9EC00A21587 /* LibraryViewController+LibraryPanelDelegate.swift in Sources */,
++				8E49C6AB24AF90A9004E851E /* XRARKMetalController.swift in Sources */,
+ 				E4B3348C1BC01D8F004E2BFF /* AdjustIntegration.swift in Sources */,
+ 				E65075541E37F6FC006961AC /* DynamicFontHelper.swift in Sources */,
++				8EE5003924A54B4600248844 /* AppDelegate+WebXRViewer.swift in Sources */,
+ 				C82CDD47233E8996002E2743 /* Tab+ChangeUserAgent.swift in Sources */,
+ 				C4E3984C1D21F2FD004E89BA /* TabTrayButtonExtensions.swift in Sources */,
+ 				D3FEC38D1AC4B42F00494F45 /* AutocompleteTextField.swift in Sources */,
+@@ -5254,10 +5461,17 @@
+ 				28EADE5D1AFC3A78007FB2FB /* UIImageViewExtensions.swift in Sources */,
+ 				435D7CC32461EFDD0043ACB9 /* IntroScreenSyncViewV2.swift in Sources */,
+ 				39CE74F021A6D2B8007AE4F2 /* DocumentServicesHelper.swift in Sources */,
++				8E49C6AE24AF90A9004E851E /* XRARKController+Images.swift in Sources */,
+ 				D3968F251A38FE8500CEFD3B /* TabManager.swift in Sources */,
+ 				C4E398601D22C409004E89BA /* TopTabsLayout.swift in Sources */,
++				8EF9B56E24AF76E800B2A3C2 /* WebServerXrViewer.swift in Sources */,
++				8E49C6AA24AF90A9004E851E /* XRARKController+ARSessionObserver.swift in Sources */,
+ 				2816F0001B33E05400522243 /* UIConstants.swift in Sources */,
++				8E49C6B124AF90A9004E851E /* XRConstants.swift in Sources */,
++				8E49C69B24AF90A9004E851E /* XRARKController+WorldMap.swift in Sources */,
++				8E49C69D24AF90A9004E851E /* XRBlinnPhong.metal in Sources */,
+ 				EBB89508219398E500EB91A0 /* ContentBlocker+Safelist.swift in Sources */,
++				8E49C6A824AF90A9004E851E /* XRMaterial.swift in Sources */,
+ 				D0B9483422A03468002F4AA1 /* BookmarkDetailPanel.swift in Sources */,
+ 				3B6889C51D66950E002AC85E /* UIImageColors.swift in Sources */,
+ 				392ED7E41D0AEF56009D9B62 /* NewTabAccessors.swift in Sources */,
+@@ -5266,17 +5480,22 @@
+ 				3B39EDCB1E16E1AA00EF029F /* CustomSearchViewController.swift in Sources */,
+ 				E65075571E37F714006961AC /* FaviconFetcher.swift in Sources */,
+ 				D863C8F21F68BFC20058D95F /* GradientProgressBar.swift in Sources */,
++				8E49C6AD24AF90A9004E851E /* XRARKController+Frame.swift in Sources */,
+ 				EB9A178E20E525DF00B12184 /* ThemeSettingsController.swift in Sources */,
+ 				D3C744CD1A687D6C004CE85D /* URIFixup.swift in Sources */,
+ 				E4A961181AC041C40069AD6F /* ReadabilityService.swift in Sources */,
+ 				D3BE7B261B054D4400641031 /* main.swift in Sources */,
+ 				EB8A0A77206ABCE000A9859A /* WebPagesForTesting.swift in Sources */,
+ 				D3A9949C1A3686BD008AD1AC /* BrowserViewController.swift in Sources */,
++				8E49C6A724AF90A9004E851E /* XRLight.swift in Sources */,
+ 				59A681BDFC95A19F05E07223 /* SearchViewController.swift in Sources */,
+ 				E6CF28E71CB43B7900151AB3 /* SensitiveViewController.swift in Sources */,
+ 				E68E7ADA1CAC207400FDCA76 /* ChangePasscodeViewController.swift in Sources */,
++				8E49C6B924AF90A9004E851E /* XRRequestXRPermissionsViewController.swift in Sources */,
+ 				E640E85E1C73A45A00C5F072 /* PasscodeEntryViewController.swift in Sources */,
+ 				D0625C98208E87F10081F3B2 /* DownloadQueue.swift in Sources */,
++				8E49C69E24AF90A9004E851E /* XRNode.swift in Sources */,
++				8E49C6AC24AF90A9004E851E /* XRARKControllerProtocol.swift in Sources */,
+ 				8D8251811F4DE67F00780643 /* AdvancedAccountSettingViewController.swift in Sources */,
+ 				E633E2DA1C21EAF8001FFF6C /* LoginDetailViewController.swift in Sources */,
+ 				59A68B280D62462B85CF57A4 /* HistoryPanel.swift in Sources */,
+@@ -5291,6 +5510,7 @@
+ 				D04D1B862097859B0074B35F /* DownloadToast.swift in Sources */,
+ 				884CA7492344A301002E4711 /* TextContentDetector.swift in Sources */,
+ 				7B844E3D1BBDDB9D00E733A2 /* ChevronView.swift in Sources */,
++				8E49C6B724AF90A9004E851E /* XRSegmentedControlTableViewCell.swift in Sources */,
+ 				43A5643823CD1E1C00B6857D /* UpdateViewController.swift in Sources */,
+ 				E4C358551AF144BA00299F7E /* FSReadingList.m in Sources */,
+ 				E692E3291C46E62D009D1240 /* AuthenticationSettingsViewController.swift in Sources */,
+@@ -5303,11 +5523,13 @@
+ 				D3E8EF101B97BE69001900FB /* ClearPrivateDataTableViewController.swift in Sources */,
+ 				C8F457AA1F1FDD9B000CB895 /* BrowserViewController+KeyCommands.swift in Sources */,
+ 				59A68FD5260B8D520F890F4A /* ReaderPanel.swift in Sources */,
++				8E49C6A324AF90A9004E851E /* XRShaderManager.swift in Sources */,
+ 				E40FAB0C1A7ABB77009CB80D /* WebServer.swift in Sources */,
+ 				59A68D66379CFA85C4EAF00B /* TwoLineCell.swift in Sources */,
+ 				D04CD718215EBD85004FF5B0 /* SettingsLoadingView.swift in Sources */,
+ 				4390F7FF246DAFBE00570811 /* FirefoxColors.swift in Sources */,
+ 				D04CD74C216CF86B004FF5B0 /* InstructionsViewController.swift in Sources */,
++				8E49C6A424AF90A9004E851E /* XRRenderer.swift in Sources */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -5798,8 +6020,9 @@
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+ 				CODE_SIGN_ENTITLEMENTS = "$(inherit)Extensions/Entitlements/Fennec.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
+-				DEVELOPMENT_TEAM = 43AQ936H96;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = "";
+ 				ENABLE_BITCODE = NO;
+ 				INFOPLIST_FILE = Extensions/Today/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+@@ -5807,7 +6030,7 @@
+ 				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_TODAY";
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = Today;
+-				PROVISIONING_PROFILE_SPECIFIER = "Fennec Today Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SWIFT_VERSION = 5.0;
+ 			};
+ 			name = Fennec;
+@@ -5896,11 +6119,12 @@
+ 				CLANG_WARN_UNREACHABLE_CODE = YES;
+ 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+ 				CODE_SIGN_ENTITLEMENTS = "$(inherit)Extensions/Entitlements/Fennec.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
++				CODE_SIGN_IDENTITY = "Apple Development";
+ 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				CODE_SIGN_STYLE = Automatic;
+ 				COPY_PHASE_STRIP = NO;
+ 				DEBUG_INFORMATION_FORMAT = dwarf;
+-				DEVELOPMENT_TEAM = 43AQ936H96;
++				DEVELOPMENT_TEAM = "";
+ 				ENABLE_BITCODE = NO;
+ 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+ 				ENABLE_TESTABILITY = YES;
+@@ -5924,7 +6148,7 @@
+ 				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.Fennec.NotificationService;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				PROVISIONING_PROFILE = "2ca221e2-03db-45b5-ad98-41b0caa46000";
+-				PROVISIONING_PROFILE_SPECIFIER = "Fennec NotificationService Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SDKROOT = iphoneos;
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+@@ -6350,40 +6574,9 @@
+ 			};
+ 			name = FirefoxBeta;
+ 		};
+-		D39FA1681A83E0EC00EE869C /* Fennec */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				BUNDLE_LOADER = "$(TEST_HOST)";
+-				INFOPLIST_FILE = UITests/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				OTHER_LDFLAGS = "-ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/UITests/UITests-Bridging-Header.h";
+-				SWIFT_VERSION = 5.0;
+-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
+-			};
+-			name = Fennec;
+-		};
+-		D39FA1691A83E0EC00EE869C /* Release */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				BUNDLE_LOADER = "$(TEST_HOST)";
+-				INFOPLIST_FILE = UITests/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				OTHER_LDFLAGS = "-ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_VERSION = 5.0;
+-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
+-			};
+-			name = Release;
+-		};
+-		E448FC9D1AEE7A6000869B6C /* Firefox */ = {
++		B6E46812239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+-			baseConfigurationReference = E60961891B62B8C800DD640F /* Firefox.xcconfig */;
++			baseConfigurationReference = B6E46811239EB99B007468EC /* XRViewerDev.xcconfig */;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+ 				ALWAYS_SEARCH_USER_PATHS = NO;
+@@ -6418,15 +6611,19 @@
+ 				DEBUG_ACTIVITY_MODE = "";
+ 				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
+ 				DEVELOPMENT_TEAM = 43AQ936H96;
+-				ENABLE_NS_ASSERTIONS = NO;
+ 				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"$(PROJECT_DIR)/Carthage/Build/iOS",
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+ 				);
+ 				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
+ 				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
++				GCC_SYMBOLS_PRIVATE_EXTERN = NO;
+ 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+ 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+ 				GCC_WARN_UNDECLARED_SELECTOR = YES;
+@@ -6443,40 +6640,45 @@
+ 				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
+ 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+ 				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
+-				MOZ_INTERNAL_URL_SCHEME = "firefox-internal";
+-				MTL_ENABLE_DEBUG_INFO = NO;
++				MOZ_INTERNAL_URL_SCHEME = fennec;
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
+ 				OTHER_LDFLAGS = (
+ 					"-ObjC",
+ 					"-lxml2",
+ 				);
+-				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC";
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
+ 				SDKROOT = iphoneos;
+ 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+ 				SWIFT_INCLUDE_PATHS = "$(PROJECT_DIR)/Storage/modules";
+-				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+ 				SWIFT_VERSION = 5.0;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+-				VALIDATE_PRODUCT = YES;
+ 				VERSIONING_SYSTEM = "apple-generic";
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FC9E1AEE7A6000869B6C /* Firefox */ = {
++		B6E46813239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+-				CODE_SIGN_ENTITLEMENTS = "$(inherit)Client/Entitlements/FirefoxApplication.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
+-				DEVELOPMENT_TEAM = 43AQ936H96;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Developer;
++				CODE_SIGN_ENTITLEMENTS = Client/Entitlements/XRViewerDevApplication.entitlements;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = JK436Z482E;
+ 				ENABLE_BITCODE = NO;
+-				ENABLE_TESTABILITY = YES;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+ 					"$(PROJECT_DIR)/Carthage/Build/iOS",
+ 				);
++				GCC_PREPROCESSOR_DEFINITIONS = (
++					"DEBUG=1",
++					"WEBXR=1",
++					"XRVIEWERDEV=1",
++				);
+ 				HEADER_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
+@@ -6485,52 +6687,111 @@
+ 					"$(BUILD_DIR)/Debug$(EFFECTIVE_PLATFORM_NAME)/include/**",
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
+ 				);
+-				INCLUDE_SETTINGS_BUNDLE = YES;
+ 				INFOPLIST_FILE = Client/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+ 				MARKETING_VERSION = 22;
+ 				OTHER_LDFLAGS = (
+ 					"-ObjC",
+ 					"-lxml2",
++					"-framework",
++					AssetsLibrary,
++					"-framework",
++					CoreText,
++					"-framework",
++					CoreTelephony,
++					"-framework",
++					SystemConfiguration,
++					"-framework",
++					QuartzCore,
++					"-framework",
++					CoreVideo,
++					"-framework",
++					AVFoundation,
++					"-framework",
++					CoreMedia,
+ 				);
+-				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_CLIENT";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_CLIENT -DXRVIEWERDEV -DWEBXR";
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.XRViewerDev3;
+ 				PRODUCT_MODULE_NAME = Client;
+ 				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Firefox Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = BUDDYBUILD;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Client/Client-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FC9F1AEE7A6000869B6C /* Firefox */ = {
++		B6E46814239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+-				BUNDLE_LOADER = "$(TEST_HOST)";
+-				FRAMEWORK_SEARCH_PATHS = (
+-					"$(inherited)",
+-					"$(PROJECT_DIR)/Carthage/Build/iOS",
+-					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+-				);
+-				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+-				INFOPLIST_FILE = ClientTests/Info.plist;
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewerDev.entitlements;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				CODE_SIGN_STYLE = Automatic;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				ENABLE_BITCODE = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = Extensions/NotificationService/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.ios.$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = ClientTests;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
++				OTHER_LDFLAGS = "";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_NOTIFICATIONSERVICE";
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.XRViewerDev3.NotificationService;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+ 				SWIFT_VERSION = 5.0;
+-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA01AEE7A6000869B6C /* Firefox */ = {
++		B6E46815239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+-				CODE_SIGN_ENTITLEMENTS = "$(inherit)Extensions/Entitlements/Firefox.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
+-				DEVELOPMENT_TEAM = "";
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewerDev.entitlements;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = JK436Z482E;
+ 				ENABLE_BITCODE = NO;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+@@ -6540,36 +6801,47 @@
+ 				INFOPLIST_FILE = Extensions/ShareTo/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+ 				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
+-				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_SHARETO";
+-				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_SHARETO";
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.XRViewerDev3.ShareTo;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Firefox ShareTo Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_VERSION = 5.0;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA21AEE7A6000869B6C /* Firefox */ = {
++		B6E46816239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewerDev.entitlements;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				ENABLE_BITCODE = NO;
++				INFOPLIST_FILE = Extensions/Today/Info.plist;
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+-				OTHER_LDFLAGS = "-ObjC";
+-				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = UITests;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_TODAY";
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.XRViewerDev3.Today;
++				PRODUCT_NAME = Today;
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA31AEE7A6000869B6C /* Firefox */ = {
++		B6E46817239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+ 				DEFINES_MODULE = YES;
++				DEVELOPMENT_TEAM = JK436Z482E;
+ 				DYLIB_COMPATIBILITY_VERSION = 1;
+ 				DYLIB_CURRENT_VERSION = 1;
+ 				DYLIB_INSTALL_NAME_BASE = "@rpath";
+-				ENABLE_TESTABILITY = YES;
+ 				INFOPLIST_FILE = "Shared/Supporting Files/Info.plist";
+ 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+@@ -6580,18 +6852,19 @@
+ 				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Shared/Shared-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA41AEE7A6000869B6C /* Firefox */ = {
++		B6E46818239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+ 				DEFINES_MODULE = YES;
++				DEVELOPMENT_TEAM = JK436Z482E;
+ 				DYLIB_COMPATIBILITY_VERSION = 1;
+ 				DYLIB_CURRENT_VERSION = 1;
+ 				DYLIB_INSTALL_NAME_BASE = "@rpath";
+-				ENABLE_TESTABILITY = YES;
++				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
+ 				INFOPLIST_FILE = Storage/Info.plist;
+ 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+@@ -6600,44 +6873,25 @@
+ 					"$(inherited)",
+ 					"$(PROJECT_DIR)/Carthage/Build/iOS/MozillaAppServices.framework",
+ 				);
+-				MTL_ENABLE_DEBUG_INFO = NO;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
+-				SWIFT_OPTIMIZATION_LEVEL = "-O";
+-				SWIFT_VERSION = 5.0;
+-			};
+-			name = Firefox;
+-		};
+-		E448FCA51AEE7A6000869B6C /* Firefox */ = {
+-			isa = XCBuildConfiguration;
+-			buildSettings = {
+-				BUNDLE_LOADER = "$(TEST_HOST)";
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
+-				INFOPLIST_FILE = StorageTests/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				MTL_ENABLE_DEBUG_INFO = NO;
+-				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
+-				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA61AEE7A6000869B6C /* Firefox */ = {
++		B6E46819239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+ 				DEFINES_MODULE = YES;
++				DEVELOPMENT_TEAM = JK436Z482E;
+ 				DYLIB_COMPATIBILITY_VERSION = 1;
+ 				DYLIB_CURRENT_VERSION = 1;
+ 				DYLIB_INSTALL_NAME_BASE = "@rpath";
+ 				ENABLE_BITCODE = NO;
+-				ENABLE_TESTABILITY = YES;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(PROJECT_DIR)/Carthage/Build/iOS",
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+@@ -6652,32 +6906,1428 @@
+ 				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				MTL_ENABLE_DEBUG_INFO = NO;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+ 			};
+-			name = Firefox;
++			name = XRViewerDev;
+ 		};
+-		E448FCA71AEE7A6000869B6C /* Firefox */ = {
++		B6E4681A239EB9DD007468EC /* XRViewerDev */ = {
+ 			isa = XCBuildConfiguration;
+ 			buildSettings = {
+-				BUNDLE_LOADER = "$(TEST_HOST)";
+-				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"$(PROJECT_DIR)/Carthage/Build/iOS",
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
+ 				);
+-				INFOPLIST_FILE = AccountTests/Info.plist;
++				INFOPLIST_FILE = Sync/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
+ 				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+-				MTL_ENABLE_DEBUG_INFO = NO;
+ 				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Sync/Sync-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewerDev;
++		};
++		B6E4681B239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				APP_IDENTIFIER_PREFIX = 43AQ936H96;
++				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				DEFINES_MODULE = YES;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_PREPROCESSOR_DEFINITIONS = (
++					"DEBUG=1",
++					"$(inherited)",
++				);
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = SyncTelemetry/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.SyncTelemetry;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++				VERSIONING_SYSTEM = "apple-generic";
++				VERSION_INFO_PREFIX = "";
++			};
++			name = XRViewerDev;
++		};
++		B6E4681C239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = ClientTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.ios.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = ClientTests;
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E4681D239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				INFOPLIST_FILE = UITests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				OTHER_LDFLAGS = "-ObjC";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/UITests/UITests-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E4681E239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				INFOPLIST_FILE = StorageTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E4681F239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = AccountTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E46820239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = SyncTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/SyncTests/SyncTests-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E46821239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				DEVELOPMENT_TEAM = JK436Z482E;
++				GCC_NO_COMMON_BLOCKS = YES;
++				INFOPLIST_FILE = SharedTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Shared/Shared-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E46822239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				DEVELOPMENT_TEAM = JK436Z482E;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_NAME = L10nSnapshotTests;
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = Client;
++				USES_XCTRUNNER = YES;
++			};
++			name = XRViewerDev;
++		};
++		B6E46823239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				DEVELOPMENT_TEAM = JK436Z482E;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_NAME = MarketingUITests;
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewerDev;
++		};
++		B6E46824239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				CODE_SIGN_STYLE = Manual;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				DEVELOPMENT_TEAM = "";
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_PREPROCESSOR_DEFINITIONS = (
++					"DEBUG=1",
++					"$(inherited)",
++				);
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = XCUITests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = "";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = FirefoxXCUITests;
++				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
++				SDKROOT = iphoneos;
++				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/XCUITests/XCUITests-Bridging-Header.h";
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = Client;
++			};
++			name = XRViewerDev;
++		};
++		B6E46825239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVES = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_PREPROCESSOR_DEFINITIONS = (
++					"DEBUG=1",
++					"$(inherited)",
++				);
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = StoragePerfTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = com.mozilla.StoragePerfTests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E46826239EB9DD007468EC /* XRViewerDev */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = dwarf;
++				DEVELOPMENT_TEAM = JK436Z482E;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_DYNAMIC_NO_PIC = NO;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_OPTIMIZATION_LEVEL = 0;
++				GCC_PREPROCESSOR_DEFINITIONS = (
++					"DEBUG=1",
++					"$(inherited)",
++				);
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = SyncTelemetryTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = YES;
++				ONLY_ACTIVE_ARCH = YES;
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.SyncTelemetryTests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
++				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewerDev;
++		};
++		B6E46827239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			baseConfigurationReference = B6E4680E239EB969007468EC /* XRViewer.xcconfig */;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				APPLICATION_EXTENSION_API_ONLY = NO;
++				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
++				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_COMMA = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
++				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
++				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
++				CLANG_WARN_STRICT_PROTOTYPES = YES;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_ACTIVITY_MODE = "";
++				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				HEADER_SEARCH_PATHS = (
++					"$(inherited)",
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
++				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
++				MOZ_INTERNAL_URL_SCHEME = "firefox-internal";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				OTHER_LDFLAGS = (
++					"-ObjC",
++					"-lxml2",
++				);
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE";
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
++				SDKROOT = iphoneos;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
++				SWIFT_INCLUDE_PATHS = "$(PROJECT_DIR)/Storage/modules";
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++				VALIDATE_PRODUCT = YES;
++				VERSIONING_SYSTEM = "apple-generic";
++			};
++			name = XRViewer;
++		};
++		B6E46828239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				CODE_SIGN_ENTITLEMENTS = Client/Entitlements/XRViewerApplication.entitlements;
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_BITCODE = NO;
++				ENABLE_TESTABILITY = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++				);
++				GCC_PREPROCESSOR_DEFINITIONS = "WEBXR=1";
++				HEADER_SEARCH_PATHS = (
++					"$(inherited)",
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Debug$(EFFECTIVE_PLATFORM_NAME)/include/**",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				INCLUDE_SETTINGS_BUNDLE = YES;
++				INFOPLIST_FILE = Client/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
++				MOZ_INTERNAL_URL_SCHEME = "xrviewer-internal";
++				OTHER_LDFLAGS = (
++					"-ObjC",
++					"-lxml2",
++				);
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_CLIENT -DWEBXR";
++				PRODUCT_MODULE_NAME = Client;
++				PRODUCT_NAME = Client;
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Client/Client-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E46829239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewer.entitlements;
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				DEVELOPMENT_TEAM = "";
++				ENABLE_BITCODE = NO;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = Extensions/NotificationService/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				OTHER_LDFLAGS = "";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_NOTIFICATIONSERVICE";
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.XRViewer.NotificationService;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_VERSION = 5.0;
++				VALIDATE_PRODUCT = YES;
++			};
++			name = XRViewer;
++		};
++		B6E4682A239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewer.entitlements;
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				DEVELOPMENT_TEAM = "";
++				ENABLE_BITCODE = NO;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = Extensions/ShareTo/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_SHARETO";
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++			};
++			name = XRViewer;
++		};
++		B6E4682B239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				CODE_SIGN_ENTITLEMENTS = Extensions/Entitlements/XRViewer.entitlements;
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				DEVELOPMENT_TEAM = "";
++				ENABLE_BITCODE = NO;
++				INFOPLIST_FILE = Extensions/Today/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_TODAY";
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = Today;
++				PROVISIONING_PROFILE_SPECIFIER = "";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E4682C239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_TESTABILITY = YES;
++				INFOPLIST_FILE = "Shared/Supporting Files/Info.plist";
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Shared/Shared-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E4682D239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_TESTABILITY = YES;
++				INFOPLIST_FILE = Storage/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				LIBRARY_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS/MozillaAppServices.framework",
++				);
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
++				SWIFT_OPTIMIZATION_LEVEL = "-O";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E4682E239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
++				ENABLE_TESTABILITY = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				HEADER_SEARCH_PATHS = (
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				INFOPLIST_FILE = Account/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E4682F239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
++				ENABLE_TESTABILITY = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = Sync/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Sync/Sync-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E46830239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				ENABLE_TESTABILITY = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = SyncTelemetry/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.SyncTelemetry;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SKIP_INSTALL = YES;
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++				VALIDATE_PRODUCT = YES;
++				VERSIONING_SYSTEM = "apple-generic";
++				VERSION_INFO_PREFIX = "";
++			};
++			name = XRViewer;
++		};
++		B6E46831239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
++				INFOPLIST_FILE = ClientTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.ios.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = ClientTests;
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewer;
++		};
++		B6E46832239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				OTHER_LDFLAGS = "-ObjC";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = UITests;
++			};
++			name = XRViewer;
++		};
++		B6E46833239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				INFOPLIST_FILE = StorageTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewer;
++		};
++		B6E46834239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = AccountTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewer;
++		};
++		B6E46835239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				CLANG_ENABLE_MODULES = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = SyncTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/SyncTests/SyncTests-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewer;
++		};
++		B6E46836239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				GCC_NO_COMMON_BLOCKS = YES;
++				INFOPLIST_FILE = SharedTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Shared/Shared-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = XRViewer;
++		};
++		B6E46837239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_NAME = L10nSnapshotTests;
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = Client;
++				USES_XCTRUNNER = YES;
++			};
++			name = XRViewer;
++		};
++		B6E46838239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_NAME = MarketingUITests;
++				SWIFT_VERSION = 5.0;
++			};
++			name = XRViewer;
++		};
++		B6E46839239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				CODE_SIGN_STYLE = Manual;
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = XCUITests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = FirefoxXCUITests;
++				SDKROOT = iphoneos;
++				SWIFT_VERSION = 5.0;
++				TEST_TARGET_NAME = Client;
++				VALIDATE_PRODUCT = YES;
++			};
++			name = XRViewer;
++		};
++		B6E4683A239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVES = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = StoragePerfTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = com.mozilla.StoragePerfTests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++				VALIDATE_PRODUCT = YES;
++			};
++			name = XRViewer;
++		};
++		B6E4683B239EB9E5007468EC /* XRViewer */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				CLANG_ANALYZER_NONNULL = YES;
++				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer";
++				COPY_PHASE_STRIP = NO;
++				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				INFOPLIST_FILE = SyncTelemetryTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = org.mozilla.ios.SyncTelemetryTests;
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SDKROOT = iphoneos;
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++				VALIDATE_PRODUCT = YES;
++			};
++			name = XRViewer;
++		};
++		D39FA1681A83E0EC00EE869C /* Fennec */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				INFOPLIST_FILE = UITests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				OTHER_LDFLAGS = "-ObjC";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/UITests/UITests-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = Fennec;
++		};
++		D39FA1691A83E0EC00EE869C /* Release */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				INFOPLIST_FILE = UITests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				OTHER_LDFLAGS = "-ObjC";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = Release;
++		};
++		E448FC9D1AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			baseConfigurationReference = E60961891B62B8C800DD640F /* Firefox.xcconfig */;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ALWAYS_SEARCH_USER_PATHS = NO;
++				APPLICATION_EXTENSION_API_ONLY = NO;
++				CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES = YES;
++				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
++				CLANG_CXX_LANGUAGE_STANDARD = "gnu++0x";
++				CLANG_CXX_LIBRARY = "libc++";
++				CLANG_ENABLE_MODULES = YES;
++				CLANG_ENABLE_OBJC_ARC = YES;
++				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
++				CLANG_WARN_BOOL_CONVERSION = YES;
++				CLANG_WARN_COMMA = YES;
++				CLANG_WARN_CONSTANT_CONVERSION = YES;
++				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
++				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
++				CLANG_WARN_EMPTY_BODY = YES;
++				CLANG_WARN_ENUM_CONVERSION = YES;
++				CLANG_WARN_INFINITE_RECURSION = YES;
++				CLANG_WARN_INT_CONVERSION = YES;
++				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
++				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
++				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
++				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
++				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
++				CLANG_WARN_STRICT_PROTOTYPES = YES;
++				CLANG_WARN_SUSPICIOUS_MOVE = YES;
++				CLANG_WARN_UNREACHABLE_CODE = YES;
++				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
++				COPY_PHASE_STRIP = NO;
++				CURRENT_PROJECT_VERSION = 1;
++				DEBUG_ACTIVITY_MODE = "";
++				"DEBUG_ACTIVITY_MODE[sdk=iphonesimulator*]" = disable;
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_NS_ASSERTIONS = NO;
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				GCC_C_LANGUAGE_STANDARD = gnu99;
++				GCC_NO_COMMON_BLOCKS = YES;
++				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
++				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
++				GCC_WARN_UNDECLARED_SELECTOR = YES;
++				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
++				GCC_WARN_UNUSED_FUNCTION = YES;
++				GCC_WARN_UNUSED_VARIABLE = YES;
++				HEADER_SEARCH_PATHS = (
++					"$(inherited)",
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				IPHONEOS_DEPLOYMENT_TARGET = 10.3;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
++				LIBRARY_SEARCH_PATHS = "$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)";
++				MOZ_INTERNAL_URL_SCHEME = "firefox-internal";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				OTHER_LDFLAGS = (
++					"-ObjC",
++					"-lxml2",
++				);
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE";
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID)";
++				SDKROOT = iphoneos;
++				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
++				SWIFT_INCLUDE_PATHS = "$(PROJECT_DIR)/Storage/modules";
++				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++				VALIDATE_PRODUCT = YES;
++				VERSIONING_SYSTEM = "apple-generic";
++			};
++			name = Firefox;
++		};
++		E448FC9E1AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
++				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
++				CODE_SIGN_ENTITLEMENTS = "$(inherit)Client/Entitlements/FirefoxApplication.entitlements";
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				DEVELOPMENT_TEAM = 43AQ936H96;
++				ENABLE_BITCODE = NO;
++				ENABLE_TESTABILITY = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++				);
++				HEADER_SEARCH_PATHS = (
++					"$(inherited)",
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Debug$(EFFECTIVE_PLATFORM_NAME)/include/**",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				INCLUDE_SETTINGS_BUNDLE = YES;
++				INFOPLIST_FILE = Client/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
++				OTHER_LDFLAGS = (
++					"-ObjC",
++					"-lxml2",
++				);
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_CLIENT";
++				PRODUCT_MODULE_NAME = Client;
++				PRODUCT_NAME = Client;
++				PROVISIONING_PROFILE_SPECIFIER = "Firefox Development";
++				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Client/Client-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = Firefox;
++		};
++		E448FC9F1AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				GCC_PREPROCESSOR_DEFINITIONS = "DEBUG=1";
++				INFOPLIST_FILE = ClientTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.ios.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = ClientTests;
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = Firefox;
++		};
++		E448FCA01AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				CODE_SIGN_ENTITLEMENTS = "$(inherit)Extensions/Entitlements/Firefox.entitlements";
++				CODE_SIGN_IDENTITY = "iPhone Developer";
++				DEVELOPMENT_TEAM = "";
++				ENABLE_BITCODE = NO;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = Extensions/ShareTo/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../../Frameworks";
++				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_RELEASE -DMOZ_TARGET_SHARETO";
++				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				PROVISIONING_PROFILE_SPECIFIER = "Firefox ShareTo Development";
++				SKIP_INSTALL = YES;
++				SWIFT_VERSION = 5.0;
++				TARGETED_DEVICE_FAMILY = "1,2";
++			};
++			name = Firefox;
++		};
++		E448FCA21AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				OTHER_LDFLAGS = "-ObjC";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.allizom.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = UITests;
++			};
++			name = Firefox;
++		};
++		E448FCA31AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_TESTABILITY = YES;
++				INFOPLIST_FILE = "Shared/Supporting Files/Info.plist";
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Shared/Shared-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = Firefox;
++		};
++		E448FCA41AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_TESTABILITY = YES;
++				INFOPLIST_FILE = Storage/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				LIBRARY_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS/MozillaAppServices.framework",
++				);
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
++				SWIFT_OPTIMIZATION_LEVEL = "-O";
++				SWIFT_VERSION = 5.0;
++			};
++			name = Firefox;
++		};
++		E448FCA51AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				INFOPLIST_FILE = StorageTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Storage/Storage-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
++			};
++			name = Firefox;
++		};
++		E448FCA61AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
++				APPLICATION_EXTENSION_API_ONLY = YES;
++				DEFINES_MODULE = YES;
++				DYLIB_COMPATIBILITY_VERSION = 1;
++				DYLIB_CURRENT_VERSION = 1;
++				DYLIB_INSTALL_NAME_BASE = "@rpath";
++				ENABLE_BITCODE = NO;
++				ENABLE_TESTABILITY = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				HEADER_SEARCH_PATHS = (
++					/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/include,
++					"$(SRCROOT)",
++					"$(SDKROOT)/usr/include/libxml2",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
++				);
++				INFOPLIST_FILE = Account/Info.plist;
++				INSTALL_PATH = "$(LOCAL_LIBRARY_DIR)/Frameworks";
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SKIP_INSTALL = YES;
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
++				SWIFT_VERSION = 5.0;
++			};
++			name = Firefox;
++		};
++		E448FCA71AEE7A6000869B6C /* Firefox */ = {
++			isa = XCBuildConfiguration;
++			buildSettings = {
++				BUNDLE_LOADER = "$(TEST_HOST)";
++				ENABLE_STRICT_OBJC_MSGSEND = YES;
++				FRAMEWORK_SEARCH_PATHS = (
++					"$(inherited)",
++					"$(PROJECT_DIR)/Carthage/Build/iOS",
++					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)",
++				);
++				INFOPLIST_FILE = AccountTests/Info.plist;
++				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
++				MTL_ENABLE_DEBUG_INFO = NO;
++				PRODUCT_BUNDLE_IDENTIFIER = "org.mozilla.$(PRODUCT_NAME:rfc1034identifier)";
++				PRODUCT_NAME = "$(TARGET_NAME)";
++				SWIFT_OBJC_BRIDGING_HEADER = "$SRCROOT/Account/Account-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+ 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Client.app/Client";
+ 			};
+@@ -7372,7 +9022,7 @@
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
+ 				);
+ 				INFOPLIST_FILE = Client/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+ 				MARKETING_VERSION = 22;
+ 				OTHER_LDFLAGS = (
+@@ -7943,7 +9593,7 @@
+ 				);
+ 				INCLUDE_SETTINGS_BUNDLE = YES;
+ 				INFOPLIST_FILE = Client/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+ 				MARKETING_VERSION = 22;
+ 				OTHER_LDFLAGS = (
+@@ -8298,8 +9948,9 @@
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+ 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon_Developer;
+ 				CODE_SIGN_ENTITLEMENTS = "$(inherit)Client/Entitlements/FennecApplication.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
+-				DEVELOPMENT_TEAM = 43AQ936H96;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = "";
+ 				ENABLE_BITCODE = NO;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+@@ -8315,7 +9966,7 @@
+ 					"$(BUILD_DIR)/Release$(EFFECTIVE_PLATFORM_NAME)/include/**",
+ 				);
+ 				INFOPLIST_FILE = Client/Info.plist;
+-				IPHONEOS_DEPLOYMENT_TARGET = 11.4;
++				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+ 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+ 				MARKETING_VERSION = 22;
+ 				OTHER_LDFLAGS = (
+@@ -8341,7 +9992,7 @@
+ 				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_CLIENT";
+ 				PRODUCT_MODULE_NAME = Client;
+ 				PRODUCT_NAME = Client;
+-				PROVISIONING_PROFILE_SPECIFIER = "Fennec Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = BUDDYBUILD;
+ 				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/Client/Client-Bridging-Header.h";
+ 				SWIFT_VERSION = 5.0;
+@@ -8373,8 +10024,9 @@
+ 				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+ 				APPLICATION_EXTENSION_API_ONLY = YES;
+ 				CODE_SIGN_ENTITLEMENTS = "$(inherit)Extensions/Entitlements/Fennec.entitlements";
+-				CODE_SIGN_IDENTITY = "iPhone Developer";
+-				DEVELOPMENT_TEAM = 43AQ936H96;
++				CODE_SIGN_IDENTITY = "Apple Development";
++				CODE_SIGN_STYLE = Automatic;
++				DEVELOPMENT_TEAM = "";
+ 				ENABLE_BITCODE = NO;
+ 				FRAMEWORK_SEARCH_PATHS = (
+ 					"$(inherited)",
+@@ -8387,7 +10039,7 @@
+ 				OTHER_SWIFT_FLAGS = "-DMOZ_CHANNEL_FENNEC -DMOZ_TARGET_SHARETO";
+ 				PRODUCT_BUNDLE_IDENTIFIER = "$(MOZ_BUNDLE_ID).$(PRODUCT_NAME:rfc1034identifier)";
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
+-				PROVISIONING_PROFILE_SPECIFIER = "Fennec ShareTo Development";
++				PROVISIONING_PROFILE_SPECIFIER = "";
+ 				SKIP_INSTALL = YES;
+ 				SWIFT_VERSION = 5.0;
+ 				TARGETED_DEVICE_FAMILY = "1,2";
+@@ -8401,8 +10053,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				282731771ABC9BE800AA1954 /* Fennec */,
++				B6E4681A239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC20E1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA81AEE7A6000869B6C /* Firefox */,
++				B6E4682F239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4361C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8412,8 +10066,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2827317A1ABC9BE800AA1954 /* Fennec */,
++				B6E46820239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2151DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA91AEE7A6000869B6C /* Firefox */,
++				B6E46835239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4371C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8423,8 +10079,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				288A2DA01AB8B3260023ABC3 /* Fennec */,
++				B6E46817239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC20B1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA31AEE7A6000869B6C /* Firefox */,
++				B6E4682C239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4311C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8434,8 +10092,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2FA436151ABB83B4008031D1 /* Fennec */,
++				B6E46819239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC20D1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA61AEE7A6000869B6C /* Firefox */,
++				B6E4682E239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4341C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8445,8 +10105,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2FA436191ABB83B4008031D1 /* Fennec */,
++				B6E4681F239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2141DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA71AEE7A6000869B6C /* Firefox */,
++				B6E46834239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4351C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8456,8 +10118,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2FCAE2341ABB51F900877008 /* Fennec */,
++				B6E46818239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC20C1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA41AEE7A6000869B6C /* Firefox */,
++				B6E4682D239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4321C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8467,8 +10131,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				2FCAE2381ABB51F900877008 /* Fennec */,
++				B6E4681E239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2131DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA51AEE7A6000869B6C /* Firefox */,
++				B6E46833239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4331C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8478,8 +10144,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				39409A401C90E68300DAE683 /* Fennec */,
++				B6E46816239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2091DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				39409A411C90E68300DAE683 /* Firefox */,
++				B6E4682B239EB9E5007468EC /* XRViewer */,
+ 				39409A421C90E68300DAE683 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8489,7 +10157,9 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				397848E31ED86605004C0C0B /* Fennec */,
++				B6E46814239EB9DD007468EC /* XRViewerDev */,
+ 				397848E51ED86605004C0C0B /* Firefox */,
++				B6E46829239EB9E5007468EC /* XRViewer */,
+ 				397848E61ED86605004C0C0B /* FirefoxBeta */,
+ 				3958DAB01ED98DCB0054AA27 /* Fennec_Enterprise */,
+ 			);
+@@ -8500,8 +10170,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				3B43E3D71D95C48E00BBA9DB /* Fennec */,
++				B6E46825239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC21B1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				3B43E3D81D95C48E00BBA9DB /* Firefox */,
++				B6E4683A239EB9E5007468EC /* XRViewer */,
+ 				3B43E3D91D95C48E00BBA9DB /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8511,8 +10183,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				3BFE4B0E1D342FB900DDF53F /* Fennec */,
++				B6E46824239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC21A1DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				3BFE4B0F1D342FB900DDF53F /* Firefox */,
++				B6E46839239EB9E5007468EC /* XRViewer */,
+ 				3BFE4B101D342FB900DDF53F /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8522,9 +10196,11 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				D39FA1681A83E0EC00EE869C /* Fennec */,
++				B6E4681D239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2111DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				D39FA1691A83E0EC00EE869C /* Release */,
+ 				E448FCA21AEE7A6000869B6C /* Firefox */,
++				B6E46832239EB9E5007468EC /* XRViewer */,
+ 				E6FCC42F1C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8534,8 +10210,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				E601384C1C89EAE600DF9756 /* Fennec */,
++				B6E46822239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2181DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E601384D1C89EAE600DF9756 /* Firefox */,
++				B6E46837239EB9E5007468EC /* XRViewer */,
+ 				E601384E1C89EAE600DF9756 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8545,8 +10223,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				E60138511C89EAE600DF9756 /* Fennec */,
++				B6E46823239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2191DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E60138521C89EAE600DF9756 /* Firefox */,
++				B6E46838239EB9E5007468EC /* XRViewer */,
+ 				E60138531C89EAE600DF9756 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8556,8 +10236,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				E69DB08D1E97DEAA008A67E6 /* Fennec */,
++				B6E4681B239EB9DD007468EC /* XRViewerDev */,
+ 				E69DB08E1E97DEAA008A67E6 /* Fennec_Enterprise */,
+ 				E69DB08F1E97DEAA008A67E6 /* Firefox */,
++				B6E46830239EB9E5007468EC /* XRViewer */,
+ 				E69DB0901E97DEAA008A67E6 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8567,8 +10249,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				E69DB0931E97DEAA008A67E6 /* Fennec */,
++				B6E46826239EB9DD007468EC /* XRViewerDev */,
+ 				E69DB0941E97DEAA008A67E6 /* Fennec_Enterprise */,
+ 				E69DB0951E97DEAA008A67E6 /* Firefox */,
++				B6E4683B239EB9E5007468EC /* XRViewer */,
+ 				E69DB0961E97DEAA008A67E6 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8578,8 +10262,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				E6F965151B2F1CF20034B023 /* Fennec */,
++				B6E46821239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2171DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E6F965171B2F1CF20034B023 /* Firefox */,
++				B6E46836239EB9E5007468EC /* XRViewer */,
+ 				E6FCC43A1C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8589,8 +10275,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B21DB1A090F8100AAB793 /* Fennec */,
++				B6E46812239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2051DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FC9D1AEE7A6000869B6C /* Firefox */,
++				B6E46827239EB9E5007468EC /* XRViewer */,
+ 				E6FCC4291C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8600,8 +10288,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B21DE1A090F8100AAB793 /* Fennec */,
++				B6E46813239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2061DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FC9E1AEE7A6000869B6C /* Firefox */,
++				B6E46828239EB9E5007468EC /* XRViewer */,
+ 				E6FCC42A1C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8611,8 +10301,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B21E11A090F8100AAB793 /* Fennec */,
++				B6E4681C239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2101DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FC9F1AEE7A6000869B6C /* Firefox */,
++				B6E46831239EB9E5007468EC /* XRViewer */,
+ 				E6FCC42B1C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
+@@ -8622,8 +10314,10 @@
+ 			isa = XCConfigurationList;
+ 			buildConfigurations = (
+ 				F84B22561A0920C600AAB793 /* Fennec */,
++				B6E46815239EB9DD007468EC /* XRViewerDev */,
+ 				E6DCC2081DCBB6F100CEC4B7 /* Fennec_Enterprise */,
+ 				E448FCA01AEE7A6000869B6C /* Firefox */,
++				B6E4682A239EB9E5007468EC /* XRViewer */,
+ 				E6FCC42D1C40562400DF6113 /* FirefoxBeta */,
+ 			);
+ 			defaultConfigurationIsVisible = 0;
