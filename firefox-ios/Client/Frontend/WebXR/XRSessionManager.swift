@@ -132,6 +132,12 @@ final class XRSessionManager {
         activeSession?.end(notifyPage: false)
     }
 
+    /// The browser restyled `webView`, which makes it opaque again; a running session needs it transparent.
+    func webViewWasRestyled(_ webView: WKWebView?) {
+        guard let webView, webView === activeWebView else { return }
+        webViewState?.webViewWasRestyled()
+    }
+
     /// A tab was selected in `host`; the session ends if it runs in another tab of that window.
     func selectedWebViewDidChange(to webView: WKWebView?, in host: XRSessionHosting) {
         guard host === activeHost, webView !== activeWebView else { return }
@@ -142,37 +148,60 @@ final class XRSessionManager {
 /// How the web view looked and where it lived before the session, so it can be put back afterwards.
 @MainActor
 struct XRWebViewState {
+    private struct Appearance {
+        let isOpaque: Bool
+        let backgroundColor: UIColor?
+        let scrollViewBackgroundColor: UIColor?
+        let underPageBackgroundColor: UIColor?
+
+        init(of webView: WKWebView) {
+            isOpaque = webView.isOpaque
+            backgroundColor = webView.backgroundColor
+            scrollViewBackgroundColor = webView.scrollView.backgroundColor
+            underPageBackgroundColor = webView.underPageBackgroundColor
+        }
+    }
+
     private weak var webView: WKWebView?
     private weak var superview: UIView?
-    private let isOpaque: Bool
-    private let backgroundColor: UIColor?
-    private let scrollViewBackgroundColor: UIColor?
+    private var appearance: Appearance
     private let bounces: Bool
 
     /// Records the web view's state and makes it transparent so the camera view shows through.
     init(webView: WKWebView) {
         self.webView = webView
         superview = webView.superview
-        isOpaque = webView.isOpaque
-        backgroundColor = webView.backgroundColor
-        scrollViewBackgroundColor = webView.scrollView.backgroundColor
+        appearance = Appearance(of: webView)
         bounces = webView.scrollView.bounces
-
-        webView.isOpaque = false
-        webView.backgroundColor = .clear
-        webView.scrollView.backgroundColor = .clear
         webView.scrollView.bounces = false
+        Self.makeTransparent(webView)
+    }
+
+    /// The browser restyled the web view (theme change, return from background): keep the new style for
+    /// `restore()` and make the web view transparent again.
+    mutating func webViewWasRestyled() {
+        guard let webView else { return }
+        appearance = Appearance(of: webView)
+        Self.makeTransparent(webView)
     }
 
     func restore() {
         guard let webView else { return }
-        webView.isOpaque = isOpaque
-        webView.backgroundColor = backgroundColor
-        webView.scrollView.backgroundColor = scrollViewBackgroundColor
+        webView.isOpaque = appearance.isOpaque
+        webView.backgroundColor = appearance.backgroundColor
+        webView.scrollView.backgroundColor = appearance.scrollViewBackgroundColor
+        webView.underPageBackgroundColor = appearance.underPageBackgroundColor
         webView.scrollView.bounces = bounces
         webView.removeFromSuperview()
         guard let superview else { return }
         superview.addSubview(webView)
         webView.pinToSuperview()
+    }
+
+    private static func makeTransparent(_ webView: WKWebView) {
+        webView.isOpaque = false
+        webView.backgroundColor = .clear
+        webView.scrollView.backgroundColor = .clear
+        webView.underPageBackgroundColor = .clear
     }
 }

@@ -18,6 +18,7 @@ final class XRCameraRenderer: NSObject {
 
     private weak var session: ARSession?
     private var frameSync = XRFrameSync<ARFrame>()
+    private var drawnTimestamp: TimeInterval?
     private let commandQueue: MTLCommandQueue
     private let imagePipeline: MTLRenderPipelineState
     private let linePipeline: MTLRenderPipelineState
@@ -58,13 +59,16 @@ final class XRCameraRenderer: NSObject {
         return try? device.makeRenderPipelineState(descriptor: descriptor)
     }
 
-    /// The page finished drawing the last frame it was sent.
+    /// The page finished drawing the last frame it was sent: draw that frame's image now rather than at the
+    /// next refresh, so the video doesn't trail the page's graphics.
     func pageDidRenderFrame() {
         frameSync.acknowledge()
+        view.draw()
     }
 
     func reset() {
         frameSync.reset()
+        drawnTimestamp = nil
     }
 
     var viewport: XRViewport {
@@ -168,15 +172,21 @@ private struct XRLineUniforms {
 }
 
 extension XRCameraRenderer: MTKViewDelegate {
-    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+    func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+        drawnTimestamp = nil
+    }
 
+    /// Runs every display refresh and when the page acknowledges a frame. A frame already on screen isn't drawn
+    /// again.
     func draw(in view: MTKView) {
         guard let frame = selectFrame(now: CACurrentMediaTime()),
+              frame.timestamp != drawnTimestamp,
               let pass = view.currentRenderPassDescriptor,
               let drawable = view.currentDrawable,
               let commandBuffer = commandQueue.makeCommandBuffer(),
               let encoder = commandBuffer.makeRenderCommandEncoder(descriptor: pass)
         else { return }
+        drawnTimestamp = frame.timestamp
         let textures = XRRetainedTextures(textures: draw(frame, viewport: viewport, encoder: encoder))
         encoder.endEncoding()
         // The Metal textures are only valid while their CVMetalTextures live, so hold them until the GPU is done.

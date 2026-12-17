@@ -892,6 +892,8 @@ class Tab: NSObject,
         // Let WebKit manage the scroll background as the page and opacity change.
         webView?.scrollView.backgroundColor = nil
         webView?.updateBackgroundForNightMode(nightMode)
+        // WebXR Browser: an AR session needs the web view to stay transparent.
+        XRSessionManager.shared.webViewWasRestyled(webView)
     }
 
     // MARK: - Static Helpers

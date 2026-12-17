@@ -108,6 +108,45 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertTrue(host.xrHostView.subviews.isEmpty)
     }
 
+    func test_webViewWasRestyled_duringSession_keepsWebViewTransparent() {
+        let webView = WKWebView()
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+        webView.isOpaque = true
+        webView.backgroundColor = .white
+
+        subject.webViewWasRestyled(webView)
+
+        XCTAssertFalse(webView.isOpaque)
+        XCTAssertEqual(webView.backgroundColor, .clear)
+    }
+
+    func test_webViewWasRestyled_duringSession_isRestoredWhenSessionEnds() {
+        let (webView, _) = makeWebViewInContainer()
+        webView.backgroundColor = .white
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: webView, host: host)
+        webView.isOpaque = true
+        webView.backgroundColor = .black
+        subject.webViewWasRestyled(webView)
+
+        session.end(notifyPage: true)
+
+        XCTAssertTrue(webView.isOpaque)
+        XCTAssertEqual(webView.backgroundColor, .black)
+    }
+
+    func test_webViewWasRestyled_otherWebView_isIgnored() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+        let other = WKWebView()
+        other.isOpaque = true
+
+        subject.webViewWasRestyled(other)
+
+        XCTAssertTrue(other.isOpaque)
+    }
+
     func test_sessionDidEnd_forInactiveSession_isIgnored() {
         let active = MockXRSession(manager: subject)
         subject.sessionDidStart(active, webView: WKWebView(), host: host)

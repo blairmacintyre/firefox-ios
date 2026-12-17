@@ -327,6 +327,8 @@ class TabWebView: WKWebView, MenuHelperWebViewInterface, ThemeApplicable, Notifi
             let backgroundColor = theme.colors.layer1.hexString
             evaluateJavascriptInDefaultContentWorld("document.documentElement.style.backgroundColor = '\(backgroundColor)';")
         }
+        // WebXR Browser: an AR session needs the web view to stay transparent.
+        XRSessionManager.shared.webViewWasRestyled(self)
     }
 
     // MARK: - Automation Support
