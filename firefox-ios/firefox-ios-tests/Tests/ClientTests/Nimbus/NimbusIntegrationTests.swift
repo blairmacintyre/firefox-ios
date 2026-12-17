@@ -17,7 +17,7 @@ class NimbusIntegrationTests: XCTestCase {
             value: nil,
             table: nil
         )
-        XCTAssertEqual(stringWithNoTable, "Open in Firefox")
+        XCTAssertEqual(stringWithNoTable, "Open in WebXR Browser")
 
         let stringWithTable = Strings.bundle.localizedString(
             forKey: "DefaultBrowserCard.Title",
@@ -28,6 +28,7 @@ class NimbusIntegrationTests: XCTestCase {
     }
 
     func testStringFallbackBundleAccessExplicitLanguage() throws {
+        throw XCTSkip("WebXR Browser ships English only")
         let bundles = [
             Bundle.main,
             Strings.bundle.fallbackTranslationBundle(language: "es"),
@@ -45,7 +46,7 @@ class NimbusIntegrationTests: XCTestCase {
             Strings.bundle.fallbackTranslationBundle(),
         ].compactMap { $0 }
         let stringWithNoTable = bundles.getString(named: "ShareExtension.OpenInFirefoxAction.Title")
-        XCTAssertEqual(stringWithNoTable, "Open in Firefox")
+        XCTAssertEqual(stringWithNoTable, "Open in WebXR Browser")
 
         let stringWithTable = bundles.getString(named: "Default Browser/DefaultBrowserCard.Title")
         XCTAssertEqual(stringWithTable, "Switch Your Default Browser")
@@ -58,7 +59,7 @@ class NimbusIntegrationTests: XCTestCase {
             bundle: Strings.bundle,
             comment: ""
         )
-        XCTAssertEqual(stringWithNoTable, "Open in Firefox")
+        XCTAssertEqual(stringWithNoTable, "Open in WebXR Browser")
 
         let stringWithTable = NSLocalizedString(
             "DefaultBrowserCard.Title",

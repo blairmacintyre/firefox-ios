@@ -130,13 +130,19 @@ Prefer build-flag or feature-flag disabling, and hiding entry points, over delet
 
 The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
 
+## Merging upstream
+
+- **Build identity** lives in `firefox-ios/Client/Configuration/WebXRBrowser*.xcconfig`. The upstream `Fennec.xcconfig` and `Firefox.xcconfig` only gain one `#include` line each. Only the `Debug` and `Firefox` configurations are supported. If upstream re-adds target-level signing settings to the project file, remove them again from those two configurations.
+- **Localization:** the app ships English only. `EXCLUDED_SOURCE_FILE_NAMES` / `INCLUDED_SOURCE_FILE_NAMES` in `WebXRBrowserCommon.xcconfig` keep just `Base`, `en` and `en-US`. The English `.strings` files must stay, because Nimbus resolves its strings by key from them.
+- **Strings:** `scripts/webxr/rebrand_strings.py` rewrites "Firefox" to "WebXR Browser" in the English `.strings` values and the `Strings.swift` defaults. It leaves values that name Mozilla services or legal documents alone, and copies `Info.plist` values into the matching `InfoPlist.strings` entries. After a merge, resolve conflicts in those files by taking upstream's version, rerun the script, and check that `scripts/webxr/rebrand_strings.py --check` exits 0.
+
 ## Status
 
 | Phase | State |
 |---|---|
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
-| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements and schemes done (`WebXRBrowser*.xcconfig`, `WebXRBrowser`/`WebXRBrowserDev` schemes); strings, art and service stripping next |
+| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements, schemes, English-only strings done; art and service stripping next |
 | 3. XRKit + native hooks | not started |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |

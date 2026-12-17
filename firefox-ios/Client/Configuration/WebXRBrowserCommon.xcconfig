@@ -17,3 +17,8 @@ PRODUCT_BUNDLE_IDENTIFIER = $(MOZ_BUNDLE_ID).$(PRODUCT_NAME)
 MOZ_PUBLIC_URL_SCHEME = webxrbrowser
 MOZ_TODAY_WIDGET_SEARCH_DISPLAY_NAME = WebXR Browser - Search
 
+
+// English only: drop every localization except Base, en and en-US. English
+// strings are rebranded by scripts/webxr/rebrand_strings.py.
+EXCLUDED_SOURCE_FILE_NAMES = $(inherited) *.lproj/*
+INCLUDED_SOURCE_FILE_NAMES = $(inherited) */Base.lproj/* */en.lproj/* */en-US.lproj/*

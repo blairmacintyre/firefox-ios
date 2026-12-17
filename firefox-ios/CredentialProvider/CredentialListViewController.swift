@@ -5,6 +5,7 @@
 import UIKit
 import AuthenticationServices
 import Common
+import Shared
 
 protocol CredentialListViewProtocol: AnyObject {
     @MainActor
@@ -82,7 +83,7 @@ class CredentialListViewController: UIViewController, CredentialListViewProtocol
     }
 
     private func styleNavigationBar() {
-        navigationItem.title = "Firefox"
+        navigationItem.title = AppName.shortName.rawValue
         navigationItem.largeTitleDisplayMode = .never
         navigationController?.navigationBar.accessibilityIdentifier = "firefox.navigationBar"
         navigationController?.navigationBar.titleTextAttributes = [
