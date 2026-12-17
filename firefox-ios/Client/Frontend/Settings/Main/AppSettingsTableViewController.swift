@@ -329,11 +329,15 @@ class AppSettingsTableViewController: SettingsTableViewController,
     override func generateSettings() -> [SettingSection] {
         setupDataSettings()
         var settings = [SettingSection]()
-        settings += getDefaultBrowserSetting()
-        settings += getAccountSetting()
+        if MozillaServices.enabled {
+            settings += getDefaultBrowserSetting()
+            settings += getAccountSetting()
+        }
         settings += getGeneralSettings()
         settings += getPrivacySettings()
-        settings += getSupportSettings()
+        if MozillaServices.enabled {
+            settings += getSupportSettings()
+        }
         settings += getAboutSettings()
 
         if showDebugSettings {
@@ -459,14 +463,16 @@ class AppSettingsTableViewController: SettingsTableViewController,
 
         privacySettings.append(ContentBlockerSetting(settings: self, settingsDelegate: parentCoordinator))
 
-        if let profile {
+        if MozillaServices.enabled, let profile {
             privacySettings.append(NotificationsSetting(theme: currentTheme(),
                                                         profile: profile,
                                                         settingsDelegate: parentCoordinator))
         }
 
-        privacySettings.append(PrivacyPolicySetting(theme: currentTheme(),
-                                                    settingsDelegate: parentCoordinator))
+        if MozillaServices.enabled {
+            privacySettings.append(PrivacyPolicySetting(theme: currentTheme(),
+                                                        settingsDelegate: parentCoordinator))
+        }
 
         return [SettingSection(title: NSAttributedString(string: .AppSettingsPrivacyTitle),
                                children: privacySettings)]
@@ -517,12 +523,20 @@ class AppSettingsTableViewController: SettingsTableViewController,
     }
 
     private func getAboutSettings() -> [SettingSection] {
-        let aboutSettings = [
-            AppStoreReviewSetting(settingsDelegate: parentCoordinator),
-            VersionSetting(settingsDelegate: self),
-            LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator),
-            YourRightsSetting(settingsDelegate: parentCoordinator)
-        ]
+        let aboutSettings: [Setting]
+        if MozillaServices.enabled {
+            aboutSettings = [
+                AppStoreReviewSetting(settingsDelegate: parentCoordinator),
+                VersionSetting(settingsDelegate: self),
+                LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator),
+                YourRightsSetting(settingsDelegate: parentCoordinator)
+            ]
+        } else {
+            aboutSettings = [
+                VersionSetting(settingsDelegate: self),
+                LicenseAndAcknowledgementsSetting(settingsDelegate: parentCoordinator)
+            ]
+        }
 
         return [SettingSection(title: NSAttributedString(string: .AppSettingsAbout),
                                children: aboutSettings)]

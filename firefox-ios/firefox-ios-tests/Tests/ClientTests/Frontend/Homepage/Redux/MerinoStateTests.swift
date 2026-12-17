@@ -4,17 +4,20 @@
 
 import Redux
 import UIKit
+import Shared
 import XCTest
 
 @testable import Client
 
 final class MerinoStateTests: XCTestCase {
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         await DependencyHelperMock().bootstrapDependencies(injectedProfile: makeProfile())
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         try await super.tearDown()
     }

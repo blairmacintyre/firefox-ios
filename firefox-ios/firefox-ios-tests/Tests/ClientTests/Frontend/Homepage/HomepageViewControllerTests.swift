@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Shared
 import XCTest
 import Common
 
@@ -17,6 +18,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
     var homepageTabStateStore: HomepageTabStateStore!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
         homepageTabStateStore = HomepageTabStateStore()
@@ -24,6 +26,7 @@ final class HomepageViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         homepageTabStateStore = nil
         mockOverlayManager = nil
         mockThrottler = nil

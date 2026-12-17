@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Shared
 import XCTest
 
 @testable import Client
@@ -11,12 +12,14 @@ final class TopSitesSettingsViewControllerTests: XCTestCase {
     private var profile: MockProfile!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
         profile = makeProfile()
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         profile = nil
         try await super.tearDown()

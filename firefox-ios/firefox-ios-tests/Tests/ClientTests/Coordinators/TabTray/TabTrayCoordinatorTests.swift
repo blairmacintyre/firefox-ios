@@ -13,6 +13,7 @@ final class TabTrayCoordinatorTests: XCTestCase {
     private var tabManager: TabManager!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         let mockTabManager = MockTabManager()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: mockTabManager)
@@ -23,6 +24,7 @@ final class TabTrayCoordinatorTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         mockRouter = nil
         profile = nil
         parentCoordinator = nil

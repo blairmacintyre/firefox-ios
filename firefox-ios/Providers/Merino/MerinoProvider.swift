@@ -77,7 +77,7 @@ final class MerinoProvider: MerinoStoriesProviding, FeatureFlaggable, @unchecked
     }
 
     static func isLocaleSupported(_ locale: String) -> Bool {
-        return allCuratedRecommendationLocales().contains(
+        return MozillaServices.enabled && allCuratedRecommendationLocales().contains(
             locale.replacingOccurrences(of: "_", with: "-")
         )
     }

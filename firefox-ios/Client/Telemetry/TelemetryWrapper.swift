@@ -190,7 +190,7 @@ class TelemetryWrapper: TelemetryWrapperProtocol,
                 httpClient: pingUploader
             )
         }
-        glean.initialize(uploadEnabled: sendUsageData,
+        glean.initialize(uploadEnabled: sendUsageData && MozillaServices.enabled,
                          configuration: gleanConfig,
                          buildInfo: GleanMetrics.GleanBuild.info)
 

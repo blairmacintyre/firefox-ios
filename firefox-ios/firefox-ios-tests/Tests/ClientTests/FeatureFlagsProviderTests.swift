@@ -30,21 +30,21 @@ final class FeatureFlagsProviderTests: XCTestCase {
     // MARK: - isEnabled with mock layer
 
     func testIsEnabled_layerReturnsTrue_returnsTrue() {
-        mockLayer.enabledFlags = [.translation]
+        mockLayer.enabledFlags = [.backgroundAudio]
 
-        XCTAssertTrue(subject.isEnabled(.translation))
+        XCTAssertTrue(subject.isEnabled(.backgroundAudio))
     }
 
     func testIsEnabled_layerReturnsFalse_returnsFalse() {
         mockLayer.enabledFlags = []
 
-        XCTAssertFalse(subject.isEnabled(.translation))
+        XCTAssertFalse(subject.isEnabled(.backgroundAudio))
     }
 
     func testIsEnabled_passesPrefsToLayer() {
-        _ = subject.isEnabled(.translation)
+        _ = subject.isEnabled(.backgroundAudio)
 
-        XCTAssertEqual(mockLayer.checkedFlags, [.translation])
+        XCTAssertEqual(mockLayer.checkedFlags, [.backgroundAudio])
         guard let receivedPrefs = mockLayer.checkedPrefs.first as? MockProfilePrefs else {
             XCTFail("Expected layer to receive MockProfilePrefs")
             return
@@ -56,31 +56,31 @@ final class FeatureFlagsProviderTests: XCTestCase {
 
     func testIsEnabled_debugOverrideTrue_overridesLayerFalse() {
         mockLayer.enabledFlags = []
-        guard let debugKey = FeatureFlagID.translation.debugKey else {
-            XCTFail("translation should have a debugKey")
+        guard let debugKey = FeatureFlagID.backgroundAudio.debugKey else {
+            XCTFail("backgroundAudio should have a debugKey")
             return
         }
         prefs.setBool(true, forKey: debugKey)
 
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
-        XCTAssertTrue(subject.isEnabled(.translation))
+        XCTAssertTrue(subject.isEnabled(.backgroundAudio))
         #else
-        XCTAssertFalse(subject.isEnabled(.translation))
+        XCTAssertFalse(subject.isEnabled(.backgroundAudio))
         #endif
     }
 
     func testIsEnabled_debugOverrideFalse_overridesLayerTrue() {
-        mockLayer.enabledFlags = [.translation]
-        guard let debugKey = FeatureFlagID.translation.debugKey else {
-            XCTFail("translation should have a debugKey")
+        mockLayer.enabledFlags = [.backgroundAudio]
+        guard let debugKey = FeatureFlagID.backgroundAudio.debugKey else {
+            XCTFail("backgroundAudio should have a debugKey")
             return
         }
         prefs.setBool(false, forKey: debugKey)
 
         #if MOZ_CHANNEL_beta || MOZ_CHANNEL_developer
-        XCTAssertFalse(subject.isEnabled(.translation))
+        XCTAssertFalse(subject.isEnabled(.backgroundAudio))
         #else
-        XCTAssertTrue(subject.isEnabled(.translation))
+        XCTAssertTrue(subject.isEnabled(.backgroundAudio))
         #endif
     }
 
@@ -100,13 +100,22 @@ final class FeatureFlagsProviderTests: XCTestCase {
 
     // MARK: - setDebugOverride
 
+    func testIsEnabled_mozillaServiceFlag_returnsFalseWithoutCheckingLayer() {
+        mockLayer.enabledFlags = Set(FeatureFlagsProvider.mozillaServiceFlags)
+
+        for flag in FeatureFlagsProvider.mozillaServiceFlags {
+            XCTAssertFalse(subject.isEnabled(flag), "\(flag) should be off")
+        }
+        XCTAssertTrue(mockLayer.checkedFlags.isEmpty)
+    }
+
     func testSetDebugOverride_flagWithDebugKey_writesToPrefs() {
-        guard let debugKey = FeatureFlagID.translation.debugKey else {
-            XCTFail("translation should have a debugKey")
+        guard let debugKey = FeatureFlagID.backgroundAudio.debugKey else {
+            XCTFail("backgroundAudio should have a debugKey")
             return
         }
 
-        subject.setDebugOverride(.translation, to: true)
+        subject.setDebugOverride(.backgroundAudio, to: true)
 
         XCTAssertEqual(prefs.boolForKey(debugKey), true)
     }

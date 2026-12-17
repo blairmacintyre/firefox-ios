@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Redux
+import Shared
 import XCTest
 import Common
 @testable import Client
@@ -10,6 +11,7 @@ import Common
 @MainActor
 final class TrailingPageActionsBuilderTests: XCTestCase {
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: MockTabManager())
         setIsHostedSummarizerFeatureEnabled(enabled: false)
@@ -17,6 +19,7 @@ final class TrailingPageActionsBuilderTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         try await super.tearDown()
     }

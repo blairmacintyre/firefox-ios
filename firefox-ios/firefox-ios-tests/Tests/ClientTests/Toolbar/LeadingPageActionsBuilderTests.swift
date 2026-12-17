@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Redux
+import Shared
 import XCTest
 import Common
 @testable import Client
@@ -12,12 +13,14 @@ final class LeadingPageActionsBuilderTests: XCTestCase {
     private var mockProfile: MockProfile!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         mockProfile = makeProfile()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: MockTabManager())
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         mockProfile = nil
         DependencyHelperMock().reset()
         try await super.tearDown()

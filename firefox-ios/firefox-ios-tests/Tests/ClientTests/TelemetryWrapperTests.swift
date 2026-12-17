@@ -17,6 +17,7 @@ class TelemetryWrapperTests: XCTestCase {
 
     @MainActor
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile()
         Self.setupTelemetry(with: profile)
@@ -24,6 +25,7 @@ class TelemetryWrapperTests: XCTestCase {
     }
 
     override func tearDown() {
+        MozillaServices.enabled = false
         Self.tearDownTelemetry()
         Experiments.events.clearEvents()
         profile = nil

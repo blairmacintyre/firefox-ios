@@ -15,6 +15,7 @@ final class TopSitesManagerTests: XCTestCase {
     private var profile: MockProfile!
     private var mockNotificationCenter: MockNotificationCenter!
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile()
         mockNotificationCenter = MockNotificationCenter()
@@ -22,6 +23,7 @@ final class TopSitesManagerTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         profile = nil
         mockNotificationCenter = nil

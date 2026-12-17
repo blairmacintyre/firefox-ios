@@ -329,7 +329,7 @@ class AppDelegate: UIResponder,
     }
 
     private func verifyAutopushSubscriptions() {
-        guard Autopush.shouldVerifySubscriptions(prefs: profile.prefs) else { return }
+        guard MozillaServices.enabled, Autopush.shouldVerifySubscriptions(prefs: profile.prefs) else { return }
 
         Task { [profile] in
             do {
@@ -359,6 +359,7 @@ class AppDelegate: UIResponder,
     }
 
     private func ingestFirefoxSuggestions(in application: UIApplication) {
+        guard MozillaServices.enabled else { return }
         /// Start a background task so that the ingest task doesn't get killed
         /// immediately if the app goes to the background before ingest finishes. iOS will kill
         /// our process as soon as we hit background if we don't have a background task running.

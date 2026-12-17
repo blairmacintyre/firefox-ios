@@ -12,6 +12,7 @@ final class SummarizerNimbusUtilsTests: XCTestCase {
     private let userDefaults = UserDefaults.standard
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile()
         await DependencyHelperMock().bootstrapDependencies(injectedProfile: profile)
@@ -23,6 +24,7 @@ final class SummarizerNimbusUtilsTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         profile = nil
         DependencyHelperMock().reset()
         try await super.tearDown()

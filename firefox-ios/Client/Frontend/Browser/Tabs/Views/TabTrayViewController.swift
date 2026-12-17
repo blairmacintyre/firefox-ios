@@ -103,13 +103,13 @@ final class TabTrayViewController: UIViewController,
     var currentPanel: UINavigationController? {
         guard !childPanelControllers.isEmpty else { return nil }
         let index = tabTrayState.selectedPanel.rawValue
-        return childPanelControllers[index]
+        return childPanelControllers.indices.contains(index) ? childPanelControllers[index] : nil
     }
 
     var currentExperimentPanel: UINavigationController? {
         guard !childPanelControllers.isEmpty else { return nil }
         let index = experimentConvertSelectedIndex()
-        return childPanelControllers[index]
+        return childPanelControllers.indices.contains(index) ? childPanelControllers[index] : nil
     }
 
     var logger: Logger
@@ -132,8 +132,7 @@ final class TabTrayViewController: UIViewController,
     private lazy var experimentSegmentControl: TabTraySelectorView = {
         let selectedIndex = experimentConvertSelectedIndex()
         let titles = [TabTrayPanelType.privateTabs.label,
-                      TabTrayPanelType.tabs.label,
-                      TabTrayPanelType.syncedTabs.label]
+                      TabTrayPanelType.tabs.label] + syncedTabsLabels
         let selector = TabTraySelectorView(selectedIndex: selectedIndex,
                                            theme: retrieveTheme(),
                                            buttonTitles: titles)
@@ -147,8 +146,7 @@ final class TabTrayViewController: UIViewController,
     private lazy var experimentiPadSegmentControl: TabTrayiPadSelectorView = {
         let selectedIndex = experimentConvertSelectedIndex()
         let titles = [TabTrayPanelType.privateTabs.label,
-                      TabTrayPanelType.tabs.label,
-                      TabTrayPanelType.syncedTabs.label]
+                      TabTrayPanelType.tabs.label] + syncedTabsLabels
         let selector = TabTrayiPadSelectorView(selectedIndex: selectedIndex,
                                                theme: retrieveTheme(),
                                                buttonTitles: titles)
@@ -179,18 +177,20 @@ final class TabTrayViewController: UIViewController,
         return label
     }()
 
+    private var syncedTabsLabels: [String] {
+        MozillaServices.enabled ? [TabTrayPanelType.syncedTabs.label] : []
+    }
+
     var segmentControlItems: [Any] {
         let iPhoneItems = [
             TabTrayPanelType.tabs.image!.overlayWith(image: countLabel),
-            TabTrayPanelType.privateTabs.image!,
-            TabTrayPanelType.syncedTabs.image!
-        ]
+            TabTrayPanelType.privateTabs.image!
+        ] + (MozillaServices.enabled ? [TabTrayPanelType.syncedTabs.image!] : [])
 
         let regularLayoutItems = [
             TabTrayPanelType.tabs.label,
             TabTrayPanelType.privateTabs.label,
-            TabTrayPanelType.syncedTabs.label,
-        ]
+        ] + syncedTabsLabels
 
         return isRegularLayout ? regularLayoutItems : iPhoneItems
     }
@@ -899,6 +899,7 @@ final class TabTrayViewController: UIViewController,
 
     // MARK: Child panels
     func setupOpenPanel(panelType: TabTrayPanelType) {
+        let panelType = !MozillaServices.enabled && panelType == .syncedTabs ? .tabs : panelType
         tabTrayState.selectedPanel = panelType
 
         guard let currentPanel = currentPanel else { return }

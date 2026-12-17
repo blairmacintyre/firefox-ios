@@ -298,6 +298,7 @@ final class GleanPlumbMessageManager: GleanPlumbMessageManagerProtocol {
     ///   - id: the id of the message.
     /// - Returns: the message if existent, otherwise nil.
     func messageForId(_ id: String) -> GleanPlumbMessage? {
+        guard MozillaServices.enabled else { return nil }
         let feature = messagingFeature.value()
         guard let messageData = feature.messages[id] else { return nil }
 
@@ -313,6 +314,7 @@ final class GleanPlumbMessageManager: GleanPlumbMessageManagerProtocol {
 
     /// - Returns: All well-formed, non-expired messages in descending priority order.
     func getMessages(_ feature: Messaging) -> [GleanPlumbMessage] {
+        guard MozillaServices.enabled else { return [] }
         // All these are non-expired, well formed, and descending priority messages.
         let messages = feature.messages.compactMap { key, messageData -> GleanPlumbMessage? in
             switch createMessage(messageId: key, message: messageData, lookupTables: feature) {

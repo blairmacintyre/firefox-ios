@@ -22,6 +22,7 @@ final class TermsOfUseCoordinatorTests: XCTestCase {
     }
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
         profile = makeProfile()
@@ -40,6 +41,7 @@ final class TermsOfUseCoordinatorTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         coordinator = nil
         router = nil
         notificationCenter = nil

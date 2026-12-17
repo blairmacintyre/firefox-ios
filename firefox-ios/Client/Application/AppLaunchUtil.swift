@@ -117,13 +117,17 @@ final class AppLaunchUtil: FeatureFlaggable, Sendable {
             }
         }
 
-        RustFirefoxAccounts.startup(prefs: profile.prefs) { manager in
-            self.logger.log("RustFirefoxAccounts started", level: .info, category: .sync)
-            AppEventQueue.signal(event: .accountManagerInitialized)
+        if MozillaServices.enabled {
+            RustFirefoxAccounts.startup(prefs: profile.prefs) { manager in
+                self.logger.log("RustFirefoxAccounts started", level: .info, category: .sync)
+                AppEventQueue.signal(event: .accountManagerInitialized)
 
-            if let accountUid = manager.accountProfile()?.uid {
-                UserTelemetry().setFirefoxAccountID(uid: accountUid)
+                if let accountUid = manager.accountProfile()?.uid {
+                    UserTelemetry().setFirefoxAccountID(uid: accountUid)
+                }
             }
+        } else {
+            AppEventQueue.signal(event: .accountManagerInitialized)
         }
 
         // Add swizzle on UIViewControllers to automatically log when there's a new view appearing or disappearing

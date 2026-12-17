@@ -74,6 +74,7 @@ final class RemoteSettingsServiceSyncCoordinator: @unchecked Sendable, Notifiabl
     }
 
     private func syncIfNeeded() {
+        guard MozillaServices.enabled else { return }
         let lastSync = prefs.objectForKey(prefsKey) as Date? ?? .distantPast
         let timeSince = lastSync.timeIntervalSinceNow
         if timeSince <= -maxSyncFrequency {

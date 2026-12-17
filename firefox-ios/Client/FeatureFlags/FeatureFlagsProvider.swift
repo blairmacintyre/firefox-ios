@@ -27,8 +27,50 @@ final class FeatureFlagsProvider: FeatureFlagProviding, @unchecked Sendable {
 
     /// Used for checking the status of a feature flag from the feature flag backend
     func isEnabled(_ flag: FeatureFlagID) -> Bool {
+        if !MozillaServices.enabled, FeatureFlagsProvider.mozillaServiceFlags.contains(flag) {
+            return false
+        }
         return backendLayer.checkNimbusConfigFor(flag, with: prefs)
     }
+
+    /// Features backed by Mozilla-hosted services or branding, forced off when `MozillaServices.enabled` is false.
+    static let mozillaServiceFlags: Set<FeatureFlagID> = [
+        .adBlocker,
+        .adsClient,
+        .browserDataExport,
+        .browserDataImport,
+        .firefoxJpGuideDefaultSite,
+        .firefoxSuggestFeature,
+        .foxDash,
+        .hntSponsoredShortcuts,
+        .homepageStoryCategories,
+        .hostedSummarizer,
+        .hostedSummarizerShakeGesture,
+        .hostedSummarizerToolbarEntrypoint,
+        .microsurvey,
+        .multiDayOnboarding,
+        .quickAnswers,
+        .quickAnswersFollowUp,
+        .quickAnswersOptInRedesign,
+        .quickAnswersReturnToAnswer,
+        .relayIntegration,
+        .reportBrokenSite,
+        .sentFromFirefox,
+        .sentFromFirefoxTreatmentA,
+        .summarizerAppAttestAuth,
+        .summarizerLanguageExpansion,
+        .summarizerPermissiveGuardrails,
+        .tosFeature,
+        .touFeature,
+        .touNotificationRedesign,
+        .translation,
+        .translationLanguagePicker,
+        .vpnFeature,
+        .vpnLeakGuardToast,
+        .vpnOnboardingSheet,
+        .vpnReconnectAtLaunch,
+        .vpnStatusPill,
+    ]
 
     /// Used specifically for overriding the status of a feature flag from the backend.
     func setDebugOverride(_ flag: FeatureFlagID, to value: Bool) {

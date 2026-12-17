@@ -57,7 +57,7 @@ class MainMenuViewController: UIViewController,
     }
 
     private var bannerShown: Bool {
-        profile.prefs.boolForKey(PrefsKeys.defaultBrowserBannerShown) ?? false
+        !MozillaServices.enabled || profile.prefs.boolForKey(PrefsKeys.defaultBrowserBannerShown) ?? false
     }
 
     private var hasBeenExpanded = false

@@ -16,6 +16,7 @@ final class LaunchScreenViewModelTests: XCTestCase {
     let windowUUID: WindowUUID = .XCTestDefaultUUID
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile()
         DependencyHelperMock().bootstrapDependencies(injectedProfile: profile)
@@ -26,6 +27,7 @@ final class LaunchScreenViewModelTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         AppContainer.shared.reset()
         profile = nil

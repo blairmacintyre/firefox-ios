@@ -6,6 +6,7 @@ import Common
 import Foundation
 import Glean
 import MozillaAppServices
+import Shared
 
 /// Custom Glean Ping Uploader supporting both OHTTP and HTTP capabilities
 struct GleanPingUploader: PingUploader {
@@ -37,6 +38,10 @@ struct GleanPingUploader: PingUploader {
 
     func upload(request: CapablePingUploadRequest,
                 callback: @escaping @Sendable (UploadResult) -> Void) {
+        guard MozillaServices.enabled else {
+            callback(.unrecoverableFailure(unused: 0))
+            return
+        }
         if let capableRequest = request.capable([PingCapabilities.http.rawValue]) {
             httpUploader.uploadHttpRequest(request: capableRequest, callback: callback)
         } else if isOhttpEnabled, let capableRequest = request.capable([PingCapabilities.ohttp.rawValue]) {

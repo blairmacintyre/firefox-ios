@@ -320,6 +320,7 @@ enum Experiments {
 
         // This does its work on another thread, downloading the experiment recipes
         // for the next run. It should be the last thing we do before returning.
+        guard MozillaServices.enabled else { return }
         nimbus.fetchExperiments()
     }
 

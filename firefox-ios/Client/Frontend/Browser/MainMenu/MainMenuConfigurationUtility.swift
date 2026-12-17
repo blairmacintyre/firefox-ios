@@ -183,9 +183,7 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
 
     // Account Section
     private func getAccountSection(with uuid: WindowUUID, tabInfo: MainMenuTabInfo, profileImage: UIImage?) -> MenuSection {
-        return MenuSection(
-            isHomepage: tabInfo.isHomepage,
-            options: [
+        let options = [
                 MenuElement(
                     title: tabInfo.accountData.title,
                     description: tabInfo.accountData.subtitle,
@@ -228,7 +226,11 @@ struct MainMenuConfigurationUtility: Equatable, FeatureFlaggable {
                         )
                     }
                 ),
-        ])
+        ]
+        return MenuSection(
+            isHomepage: tabInfo.isHomepage,
+            options: MozillaServices.enabled ? options : Array(options.dropFirst())
+        )
     }
 
     // Site Section

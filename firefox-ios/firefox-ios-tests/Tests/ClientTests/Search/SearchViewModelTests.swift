@@ -4,6 +4,7 @@
 
 import Foundation
 import Storage
+import Shared
 import XCTest
 
 @testable import Client
@@ -16,6 +17,7 @@ final class SearchViewModelTests: XCTestCase {
     var remoteClient: RemoteClient!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile(firefoxSuggest: MockRustFirefoxSuggest())
         DependencyHelperMock().bootstrapDependencies(injectedProfile: profile)
@@ -42,6 +44,7 @@ final class SearchViewModelTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         profile = nil
         mockDelegate = nil

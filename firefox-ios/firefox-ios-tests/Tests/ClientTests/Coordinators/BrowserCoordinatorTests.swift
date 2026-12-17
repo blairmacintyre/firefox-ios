@@ -38,6 +38,7 @@ final class BrowserCoordinatorTests: XCTestCase,
     let windowUUID: WindowUUID = .XCTestDefaultUUID
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         let mockTabManager = MockTabManager()
         self.tabManager = mockTabManager
@@ -61,6 +62,7 @@ final class BrowserCoordinatorTests: XCTestCase,
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         mockRouter = nil
         profile = nil
         featureFlags = nil

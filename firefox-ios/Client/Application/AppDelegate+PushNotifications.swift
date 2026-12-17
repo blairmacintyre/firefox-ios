@@ -40,6 +40,7 @@ extension AppDelegate {
         UNUserNotificationCenter.current().setNotificationCategories(categories)
 
         NotificationCenter.default.addObserver(forName: .RegisterForPushNotifications, object: nil, queue: .main) { _ in
+            guard MozillaServices.enabled else { return }
             Task { @MainActor in
                 let settings = await UNUserNotificationCenter.current().notificationSettings()
                 if settings.authorizationStatus != .denied {

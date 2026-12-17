@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Shared
 
 protocol TabTrayCoordinatorDelegate: AnyObject {
     @MainActor
@@ -69,12 +70,15 @@ final class TabTrayCoordinator: BaseCoordinator,
                                                              dragAndDropDelegate: dragAndDropDelegate)
         let syncTabs = RemoteTabsPanel(windowUUID: windowUUID)
 
-        let panels: [UIViewController]
+        var panels: [UIViewController]
         // Panels order is different for the experiment
         if tabTrayUtils.shouldDisplayExperimentUI() {
-            panels = [privateTabsPanel, regularTabsPanel, syncTabs]
+            panels = [privateTabsPanel, regularTabsPanel]
         } else {
-            panels = [regularTabsPanel, privateTabsPanel, syncTabs]
+            panels = [regularTabsPanel, privateTabsPanel]
+        }
+        if MozillaServices.enabled {
+            panels.append(syncTabs)
         }
 
         return panels.map {

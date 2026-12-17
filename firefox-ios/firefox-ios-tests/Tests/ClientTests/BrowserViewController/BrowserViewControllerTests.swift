@@ -24,6 +24,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     var recordVisitManager: MockRecordVisitObservationManager!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         tabManager = MockTabManager()
         profile = makeProfile()
@@ -37,6 +38,7 @@ class BrowserViewControllerTests: XCTestCase, StoreTestUtility {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         profile = nil
         tabManager = nil

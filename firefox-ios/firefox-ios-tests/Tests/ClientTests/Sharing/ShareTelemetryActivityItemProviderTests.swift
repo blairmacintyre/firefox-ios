@@ -19,12 +19,14 @@ final class ShareTelemetryActivityItemProviderTests: XCTestCase {
     private var profile: MockProfile!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         profile = makeProfile()
         DependencyHelperMock().bootstrapDependencies(injectedProfile: profile)
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         profile = nil
         try await super.tearDown()

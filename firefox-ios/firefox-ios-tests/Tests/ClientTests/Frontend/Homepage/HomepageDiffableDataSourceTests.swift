@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import Shared
 import XCTest
 import Storage
 import MozillaAppServices
@@ -16,6 +17,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     internal var mockNimbusLayer: MockNimbusFeatureFlagLayer!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         mockProfile = makeProfile()
         mockNimbusLayer = MockNimbusFeatureFlagLayer()
@@ -36,6 +38,7 @@ final class HomepageDiffableDataSourceTests: XCTestCase, FeatureFlagTestUtility 
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         diffableDataSource = nil
         collectionView = nil
         mockProfile = nil

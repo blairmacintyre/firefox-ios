@@ -89,7 +89,9 @@ class LaunchScreenViewModel {
             introScreenManager.recordContinuousOnboardingActiveDay()
         }
 
-        if introScreenManager.shouldShowIntroScreen {
+        if introScreenManager.shouldShowIntroScreen && !MozillaServices.enabled {
+            introScreenManager.didSeeIntroScreen()
+        } else if introScreenManager.shouldShowIntroScreen {
             // Day 1 keeps normal onboarding
             if introScreenManager.shouldShowVideoIntro {
                 order.append(.videoIntro)

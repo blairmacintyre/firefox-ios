@@ -15,6 +15,7 @@ final class MainMenuConfigurationUtilityTests: XCTestCase {
     let windowUUID: WindowUUID = .XCTestDefaultUUID
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         DependencyHelperMock().bootstrapDependencies()
         setIsSummarizerLanguageExpansionEnabled(false)
@@ -22,6 +23,7 @@ final class MainMenuConfigurationUtilityTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         DependencyHelperMock().reset()
         configUtility = nil
         try await super.tearDown()

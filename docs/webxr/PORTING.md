@@ -126,6 +126,23 @@ Prefer build-flag or feature-flag disabling, and hiding entry points, over delet
 | Default-browser prompts, marketing onboarding, What's New, microsurveys | Onboarding | Replace with a short WebXR Browser intro, or skip. |
 | CI (Bitrise, Taskcluster) | repo root | Not used. Replaced by GitHub Actions or Xcode Cloud later. |
 
+### What was done (Phase 2)
+
+Everything hangs off one switch, `MozillaServices.enabled` (`firefox-ios/Client/Utils/MozillaServices.swift`, `false`; it lives in the Client module because BrowserKit is linked separately into the test bundle, so tests could not flip the app's copy). Search for it to find every guard.
+
+- **Feature flags:** `FeatureFlagsProvider.mozillaServiceFlags` forces off the Nimbus flags for VPN, the microsurvey, hosted summarizer, Quick Answers, Firefox Suggest, Relay, Report Broken Site, Sent from Firefox, translations, the Mozilla-list ad blocker, ToS/ToU, multi-day onboarding and Fox Dash.
+- **Telemetry and experiments:** Glean starts with upload disabled, and `GleanPingUploader` drops every ping. Nimbus runs on bundled defaults only, with no `fetchExperiments`. Nimbus messaging returns no messages, which removes homepage cards, surveys and notification messages.
+- **Accounts and push:** `RustFirefoxAccounts.startup` is skipped, but `accountManagerInitialized` is still signalled. APNs registration and the Autopush verification are skipped.
+- **Remote content:** Remote Settings periodic sync, the Firefox Suggest ingest, Merino stories and UNIFIED_ADS sponsored tiles are all off.
+- **UI:**
+  - First-run onboarding is skipped.
+  - The Sync segment is gone from the tab tray.
+  - Removed from Settings: the default-browser row, the account section, the Support section (telemetry toggles, feedback, SUMO, Show Tour), Notifications, Privacy Policy, Rate and Your Rights.
+  - Removed from the main menu: the account row and the default-browser banner.
+  - The sponsored-shortcuts toggle is gone.
+- **Already inert:** Sentry only starts for Mozilla's bundle IDs; the wallpaper CDN URL and Nimbus URL are unset. Adjust is not in the codebase.
+- **Tests:** upstream test classes that cover these paths set `MozillaServices.enabled = true` in `setUp`.
+
 ## 5. JS layer (`../webxr-ios-js`)
 
 The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
@@ -144,7 +161,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 |---|---|
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
-| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements, schemes, English-only strings, placeholder art done; service stripping next |
+| 2. Branch, rebrand, strip services | done |
 | 3. XRKit + native hooks | not started |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |

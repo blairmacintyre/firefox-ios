@@ -3,6 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
 import Common
+import Shared
 import XCTest
 
 @testable import Client
@@ -15,6 +16,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     let windowUUID: WindowUUID = .XCTestDefaultUUID
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         let mockTabManager = MockTabManager()
         DependencyHelperMock().bootstrapDependencies(injectedTabManager: mockTabManager)
@@ -24,6 +26,7 @@ final class TabTrayViewControllerTests: XCTestCase {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         delegate = nil
         navigationController = nil
         DependencyHelperMock().reset()

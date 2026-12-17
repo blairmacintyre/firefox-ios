@@ -14,6 +14,7 @@ class AIControlsModelTests: XCTestCase, StoreTestUtility {
     var mockGleanWrapper: MockGleanWrapper!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         mockProfile = makeProfile()
         mockPrefs = MockProfilePrefs(things: [
@@ -29,6 +30,7 @@ class AIControlsModelTests: XCTestCase, StoreTestUtility {
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         resetStore()
         DependencyHelperMock().reset()
         try await super.tearDown()

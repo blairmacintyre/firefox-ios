@@ -22,6 +22,7 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
     private var mockNotificationCenter: MockNotificationCenter!
 
     override func setUp() async throws {
+        MozillaServices.enabled = true
         try await super.setUp()
         mockProfile = makeProfile()
         mockLogger = MockLogger()
@@ -43,6 +44,7 @@ final class TranslationsMiddlewareIntegrationTests: XCTestCase, StoreTestUtility
     }
 
     override func tearDown() async throws {
+        MozillaServices.enabled = false
         mockProfile = nil
         mockLogger = nil
         mockTabManager = nil
