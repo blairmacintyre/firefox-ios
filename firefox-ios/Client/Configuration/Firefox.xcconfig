@@ -12,3 +12,5 @@ CODE_SIGN_ENTITLEMENTS = Client/Entitlements/FirefoxApplication.entitlements
 CHANNEL = release
 OTHER_SWIFT_FLAGS = $(OTHER_SWIFT_FLAGS_common) -DMOZ_CHANNEL_$(CHANNEL)
 MOZ_INTERNAL_URL_SCHEME = firefox-internal
+
+#include "WebXRBrowserRelease.xcconfig"

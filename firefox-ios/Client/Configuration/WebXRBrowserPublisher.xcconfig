@@ -1,0 +1,9 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+// WebXR Browser publisher identity. Changing publisher only requires editing this file.
+// App group: group.$(MOZ_BUNDLE_ID); keychain group: $(AppIdentifierPrefix)$(MOZ_BUNDLE_ID).
+
+WEBXR_DEVELOPMENT_TEAM = JK436Z482E
+WEBXR_BASE_BUNDLE_ID = com.blairmacintyre.webxrbrowser

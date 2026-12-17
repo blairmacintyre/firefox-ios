@@ -1,0 +1,19 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+// Overrides shared by every WebXR Browser configuration. Included last from the
+// upstream Fennec/Firefox xcconfigs so these values win.
+
+#include "WebXRBrowserPublisher.xcconfig"
+
+DEVELOPMENT_TEAM = $(WEBXR_DEVELOPMENT_TEAM)
+CODE_SIGN_STYLE = Automatic
+CODE_SIGN_IDENTITY = Apple Development
+PROVISIONING_PROFILE_SPECIFIER =
+
+PRODUCT_BUNDLE_IDENTIFIER = $(MOZ_BUNDLE_ID).$(PRODUCT_NAME)
+
+MOZ_PUBLIC_URL_SCHEME = webxrbrowser
+MOZ_TODAY_WIDGET_SEARCH_DISPLAY_NAME = WebXR Browser - Search
+

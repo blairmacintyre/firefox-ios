@@ -136,7 +136,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 |---|---|
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
-| 2. Branch, rebrand, strip services | not started |
+| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements and schemes done (`WebXRBrowser*.xcconfig`, `WebXRBrowser`/`WebXRBrowserDev` schemes); strings, art and service stripping next |
 | 3. XRKit + native hooks | not started |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |
