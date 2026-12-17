@@ -303,3 +303,12 @@ enum AppIcon: String, CaseIterable {
         }
     }
 }
+
+extension AppIcon {
+    /// Whether the bundle declares any alternate app icons. WebXR Browser ships none.
+    static func bundleDeclaresAlternateIcons(infoDictionary: [String: Any]? = Bundle.main.infoDictionary) -> Bool {
+        let icons = infoDictionary?["CFBundleIcons"] as? [String: Any]
+        let alternates = icons?["CFBundleAlternateIcons"] as? [String: Any]
+        return !(alternates?.isEmpty ?? true)
+    }
+}

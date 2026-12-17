@@ -136,13 +136,15 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 - **Localization:** the app ships English only. `EXCLUDED_SOURCE_FILE_NAMES` / `INCLUDED_SOURCE_FILE_NAMES` in `WebXRBrowserCommon.xcconfig` keep just `Base`, `en` and `en-US`. The English `.strings` files must stay, because Nimbus resolves its strings by key from them.
 - **Strings:** `scripts/webxr/rebrand_strings.py` rewrites "Firefox" to "WebXR Browser" in the English `.strings` values and the `Strings.swift` defaults. It leaves values that name Mozilla services or legal documents alone, and copies `Info.plist` values into the matching `InfoPlist.strings` entries. After a merge, resolve conflicts in those files by taking upstream's version, rerun the script, and check that `scripts/webxr/rebrand_strings.py --check` exits 0.
 
+- **Art:** `scripts/webxr/generate_placeholder_art.swift` regenerates the placeholder cube icons and logos in place. The 2020 XR Viewer art in `legacy-2020/` is Mozilla-branded (the "m" logo, the moz://a wordmark, the dinosaur) and must not be reused. Alternate app icons were removed; the App Icon setting hides itself when the bundle declares no alternates.
+
 ## Status
 
 | Phase | State |
 |---|---|
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
-| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements, schemes, English-only strings done; art and service stripping next |
+| 2. Branch, rebrand, strip services | in progress: build config, signing, entitlements, schemes, English-only strings, placeholder art done; service stripping next |
 | 3. XRKit + native hooks | not started |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |
