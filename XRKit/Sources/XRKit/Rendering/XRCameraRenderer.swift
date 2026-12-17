@@ -59,10 +59,10 @@ final class XRCameraRenderer: NSObject {
         return try? device.makeRenderPipelineState(descriptor: descriptor)
     }
 
-    /// The page finished drawing the last frame it was sent: draw that frame's image now rather than at the
-    /// next refresh, so the video doesn't trail the page's graphics.
-    func pageDidRenderFrame() {
-        frameSync.acknowledge()
+    /// The page finished drawing a frame (named by its page timestamp, or the last one sent): draw that frame's
+    /// image now rather than at the next refresh, so the video doesn't trail the page's graphics.
+    func pageDidRenderFrame(pageTimestamp: Int?) {
+        guard frameSync.acknowledge(pageTimestamp: pageTimestamp) else { return }
         view.draw()
     }
 

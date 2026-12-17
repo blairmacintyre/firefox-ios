@@ -20,11 +20,12 @@ final class XRUserScriptsTests: XCTestCase {
         XCTAssertTrue(stub.source.contains(XRUserScripts.polyfillLoadedCallback))
     }
 
-    func test_polyfill_isBundledWithUserAgentCheckRemoved() throws {
+    func test_polyfill_isBundledWithPatches() throws {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "WebXRPolyfill", withExtension: "js"))
         let source = try String(contentsOf: url, encoding: .utf8)
 
         XCTAssertTrue(source.contains("const isWebXRViewer = true;"))
+        XCTAssertTrue(source.contains("onUpdate.postMessage({ timestamp: this._rawARData"))
     }
 
     func test_polyfillLoadedScript_callsStubCallback() {

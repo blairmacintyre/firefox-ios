@@ -16,7 +16,7 @@ extension XRSessionController {
     /// The v1 per-frame update: pose, projection, light and the anchors that changed since the last frame.
     func frameData(for frame: ARFrame, viewport: XRViewport) -> [String: Any] {
         var data: [String: Any] = [
-            XRKey.timestamp: Int(frame.timestamp * 1000),
+            XRKey.timestamp: XRFrameSync<ARFrame>.pageTimestamp(frame.timestamp),
             XRKey.worldMappingStatus: Self.worldMappingStatusName(frame.worldMappingStatus),
             XRKey.geoaligned: configuration.worldAlignment == .gravityAndHeading,
             XRKey.videoAccess: authorization.allowsCameraImage
@@ -109,7 +109,7 @@ extension XRSessionController {
             Self.bufferDescription(size: image.chromaSize, bytesPerPixel: 2, base64: image.chroma)
         ]
         let frameInfo: [String: Any] = [
-            XRKey.timestamp: Int(frame.timestamp * 1000),
+            XRKey.timestamp: XRFrameSync<ARFrame>.pageTimestamp(frame.timestamp),
             "buffers": buffers,
             "pixelFormatType": "kCVPixelFormatType_420YpCbCr8BiPlanarFullRange"
         ]

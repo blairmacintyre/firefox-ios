@@ -59,6 +59,25 @@ final class XRFrameSyncTests: XCTestCase {
         XCTAssertEqual(next.sent, 4)
     }
 
+    func testRepeatedAcknowledgementOfOldFrameDoesNotAdvanceVideo() {
+        var sync = XRFrameSync<Int>()
+        _ = step(&sync, latest: 1, now: 0)
+        XCTAssertTrue(sync.acknowledge(pageTimestamp: 1000))
+        XCTAssertEqual(step(&sync, latest: 2, now: 0.02).sent, 2)
+
+        XCTAssertFalse(sync.acknowledge(pageTimestamp: 1000), "the page drew frame 1 again")
+        let waiting = step(&sync, latest: 3, now: 0.03)
+        XCTAssertNil(waiting.sent)
+        XCTAssertEqual(waiting.drawn, 1)
+
+        XCTAssertTrue(sync.acknowledge(pageTimestamp: 2000))
+        XCTAssertEqual(step(&sync, latest: 4, now: 0.04).drawn, 2)
+    }
+
+    func testPageTimestampIsWholeMilliseconds() {
+        XCTAssertEqual(XRFrameSync<Int>.pageTimestamp(12.3456), 12345)
+    }
+
     func testStalledPageGetsLiveVideoAndAFramePerTimeout() {
         var sync = XRFrameSync<Int>(timeout: 0.25)
         _ = step(&sync, latest: 1, now: 0)

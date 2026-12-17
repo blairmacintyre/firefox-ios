@@ -4201,7 +4201,7 @@ class ARKitWrapper extends EventTarget {
 		return this._sendMessage('setUIOptions', options, true, false);
 	}
 	_onUpdate() {
-		return window.webkit.messageHandlers.onUpdate.postMessage({});
+		return window.webkit.messageHandlers.onUpdate.postMessage({ timestamp: this._rawARData ? this._rawARData.timestamp : null });
 	}
 	_requestComputerVisionData() {
 		return this._sendMessage('requestComputerVisionData', {}, true, false);

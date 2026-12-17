@@ -131,7 +131,7 @@ public final class XRPageSession {
             end(notifyPage: false)
             if let callback { call(callback, argument: nil) }
         case .onUpdate:
-            renderer.pageDidRenderFrame()
+            renderer.pageDidRenderFrame(pageTimestamp: (fields[XRKey.timestamp] as? NSNumber)?.intValue)
         case .setUIOptions:
             updateShowOptions(XRShowOptions(uiOptions: fields))
         case .removeAnchors:
