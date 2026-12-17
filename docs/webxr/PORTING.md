@@ -143,6 +143,29 @@ Everything hangs off one switch, `MozillaServices.enabled` (`firefox-ios/Client/
 - **Already inert:** Sentry only starts for Mozilla's bundle IDs; the wallpaper CDN URL and Nimbus URL are unset. Adjust is not in the codebase.
 - **Tests:** upstream test classes that cover these paths set `MozillaServices.enabled = true` in `setUp`.
 
+### What was done (Phase 3a: `XRKit`)
+
+`XRKit/` is a local Swift package (iOS 18, Swift 6 language mode) holding the native XR core. It is self-contained and has unit tests (`XRKit/Tests`). The app wires it in separately (Phase 3b).
+
+- **Bridge protocol v1 = the 2020 message set.** `XRBridgeMessage` lists the messages the `webxr-ios-js` polyfills send (`dist/webxr.js` and `dist/webxr-2.0.js` use the same names). Keeping them lets the old polyfill and its examples test the native side end to end before the JS rebuild. Phase 4 adds a new protocol version. The 2020 native code listened for `destroyDetectionImage` while the polyfill sends `destroyImageAnchor`; both are accepted.
+- **`XRPageSession`** (the public entry point) replaces `XRWebController` and the logic in `Tab+WebXR.swift`. It takes bridge messages, asks its delegate (the app) for permission, runs ARKit and streams frame data back. It talks to the page through an `XRScriptEvaluator`, not a web view, so it is testable.
+- **`XRSessionController`** replaces `ARKController`: the `ARSession`, configuration, anchors, detection images and world maps. It is `@MainActor`; ARKit delegate callbacks arrive on the main queue.
+- **`XRCameraRenderer`** replaces `ARKMetalController`, `XRRenderer` and the `XRMetal/` scene graph (~1,700 lines) with one small renderer: the camera image plus optional plane outlines. The shader types are declared in Swift and Metal, so no bridging header is needed.
+- **Frame sync (`XRFrameSync`).** The camera image for frame N is shown only after the page posts `onUpdate` for frame N, so virtual content and video match. Only `webxr-2.0.js` posts `onUpdate`; pages that never do (`dist/webxr.js`) get every frame unsynchronized, and a stalled page is skipped after 250 ms. The 2020 code waited for `onUpdate` unconditionally, so it never drew with `dist/webxr.js`.
+- **Modernized:**
+  - Hit tests use ARKit raycasts (the old `ARFrame.hitTest` is deprecated). The v1 type bits map onto raycast targets; feature points become an estimated plane.
+  - Plane extents use `planeExtent`.
+  - World maps use `NSData` zlib compression, which is compatible with maps saved by the 2020 app.
+  - Callback names sent by the page are checked to be plain JS identifiers before any script is built.
+  - JSON encoding rejects NaN and infinity instead of crashing.
+  - `initAR` returns a random per-session ID instead of `identifierForVendor`, which was a cross-site tracking identifier.
+- **Dropped or deferred:**
+  - "Lite mode" (sharing a single plane) is gone; permission levels are minimal, world sensing and camera access.
+  - The background world-map snapshot is gone; ARKit relocalizes after interruptions by itself.
+  - The tracking-reset and "distant anchors" heuristics are gone; each new page session starts tracking fresh.
+  - World maps are off unless the app enables them per tab (off in private tabs).
+  - Scene depth and LiDAR meshes are not added yet.
+
 ## 5. JS layer (`../webxr-ios-js`)
 
 The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
@@ -162,7 +185,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
-| 3. XRKit + native hooks | not started |
+| 3. XRKit + native hooks | 3a (`XRKit` package) done; 3b (app hooks) in progress |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |
