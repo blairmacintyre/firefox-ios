@@ -239,11 +239,13 @@ final class XRSessionManagerTests: XCTestCase {
         subject.sessionDidStart(session, webView: webView, host: host)
         XCTAssertFalse(webView.scrollView.isScrollEnabled)
         XCTAssertFalse(webView.allowsLinkPreview)
+        XCTAssertFalse(webView.configuration.preferences.isTextInteractionEnabled)
         XCTAssertNotEqual(webView.scrollView.pinchGestureRecognizer?.isEnabled, true)
 
         session.end(notifyPage: true)
         XCTAssertTrue(webView.scrollView.isScrollEnabled)
         XCTAssertTrue(webView.allowsLinkPreview)
+        XCTAssertTrue(webView.configuration.preferences.isTextInteractionEnabled)
     }
 
     func test_edgeSwipe_needsMostlyHorizontalTravel() {

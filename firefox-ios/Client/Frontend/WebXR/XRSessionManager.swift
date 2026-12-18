@@ -213,6 +213,7 @@ struct XRWebViewState {
     private let scrolls: Bool
     private let pinchZooms: Bool
     private let allowsLinkPreview: Bool
+    private let allowsTextInteraction: Bool
     private let insetAdjustment: UIScrollView.ContentInsetAdjustmentBehavior
     private let obscuredInsets: UIEdgeInsets?
     private let contentOffset: CGPoint
@@ -234,6 +235,8 @@ struct XRWebViewState {
         webView.scrollView.isScrollEnabled = false
         webView.scrollView.pinchGestureRecognizer?.isEnabled = false
         webView.allowsLinkPreview = false
+        allowsTextInteraction = webView.configuration.preferences.isTextInteractionEnabled
+        webView.configuration.preferences.isTextInteractionEnabled = false
         insetAdjustment = webView.scrollView.contentInsetAdjustmentBehavior
         contentOffset = webView.scrollView.contentOffset
         if #available(iOS 26.0, *) {
@@ -270,6 +273,7 @@ struct XRWebViewState {
         webView.scrollView.isScrollEnabled = scrolls
         webView.scrollView.pinchGestureRecognizer?.isEnabled = pinchZooms
         webView.allowsLinkPreview = allowsLinkPreview
+        webView.configuration.preferences.isTextInteractionEnabled = allowsTextInteraction
         webView.scrollView.contentInsetAdjustmentBehavior = insetAdjustment
         if #available(iOS 26.0, *), let obscuredInsets {
             webView.obscuredContentInsets = obscuredInsets
