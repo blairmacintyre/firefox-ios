@@ -15,15 +15,33 @@ final class XRSessionManagerTests: XCTestCase {
     private var host: MockXRSessionHost!
     private var subject: XRSessionManager!
     private var defaults: UserDefaults!
+    private var clock: TestClock!
 
     override func setUp() {
         super.setUp()
         notificationCenter = NotificationCenter()
+        clock = TestClock()
         prompter = MockXRPermissionPrompter()
         host = MockXRSessionHost()
         defaults = UserDefaults(suiteName: "XRSessionManagerTests")
         defaults.removePersistentDomain(forName: "XRSessionManagerTests")
-        subject = XRSessionManager(notificationCenter: notificationCenter, prompter: prompter, defaults: defaults)
+        let clock = clock!
+        subject = XRSessionManager(
+            notificationCenter: notificationCenter,
+            prompter: prompter,
+            defaults: defaults,
+            now: { clock.date }
+        )
+    }
+
+    private func makeManager() -> XRSessionManager {
+        let clock = clock!
+        return XRSessionManager(
+            notificationCenter: notificationCenter,
+            prompter: prompter,
+            defaults: defaults,
+            now: { clock.date }
+        )
     }
 
     override func tearDown() {
@@ -39,7 +57,7 @@ final class XRSessionManagerTests: XCTestCase {
     // MARK: - authorization
 
     func test_authorization_firstRequest_asksUser() async {
-        prompter.answer = .worldSensing
+        prompter.answer = XRPermissionAnswer(authorization: .worldSensing, remember: true)
         let session = MockXRSession(manager: subject)
 
         let granted = await subject.authorization(for: request(.worldSensing), from: session, isPrivate: false, host: host)
@@ -49,7 +67,7 @@ final class XRSessionManagerTests: XCTestCase {
     }
 
     func test_authorization_repeatedRequest_usesRememberedAnswer() async {
-        prompter.answer = .minimal
+        prompter.answer = XRPermissionAnswer(authorization: .minimal, remember: true)
         let session = MockXRSession(manager: subject)
         _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
 
@@ -57,6 +75,53 @@ final class XRSessionManagerTests: XCTestCase {
 
         XCTAssertEqual(granted, .minimal)
         XCTAssertEqual(prompter.requests.count, 1)
+    }
+
+    func test_authorization_notRemembered_asksAgain() async {
+        prompter.answer = XRPermissionAnswer(authorization: .minimal, remember: false)
+        let session = MockXRSession(manager: subject)
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        XCTAssertEqual(prompter.requests.count, 2)
+        XCTAssertTrue(subject.savedSites.isEmpty)
+    }
+
+    func test_authorization_rememberedInNormalTab_isSavedForLaterLaunches() async {
+        prompter.answer = XRPermissionAnswer(authorization: .worldSensing, remember: true)
+        let session = MockXRSession(manager: subject)
+        _ = await subject.authorization(for: request(.worldSensing), from: session, isPrivate: false, host: host)
+
+        let relaunched = makeManager()
+        let granted = await relaunched.authorization(
+            for: request(.worldSensing),
+            from: MockXRSession(manager: relaunched),
+            isPrivate: false,
+            host: host
+        )
+
+        XCTAssertEqual(granted, .worldSensing)
+        XCTAssertEqual(prompter.requests.count, 1)
+        XCTAssertEqual(relaunched.savedSites, [XRSavedSite(origin: "https://example.com", granted: .worldSensing)])
+    }
+
+    func test_authorization_rememberedInPrivateTab_isNotSaved() async {
+        let session = MockXRSession(manager: subject)
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: true, host: host)
+
+        XCTAssertTrue(makeManager().savedSites.isEmpty)
+        XCTAssertEqual(prompter.privateFlags, [true])
+    }
+
+    func test_forgetSite_asksAgain() async {
+        let session = MockXRSession(manager: subject)
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        subject.forgetSite("https://example.com")
+        _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
+
+        XCTAssertEqual(prompter.requests.count, 2)
     }
 
     func test_authorization_fromAnotherPage_endsActiveSession() async {
@@ -261,28 +326,96 @@ final class XRSessionManagerTests: XCTestCase {
 
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
 
-        XCTAssertEqual(session.videoDelayFrames, XRSessionManager.defaultVideoDelayFrames)
+        XCTAssertEqual(session.videoDelayFrames, XRSettings.defaultVideoDelayFrames)
     }
 
-    func test_cycleVideoDelay_stepsWrapsAndRemembers() {
+    func test_sessionDidStart_appliesVideoDelayFromSettings() {
+        subject.settings.videoDelayFrames = 3
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertEqual(session.videoDelayFrames, 3)
+    }
+
+    // MARK: - Session menu
+
+    func test_sessionMenuItems_withoutSession_isEmpty() {
+        XCTAssertTrue(subject.sessionMenuItems().isEmpty)
+    }
+
+    func test_sessionMenuItems_offerResetSurfacesAndExit() {
         let session = MockXRSession(manager: subject)
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
 
-        subject.cycleVideoDelay()
-        XCTAssertEqual(session.videoDelayFrames, 2)
-        subject.cycleVideoDelay()
-        subject.cycleVideoDelay()
-        subject.cycleVideoDelay()
+        let titles = subject.sessionMenuItems().map(\.title)
 
-        XCTAssertEqual(session.videoDelayFrames, 0)
-        XCTAssertEqual(defaults.integer(forKey: XRSessionManager.videoDelayFramesKey), 0)
-        XCTAssertEqual(subject.overlay?.statusMessage, String(format: XRStrings.videoDelay, 0))
+        XCTAssertEqual(titles, [XRStrings.menuResetTracking, XRStrings.menuShowSurfaces, XRStrings.menuExit])
     }
 
-    func test_cycleVideoDelay_withoutSession_doesNothing() {
-        subject.cycleVideoDelay()
+    func test_sessionMenu_resetTracking_resetsAndShowsMessage() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
 
-        XCTAssertEqual(subject.videoDelayFrames, XRSessionManager.defaultVideoDelayFrames)
+        subject.sessionMenuItems()[0].action()
+
+        XCTAssertEqual(session.resetCount, 1)
+        XCTAssertEqual(subject.overlay?.statusMessage, XRStrings.trackingReset)
+    }
+
+    func test_sessionMenu_surfaces_toggles() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.sessionMenuItems()[1].action()
+        XCTAssertTrue(session.showsPlanes)
+        XCTAssertEqual(subject.sessionMenuItems()[1].title, XRStrings.menuHideSurfaces)
+
+        subject.sessionMenuItems()[1].action()
+        XCTAssertFalse(session.showsPlanes)
+    }
+
+    func test_sessionMenu_exit_endsSessionNotifyingPage() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        subject.sessionMenuItems()[2].action()
+
+        XCTAssertEqual(session.endCalls, [true])
+    }
+
+    func test_overlayMenuGesture_isWired() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertNotNil(subject.overlay?.onMenuGesture)
+    }
+
+    // MARK: - Background
+
+    func test_shortTimeInBackground_resumesSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        clock.date += XRSettings.backgroundTimeout - 1
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        XCTAssertEqual(session.lifecycleEvents, ["background", "foreground"])
+        XCTAssertTrue(session.endCalls.isEmpty)
+    }
+
+    func test_longTimeInBackground_endsSessionNotifyingPage() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        notificationCenter.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+        clock.date += XRSettings.backgroundTimeout
+        notificationCenter.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+
+        XCTAssertEqual(session.lifecycleEvents, ["background"])
+        XCTAssertEqual(session.endCalls, [true])
+        XCTAssertNil(subject.activeSession)
     }
 
     // MARK: - Browser events
@@ -376,6 +509,10 @@ final class XRSessionManagerTests: XCTestCase {
     }
 }
 
+private final class TestClock: @unchecked Sendable {
+    var date = Date(timeIntervalSince1970: 1_000_000)
+}
+
 @MainActor
 private final class MockXRSession: XRManagedSession {
     let cameraView = UIView()
@@ -383,7 +520,9 @@ private final class MockXRSession: XRManagedSession {
     private(set) var endCalls: [Bool] = []
     private(set) var viewportSizes: [CGSize] = []
     private(set) var lifecycleEvents: [String] = []
+    private(set) var resetCount = 0
     var videoDelayFrames = 0
+    var showsPlanes = false
 
     init(manager: XRSessionManager) {
         self.manager = manager
@@ -405,16 +544,20 @@ private final class MockXRSession: XRManagedSession {
     func viewportDidChange(to size: CGSize) {
         viewportSizes.append(size)
     }
+
+    func resetTracking() {
+        resetCount += 1
+    }
 }
 
 @MainActor
 private final class MockXRSessionHost: XRSessionHosting {
-    private(set) var presentedAlerts: [UIAlertController] = []
+    private(set) var presentedPrompts: [UIViewController] = []
     private(set) var presentedSessions: [XRSessionViewController] = []
     private(set) var sessionDidEndCount = 0
 
-    func presentXRAlert(_ alert: UIAlertController) {
-        presentedAlerts.append(alert)
+    func presentXRPrompt(_ viewController: UIViewController) {
+        presentedPrompts.append(viewController)
     }
 
     func presentXRSession(_ viewController: XRSessionViewController) {
@@ -428,11 +571,17 @@ private final class MockXRSessionHost: XRSessionHosting {
 
 @MainActor
 private final class MockXRPermissionPrompter: XRPermissionPrompting {
-    var answer: XRAuthorization = .minimal
+    var answer = XRPermissionAnswer(authorization: .minimal, remember: true)
     private(set) var requests: [XRSessionRequest] = []
+    private(set) var privateFlags: [Bool] = []
 
-    func requestAuthorization(for request: XRSessionRequest, host: XRSessionHosting?) async -> XRAuthorization {
+    func requestAuthorization(
+        for request: XRSessionRequest,
+        isPrivate: Bool,
+        host: XRSessionHosting?
+    ) async -> XRPermissionAnswer {
         requests.append(request)
+        privateFlags.append(isPrivate)
         return answer
     }
 }

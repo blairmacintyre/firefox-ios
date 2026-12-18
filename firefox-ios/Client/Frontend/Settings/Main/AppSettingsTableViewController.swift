@@ -385,6 +385,7 @@ class AppSettingsTableViewController: SettingsTableViewController,
                 searchEnginesManager: searchEnginesManager,
                 theme: currentTheme()
             ),
+            XRSettingsEntrySetting(settings: self),
             NewTabPageSetting(settings: self, settingsDelegate: parentCoordinator),
             HomeSetting(settings: self, settingsDelegate: parentCoordinator),
             ThemeSetting(settings: self, settingsDelegate: parentCoordinator)

@@ -10,7 +10,8 @@ import XRKit
 /// The browser window an XR session is shown in. Implemented by `BrowserViewController`.
 @MainActor
 protocol XRSessionHosting: AnyObject {
-    func presentXRAlert(_ alert: UIAlertController)
+    /// Presents the permission prompt over the browser.
+    func presentXRPrompt(_ viewController: UIViewController)
     /// Presents the session full screen over the browser.
     func presentXRSession(_ viewController: XRSessionViewController)
     /// The session ended and the web view is back in the browser.
@@ -25,7 +26,9 @@ protocol XRManagedSession: AnyObject {
     func appDidEnterBackground()
     func appWillEnterForeground()
     func viewportDidChange(to size: CGSize)
+    func resetTracking()
     var videoDelayFrames: Int { get set }
+    var showsPlanes: Bool { get set }
 }
 
 extension XRPageSession: XRManagedSession {}
@@ -42,41 +45,37 @@ final class XRSessionManager {
     private weak var activeWebView: WKWebView?
     private weak var activeHost: XRSessionHosting?
     private var webViewState: XRWebViewState?
-    private var permissions = XRPermissionStore()
+    private var permissions: XRPermissionStore
     private let prompter: XRPermissionPrompting
-    private let defaults: UserDefaults
+    let settings: XRSettings
+    private let now: () -> Date
     private var observers: [NSObjectProtocol] = []
     private var trackingMessage: String?
     private var transientMessageTask: Task<Void, Never>?
-
-    static let videoDelayFramesKey = "WebXRVideoDelayFrames"
-    static let defaultVideoDelayFrames = 1
-
-    /// Display refreshes each camera image is held after the page draws its frame, so video and graphics match.
-    var videoDelayFrames: Int {
-        get { defaults.object(forKey: Self.videoDelayFramesKey) as? Int ?? Self.defaultVideoDelayFrames }
-        set { defaults.set(newValue, forKey: Self.videoDelayFramesKey) }
-    }
+    private var backgroundedAt: Date?
 
     init(notificationCenter: NotificationCenter = .default,
-         prompter: XRPermissionPrompting = XRAlertPermissionPrompter(),
-         defaults: UserDefaults = .standard) {
+         prompter: XRPermissionPrompting = XRSheetPermissionPrompter(),
+         defaults: UserDefaults = .standard,
+         now: @escaping () -> Date = Date.init) {
         self.prompter = prompter
-        self.defaults = defaults
+        self.settings = XRSettings(defaults: defaults)
+        self.permissions = XRPermissionStore(defaults: defaults)
+        self.now = now
         observers = [
             notificationCenter.addObserver(
                 forName: UIApplication.didEnterBackgroundNotification,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.activeSession?.appDidEnterBackground() }
+                MainActor.assumeIsolated { self?.appDidEnterBackground() }
             },
             notificationCenter.addObserver(
                 forName: UIApplication.willEnterForegroundNotification,
                 object: nil,
                 queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.activeSession?.appWillEnterForeground() }
+                MainActor.assumeIsolated { self?.appWillEnterForeground() }
             }
         ]
     }
@@ -94,9 +93,23 @@ final class XRSessionManager {
         if let remembered = permissions.authorization(for: request, isPrivate: isPrivate) {
             return remembered
         }
-        let granted = await prompter.requestAuthorization(for: request, host: host)
-        permissions.remember(granted, for: request, isPrivate: isPrivate)
-        return granted
+        let answer = await prompter.requestAuthorization(for: request, isPrivate: isPrivate, host: host)
+        if answer.remember {
+            permissions.remember(answer.authorization, for: request, isPrivate: isPrivate)
+        }
+        return answer.authorization
+    }
+
+    // MARK: - Saved permissions
+
+    var savedSites: [XRSavedSite] { permissions.savedSites }
+
+    func forgetSite(_ origin: String) {
+        permissions.forget(origin: origin)
+    }
+
+    func forgetAllSites() {
+        permissions.forgetAll()
     }
 
     func sessionDidStart(_ session: XRManagedSession, webView: WKWebView, host: XRSessionHosting?) {
@@ -109,8 +122,8 @@ final class XRSessionManager {
         }
         let overlay = XRSessionOverlayView(cameraView: session.cameraView)
         overlay.onClose = { [weak self] in self?.endActiveSession() }
-        overlay.onDeveloperGesture = { [weak self] in self?.cycleVideoDelay() }
-        session.videoDelayFrames = videoDelayFrames
+        overlay.onMenuGesture = { [weak self] point in self?.showSessionMenu(at: point) }
+        session.videoDelayFrames = settings.videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
 
         webViewState = XRWebViewState(webView: webView)
@@ -131,7 +144,9 @@ final class XRSessionManager {
         activeWebView = nil
         activeHost = nil
         trackingMessage = nil
+        backgroundedAt = nil
         transientMessageTask?.cancel()
+        transientMessageTask = nil
         webViewState?.restore()
         webViewState = nil
         sessionViewController?.end()
@@ -146,13 +161,48 @@ final class XRSessionManager {
         if transientMessageTask == nil { overlay?.statusMessage = message }
     }
 
-    /// Steps the video delay 0, 1, … 4, 0 and shows the new value briefly.
-    func cycleVideoDelay() {
+    // MARK: - Session menu
+
+    /// The items of the menu opened with a three-finger press during a session.
+    func sessionMenuItems() -> [XRSessionMenuItem] {
+        guard let activeSession else { return [] }
+        let surfacesTitle = activeSession.showsPlanes ? XRStrings.menuHideSurfaces : XRStrings.menuShowSurfaces
+        return [
+            XRSessionMenuItem(title: XRStrings.menuResetTracking, style: .default) { [weak self] in
+                self?.resetTracking()
+            },
+            XRSessionMenuItem(title: surfacesTitle, style: .default) { [weak self] in
+                guard let session = self?.activeSession else { return }
+                session.showsPlanes.toggle()
+            },
+            XRSessionMenuItem(title: XRStrings.menuExit, style: .destructive) { [weak self] in
+                self?.endActiveSession()
+            }
+        ]
+    }
+
+    func showSessionMenu(at point: CGPoint) {
+        guard let sessionViewController, let overlay, sessionViewController.presentedViewController == nil else {
+            return
+        }
+        let menu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
+        for item in sessionMenuItems() {
+            menu.addAction(UIAlertAction(title: item.title, style: item.style) { _ in item.action() })
+        }
+        menu.addAction(UIAlertAction(title: XRStrings.cancel, style: .cancel))
+        menu.popoverPresentationController?.sourceView = overlay
+        menu.popoverPresentationController?.sourceRect = CGRect(origin: point, size: .zero)
+        sessionViewController.present(menu, animated: true)
+    }
+
+    func resetTracking() {
         guard let activeSession else { return }
-        let frames = (videoDelayFrames + 1) % 5
-        videoDelayFrames = frames
-        activeSession.videoDelayFrames = frames
-        overlay?.statusMessage = String(format: XRStrings.videoDelay, frames)
+        activeSession.resetTracking()
+        showTransientMessage(XRStrings.trackingReset)
+    }
+
+    private func showTransientMessage(_ message: String) {
+        overlay?.statusMessage = message
         transientMessageTask?.cancel()
         transientMessageTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(2))
@@ -167,7 +217,25 @@ final class XRSessionManager {
         activeSession?.end(notifyPage: true)
     }
 
-    // MARK: - Browser events
+    // MARK: - App and browser events
+
+    func appDidEnterBackground() {
+        guard let activeSession else { return }
+        backgroundedAt = now()
+        activeSession.appDidEnterBackground()
+    }
+
+    /// Resumes the session, or ends it if it spent longer than `XRSettings.backgroundTimeout` in the background.
+    func appWillEnterForeground() {
+        guard let activeSession else { return }
+        let backgroundedAt = self.backgroundedAt
+        self.backgroundedAt = nil
+        if let backgroundedAt, now().timeIntervalSince(backgroundedAt) >= XRSettings.backgroundTimeout {
+            endActiveSession()
+        } else {
+            activeSession.appWillEnterForeground()
+        }
+    }
 
     /// The web view is about to load a new document, so its session cannot continue.
     func webViewWillNavigate(_ webView: WKWebView) {
@@ -186,6 +254,13 @@ final class XRSessionManager {
         guard host === activeHost, webView !== activeWebView else { return }
         endActiveSession()
     }
+}
+
+/// One item of the session menu.
+struct XRSessionMenuItem {
+    let title: String
+    let style: UIAlertAction.Style
+    let action: () -> Void
 }
 
 /// How the web view looked and where it lived before the session, so it can be put back afterwards.

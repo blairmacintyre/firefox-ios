@@ -109,6 +109,12 @@ public final class XRPageSession {
         controller.resetTracking()
     }
 
+    /// Draws the outlines of the planes ARKit has detected over the camera image, for debugging.
+    public var showsPlanes: Bool {
+        get { renderer.showsPlanes }
+        set { renderer.showsPlanes = newValue }
+    }
+
     // MARK: - Messages from the page
 
     /// Handles a bridge message from the page's main frame. Messages to other handlers are ignored.

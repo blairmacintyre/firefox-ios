@@ -33,17 +33,47 @@ enum XRPermissionPrompt {
         return choices
     }
 
-    static func message(for request: XRSessionRequest) -> String {
-        switch effectiveLevel(of: request.requested) {
-        case .videoCameraAccess: return String(format: XRStrings.messageCamera, request.origin)
-        case .worldSensing: return String(format: XRStrings.messageWorldSensing, request.origin)
-        default: return String(format: XRStrings.messageMinimal, request.origin)
+    /// What a session at the requested level shares, one item per level, as an SF Symbol name and a description.
+    static func features(for requested: XRAuthorization) -> [(symbol: String, text: String)] {
+        let level = effectiveLevel(of: requested)
+        var features = [(symbol: "camera.viewfinder", text: XRStrings.featureMinimal)]
+        if level >= .worldSensing {
+            features.append((symbol: "square.3.layers.3d", text: XRStrings.featureWorldSensing))
+        }
+        if level >= .videoCameraAccess {
+            features.append((symbol: "camera", text: XRStrings.featureCamera))
+        }
+        return features
+    }
+
+    /// A short name for a granted level, as listed in Settings.
+    static func name(of granted: XRAuthorization) -> String {
+        switch granted {
+        case .videoCameraAccess: return XRStrings.levelCamera
+        case .worldSensing: return XRStrings.levelWorldSensing
+        default: return XRStrings.levelMinimal
         }
     }
 }
 
-/// Remembers the user's answers per origin until the app quits. Refusals are not remembered, so a page can ask again.
+/// A site with a saved AR permission.
+struct XRSavedSite: Equatable {
+    let origin: String
+    let granted: XRAuthorization
+}
+
+/// The user's answer in the permission prompt.
+struct XRPermissionAnswer: Equatable {
+    let authorization: XRAuthorization
+    /// Whether to reuse the answer for later requests from the site.
+    let remember: Bool
+}
+
+/// Remembers grants per origin. Grants from normal tabs are saved in `defaults` when one is given; grants from
+/// private tabs, or with no `defaults`, last until the app quits. Refusals are not remembered, so a page can ask again.
 struct XRPermissionStore {
+    static let defaultsKey = "WebXRSitePermissions"
+
     private struct Key: Hashable {
         let origin: String
         let isPrivate: Bool
@@ -54,12 +84,17 @@ struct XRPermissionStore {
         let granted: XRAuthorization
     }
 
-    private var answers: [Key: Answer] = [:]
+    private let defaults: UserDefaults?
+    private var memory: [Key: Answer] = [:]
+
+    init(defaults: UserDefaults? = nil) {
+        self.defaults = defaults
+    }
 
     /// The earlier answer, if it covered a request at least as broad as this one.
     func authorization(for request: XRSessionRequest, isPrivate: Bool) -> XRAuthorization? {
         let level = XRPermissionPrompt.effectiveLevel(of: request.requested)
-        guard let answer = answers[Key(origin: request.origin, isPrivate: isPrivate)],
+        guard let answer = answer(for: Key(origin: request.origin, isPrivate: isPrivate)),
               level <= answer.requested
         else { return nil }
         return min(answer.granted, level)
@@ -67,36 +102,86 @@ struct XRPermissionStore {
 
     mutating func remember(_ granted: XRAuthorization, for request: XRSessionRequest, isPrivate: Bool) {
         let key = Key(origin: request.origin, isPrivate: isPrivate)
-        guard granted.allowsSession else {
-            answers[key] = nil
-            return
+        let answer = granted.allowsSession
+            ? Answer(requested: XRPermissionPrompt.effectiveLevel(of: request.requested), granted: granted)
+            : nil
+        if !isPrivate, let defaults {
+            var saved = savedAnswers(in: defaults)
+            saved[request.origin] = answer.map { [$0.requested.rawValue, $0.granted.rawValue] }
+            defaults.set(saved, forKey: Self.defaultsKey)
+        } else {
+            memory[key] = answer
         }
-        answers[key] = Answer(requested: XRPermissionPrompt.effectiveLevel(of: request.requested), granted: granted)
+    }
+
+    /// Sites with a grant from normal tabs, sorted by origin.
+    var savedSites: [XRSavedSite] {
+        let answers: [(String, Answer)]
+        if let defaults {
+            answers = savedAnswers(in: defaults).compactMap { origin, values in
+                Self.answer(from: values).map { (origin, $0) }
+            }
+        } else {
+            answers = memory.compactMap { $0.key.isPrivate ? nil : ($0.key.origin, $0.value) }
+        }
+        return answers.map { XRSavedSite(origin: $0.0, granted: $0.1.granted) }.sorted { $0.origin < $1.origin }
+    }
+
+    mutating func forget(origin: String) {
+        memory[Key(origin: origin, isPrivate: false)] = nil
+        memory[Key(origin: origin, isPrivate: true)] = nil
+        guard let defaults else { return }
+        var saved = savedAnswers(in: defaults)
+        saved[origin] = nil
+        defaults.set(saved, forKey: Self.defaultsKey)
+    }
+
+    mutating func forgetAll() {
+        memory.removeAll()
+        defaults?.removeObject(forKey: Self.defaultsKey)
+    }
+
+    private func answer(for key: Key) -> Answer? {
+        guard !key.isPrivate, let defaults else { return memory[key] }
+        return savedAnswers(in: defaults)[key.origin].flatMap(Self.answer(from:))
+    }
+
+    private func savedAnswers(in defaults: UserDefaults) -> [String: [Int]] {
+        defaults.dictionary(forKey: Self.defaultsKey) as? [String: [Int]] ?? [:]
+    }
+
+    private static func answer(from values: [Int]) -> Answer? {
+        guard values.count == 2,
+              let requested = XRAuthorization(rawValue: values[0]),
+              let granted = XRAuthorization(rawValue: values[1]),
+              granted.allowsSession
+        else { return nil }
+        return Answer(requested: requested, granted: granted)
     }
 }
 
 @MainActor
 protocol XRPermissionPrompting {
-    func requestAuthorization(for request: XRSessionRequest, host: XRSessionHosting?) async -> XRAuthorization
+    func requestAuthorization(
+        for request: XRSessionRequest,
+        isPrivate: Bool,
+        host: XRSessionHosting?
+    ) async -> XRPermissionAnswer
 }
 
-/// Asks with an alert. Placeholder until the permission UI of Phase 5.
-struct XRAlertPermissionPrompter: XRPermissionPrompting {
-    func requestAuthorization(for request: XRSessionRequest, host: XRSessionHosting?) async -> XRAuthorization {
-        guard let host else { return .denied }
+/// Asks with `XRPermissionViewController`, presented as a sheet over the browser.
+struct XRSheetPermissionPrompter: XRPermissionPrompting {
+    func requestAuthorization(
+        for request: XRSessionRequest,
+        isPrivate: Bool,
+        host: XRSessionHosting?
+    ) async -> XRPermissionAnswer {
+        guard let host else { return XRPermissionAnswer(authorization: .denied, remember: false) }
         return await withCheckedContinuation { continuation in
-            let alert = UIAlertController(
-                title: XRStrings.promptTitle,
-                message: XRPermissionPrompt.message(for: request),
-                preferredStyle: .alert
-            )
-            for choice in XRPermissionPrompt.choices(for: request.requested) {
-                let style: UIAlertAction.Style = choice.authorization.allowsSession ? .default : .cancel
-                alert.addAction(UIAlertAction(title: choice.title, style: style) { _ in
-                    continuation.resume(returning: choice.authorization)
-                })
+            let prompt = XRPermissionViewController(request: request, offersRemember: !isPrivate) { answer in
+                continuation.resume(returning: answer)
             }
-            host.presentXRAlert(alert)
+            host.presentXRPrompt(prompt)
         }
     }
 }
@@ -108,23 +193,53 @@ enum XRStrings {
         table: "WebXR",
         comment: "Title of the prompt shown when a web page asks to start an augmented reality session."
     )
-    static let messageMinimal = String(
-        localized: "WebXR.Permission.Message.Minimal",
-        defaultValue: "%@ wants to show content over your camera. It will know how your device moves, not what you see.",
+    static let promptSiteWants = String(
+        localized: "WebXR.Permission.SiteWants",
+        defaultValue: "%@ wants to:",
         table: "WebXR",
-        comment: "Message of the AR permission prompt for a basic session. %@ is the website's origin."
+        comment: "Line above the list of what an AR session shares, in the permission prompt. %@ is the website's origin."
     )
-    static let messageWorldSensing = String(
-        localized: "WebXR.Permission.Message.WorldSensing",
-        defaultValue: "%@ wants to show content over your camera view and detect surfaces, faces and lighting around you.",
+    static let featureMinimal = String(
+        localized: "WebXR.Permission.Feature.Minimal",
+        defaultValue: "Show content over your camera view and follow how your device moves",
         table: "WebXR",
-        comment: "Message of the AR permission prompt when the page asks for world sensing. %@ is the website's origin."
+        comment: "Item in the AR permission prompt: what every AR session shares."
     )
-    static let messageCamera = String(
-        localized: "WebXR.Permission.Message.Camera",
-        defaultValue: "%@ wants to show content over your camera view, detect surfaces around you and see camera images.",
+    static let featureWorldSensing = String(
+        localized: "WebXR.Permission.Feature.WorldSensing",
+        defaultValue: "Detect surfaces, depth and lighting around you",
         table: "WebXR",
-        comment: "Message of the AR permission prompt when the page asks for camera images. %@ is the website's origin."
+        comment: "Item in the AR permission prompt: what world sensing shares."
+    )
+    static let featureCamera = String(
+        localized: "WebXR.Permission.Feature.Camera",
+        defaultValue: "See images from your camera",
+        table: "WebXR",
+        comment: "Item in the AR permission prompt: what camera access shares."
+    )
+    static let promptRemember = String(
+        localized: "WebXR.Permission.Remember",
+        defaultValue: "Remember for This Site",
+        table: "WebXR",
+        comment: "Switch in the AR permission prompt that saves the answer for the website."
+    )
+    static let levelMinimal = String(
+        localized: "WebXR.Level.Minimal",
+        defaultValue: "Basic AR",
+        table: "WebXR",
+        comment: "Name of the AR permission level that shares only device motion, listed in WebXR settings."
+    )
+    static let levelWorldSensing = String(
+        localized: "WebXR.Level.WorldSensing",
+        defaultValue: "World Sensing",
+        table: "WebXR",
+        comment: "Name of the AR permission level that shares surfaces, depth and lighting, listed in WebXR settings."
+    )
+    static let levelCamera = String(
+        localized: "WebXR.Level.Camera",
+        defaultValue: "Camera Access",
+        table: "WebXR",
+        comment: "Name of the AR permission level that also shares camera images, listed in WebXR settings."
     )
     static let allow = String(
         localized: "WebXR.Permission.Allow",
@@ -156,10 +271,130 @@ enum XRStrings {
         table: "WebXR",
         comment: "Button in the AR permission prompt that refuses the session."
     )
-    static let videoDelay = String(
-        localized: "WebXR.Session.VideoDelay",
-        defaultValue: "Video delay: %d frames",
+    static let settingsTitle = String(
+        localized: "WebXR.Settings.Title",
+        defaultValue: "WebXR",
         table: "WebXR",
-        comment: "Shown briefly when the developer changes how long camera images are held. %d is a number of frames."
+        comment: "Title of the WebXR settings screen and of its row in Settings."
+    )
+    static let settingsLayerSection = String(
+        localized: "WebXR.Settings.Layer.Section",
+        defaultValue: "JS Layer",
+        table: "WebXR",
+        comment: "Section title in WebXR settings for where the WebXR JavaScript is loaded from."
+    )
+    static let settingsLayerPlaceholder = String(
+        localized: "WebXR.Settings.Layer.Placeholder",
+        defaultValue: "Built-in copy",
+        table: "WebXR",
+        comment: "Placeholder of the WebXR JS layer address field when it is empty."
+    )
+    static let settingsLayerFooter = String(
+        localized: "WebXR.Settings.Layer.Footer",
+        defaultValue: "For testing: a JS layer to load instead of the built-in copy, from the next AR session on.",
+        table: "WebXR",
+        comment: "Footer of the WebXR JS layer section in WebXR settings."
+    )
+    static let settingsLayerReset = String(
+        localized: "WebXR.Settings.Layer.Reset",
+        defaultValue: "Use Built-in Copy",
+        table: "WebXR",
+        comment: "Button in WebXR settings that clears the JS layer address."
+    )
+    static let settingsVideoDelaySection = String(
+        localized: "WebXR.Settings.VideoDelay.Section",
+        defaultValue: "Video Delay",
+        table: "WebXR",
+        comment: "Section title in WebXR settings for how long camera images are held."
+    )
+    static let settingsVideoDelayNone = String(
+        localized: "WebXR.Settings.VideoDelay.None",
+        defaultValue: "None",
+        table: "WebXR",
+        comment: "Video delay choice in WebXR settings: camera images are not held."
+    )
+    static let settingsVideoDelayOne = String(
+        localized: "WebXR.Settings.VideoDelay.One",
+        defaultValue: "1 Frame",
+        table: "WebXR",
+        comment: "Video delay choice in WebXR settings: camera images are held one display frame."
+    )
+    static let settingsVideoDelayFrames = String(
+        localized: "WebXR.Settings.VideoDelay.Frames",
+        defaultValue: "%d Frames",
+        table: "WebXR",
+        comment: "Video delay choice in WebXR settings. %d is a number of display frames, 2 or more."
+    )
+    static let settingsVideoDelayFooter = String(
+        localized: "WebXR.Settings.VideoDelay.Footer",
+        defaultValue: "How long the camera image waits after the page draws, so the video lines up with the graphics.",
+        table: "WebXR",
+        comment: "Footer of the video delay section in WebXR settings."
+    )
+    static let settingsSitesSection = String(
+        localized: "WebXR.Settings.Sites.Section",
+        defaultValue: "Site Permissions",
+        table: "WebXR",
+        comment: "Section title in WebXR settings listing websites with saved AR permissions."
+    )
+    static let settingsSitesEmpty = String(
+        localized: "WebXR.Settings.Sites.Empty",
+        defaultValue: "No saved permissions",
+        table: "WebXR",
+        comment: "Shown in WebXR settings when no website has a saved AR permission."
+    )
+    static let settingsSitesFooter = String(
+        localized: "WebXR.Settings.Sites.Footer",
+        defaultValue: "Tap a site to remove its permission. Permissions from private tabs are not saved.",
+        table: "WebXR",
+        comment: "Footer of the site permissions section in WebXR settings."
+    )
+    static let settingsSitesRemoveAll = String(
+        localized: "WebXR.Settings.Sites.RemoveAll",
+        defaultValue: "Remove All",
+        table: "WebXR",
+        comment: "Button in WebXR settings that removes every saved AR permission."
+    )
+    static let settingsSitesRemove = String(
+        localized: "WebXR.Settings.Sites.Remove",
+        defaultValue: "Remove",
+        table: "WebXR",
+        comment: "Action that removes a website's saved AR permission."
+    )
+    static let cancel = String(
+        localized: "WebXR.Cancel",
+        defaultValue: "Cancel",
+        table: "WebXR",
+        comment: "Cancels a WebXR menu or confirmation."
+    )
+    static let menuResetTracking = String(
+        localized: "WebXR.Menu.ResetTracking",
+        defaultValue: "Reset Tracking",
+        table: "WebXR",
+        comment: "Item in the AR session menu that restarts device tracking and clears anchors."
+    )
+    static let menuShowSurfaces = String(
+        localized: "WebXR.Menu.ShowSurfaces",
+        defaultValue: "Show Surfaces",
+        table: "WebXR",
+        comment: "Item in the AR session menu that outlines detected surfaces over the camera view."
+    )
+    static let menuHideSurfaces = String(
+        localized: "WebXR.Menu.HideSurfaces",
+        defaultValue: "Hide Surfaces",
+        table: "WebXR",
+        comment: "Item in the AR session menu that stops outlining detected surfaces."
+    )
+    static let menuExit = String(
+        localized: "WebXR.Menu.Exit",
+        defaultValue: "Exit AR",
+        table: "WebXR",
+        comment: "Item in the AR session menu that ends the session."
+    )
+    static let trackingReset = String(
+        localized: "WebXR.Session.TrackingReset",
+        defaultValue: "Tracking reset",
+        table: "WebXR",
+        comment: "Shown briefly after the user resets tracking in an AR session."
     )
 }

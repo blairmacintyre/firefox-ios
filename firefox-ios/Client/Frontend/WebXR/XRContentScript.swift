@@ -42,7 +42,7 @@ final class XRContentScript: TabContentScript {
               message.webView === webView
         else { return }
         if message.name == Self.loadPolyfillMessage {
-            XRUserScripts.loadPolyfill(into: webView)
+            XRUserScripts.loadPolyfill(into: webView, settings: manager.settings)
             return
         }
         pageSession(for: webView)?.handleMessage(named: message.name, body: message.body)
@@ -112,25 +112,73 @@ enum XRUserScripts {
         )
     }()
 
+    /// Loads the JS layer's source from a URL; throws on network or HTTP errors.
+    typealias LayerFetcher = @Sendable (URL) async throws -> String
+
     /// The JavaScript that implements WebXR in pages (`WebXRLayer.js`, from webxr-ios-js `webxr2026`). Ends with
     /// `true` so the evaluation result is always one WebKit can return.
     static func layerSource() -> String? {
-        bundledSource(named: "WebXRLayer").map { $0 + "\n;true;" }
+        bundledSource(named: "WebXRLayer").map(Self.evaluable)
     }
 
-    static func loadPolyfill(into webView: WKWebView) {
-        guard let polyfillSource = layerSource() else {
-            finishLoading(in: webView, succeeded: false)
-            return
+    /// The layer to load: the one at `settings.layerURL` if it is set and loads, otherwise the bundled one. `notice`
+    /// is a console message for the page saying which was used.
+    static func layerSource(settings: XRSettings,
+                            fetch: LayerFetcher = fetchLayer) async -> (source: String?, notice: String?) {
+        guard let url = settings.layerURL else { return (layerSource(), nil) }
+        do {
+            let source = try await fetch(url)
+            return (evaluable(source), consoleScript("info", "WebXR Browser: using the WebXR layer from \(url)"))
+        } catch {
+            let message = "WebXR Browser: could not load the WebXR layer from \(url) (\(error.localizedDescription)); "
+                + "using the built-in copy"
+            return (layerSource(), consoleScript("warn", message))
         }
-        webView.evaluateJavaScript(polyfillSource, in: nil, in: .page) { [weak webView] result in
+    }
+
+    static func loadPolyfill(into webView: WKWebView,
+                             settings: XRSettings = XRSettings(),
+                             fetch: @escaping LayerFetcher = fetchLayer) {
+        Task { @MainActor [weak webView] in
+            let (source, notice) = await layerSource(settings: settings, fetch: fetch)
             guard let webView else { return }
-            if case .success = result {
-                finishLoading(in: webView, succeeded: true)
-            } else {
+            if let notice {
+                webView.evaluateJavaScript(notice, in: nil, in: .page, completionHandler: nil)
+            }
+            guard let source else {
                 finishLoading(in: webView, succeeded: false)
+                return
+            }
+            webView.evaluateJavaScript(source, in: nil, in: .page) { [weak webView] result in
+                guard let webView else { return }
+                if case .success = result {
+                    finishLoading(in: webView, succeeded: true)
+                } else {
+                    finishLoading(in: webView, succeeded: false)
+                }
             }
         }
+    }
+
+    @Sendable
+    static func fetchLayer(from url: URL) async throws -> String {
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            throw URLError(.badServerResponse)
+        }
+        guard let source = String(data: data, encoding: .utf8) else { throw URLError(.cannotDecodeContentData) }
+        return source
+    }
+
+    static func consoleScript(_ level: String, _ message: String) -> String {
+        let data = try? JSONSerialization.data(withJSONObject: [message], options: [])
+        let argument = data.flatMap { String(data: $0, encoding: .utf8) } ?? "[]"
+        return "console.\(level)(...\(argument));"
+    }
+
+    private static func evaluable(_ source: String) -> String {
+        source + "\n;true;"
     }
 
     static func polyfillLoadedScript(succeeded: Bool) -> String {

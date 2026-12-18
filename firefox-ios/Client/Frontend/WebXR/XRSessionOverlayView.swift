@@ -12,8 +12,8 @@ final class XRSessionOverlayView: UIView {
     static let edgeSwipeDistance: CGFloat = 80
 
     var onClose: (() -> Void)?
-    /// A three-finger long press; a developer control until the WebXR settings exist.
-    var onDeveloperGesture: (() -> Void)?
+    /// A one-second press with three fingers, which opens the session menu; passes the touch point.
+    var onMenuGesture: ((CGPoint) -> Void)?
     /// Called when the overlay changes size after its first layout, for example on rotation.
     var onResize: ((CGSize) -> Void)?
 
@@ -51,10 +51,10 @@ final class XRSessionOverlayView: UIView {
         edgeSwipe.edges = .left
         addGestureRecognizer(edgeSwipe)
 
-        let developerPress = UILongPressGestureRecognizer(target: self, action: #selector(developerPressed(_:)))
-        developerPress.numberOfTouchesRequired = 3
-        developerPress.minimumPressDuration = 1
-        addGestureRecognizer(developerPress)
+        let menuPress = UILongPressGestureRecognizer(target: self, action: #selector(menuPressed(_:)))
+        menuPress.numberOfTouchesRequired = 3
+        menuPress.minimumPressDuration = 1
+        addGestureRecognizer(menuPress)
 
         let guide = safeAreaLayoutGuide
         NSLayoutConstraint.activate([
@@ -86,9 +86,9 @@ final class XRSessionOverlayView: UIView {
     }
 
     @objc
-    private func developerPressed(_ recognizer: UILongPressGestureRecognizer) {
+    private func menuPressed(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began else { return }
-        onDeveloperGesture?()
+        onMenuGesture?(recognizer.location(in: self))
     }
 
     /// Places the page between the camera view and the status line.
