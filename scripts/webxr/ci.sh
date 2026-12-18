@@ -29,6 +29,7 @@ select_xcode() {
   fi
   sudo xcode-select -s "$xcode/Contents/Developer"
   xcodebuild -version
+  xcodebuild -downloadComponent MetalToolchain
 }
 
 simulator() {
