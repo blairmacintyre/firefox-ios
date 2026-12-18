@@ -470,10 +470,8 @@ class AppSettingsTableViewController: SettingsTableViewController,
                                                         settingsDelegate: parentCoordinator))
         }
 
-        if MozillaServices.enabled {
-            privacySettings.append(PrivacyPolicySetting(theme: currentTheme(),
-                                                        settingsDelegate: parentCoordinator))
-        }
+        privacySettings.append(PrivacyPolicySetting(theme: currentTheme(),
+                                                    settingsDelegate: parentCoordinator))
 
         return [SettingSection(title: NSAttributedString(string: .AppSettingsPrivacyTitle),
                                children: privacySettings)]

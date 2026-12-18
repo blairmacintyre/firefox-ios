@@ -8,8 +8,10 @@ import Foundation
 class PrivacyPolicySetting: Setting {
     private weak var settingsDelegate: PrivacySettingsDelegate?
 
+    static let webXRBrowserPolicy = URL(string: "https://github.com/blairmacintyre/firefox-ios/blob/webxr2026/docs/webxr/PRIVACY.md")
+
     override var url: URL? {
-        return URL(string: "https://www.mozilla.org/privacy/firefox/")
+        return MozillaServices.enabled ? URL(string: "https://www.mozilla.org/privacy/firefox/") : Self.webXRBrowserPolicy
     }
 
     override var accessibilityIdentifier: String? {
