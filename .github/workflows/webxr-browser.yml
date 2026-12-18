@@ -1,0 +1,40 @@
+name: WebXR Browser
+
+on:
+  push:
+    branches: [webxr2026]
+  pull_request:
+    branches: [webxr2026]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  xrkit:
+    name: XRKit tests
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - name: Select Xcode
+        run: scripts/webxr/ci.sh select-xcode
+      - name: Test XRKit
+        run: scripts/webxr/ci.sh xrkit
+
+  app:
+    name: App build and WebXR tests
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332 # v4.1.7
+      - name: Select Xcode
+        run: scripts/webxr/ci.sh select-xcode
+      - name: Bootstrap
+        run: ./bootstrap.sh firefox
+      - name: Build and test
+        run: scripts/webxr/ci.sh app
