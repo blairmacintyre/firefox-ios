@@ -14,7 +14,7 @@ enum XRProtocolV2 {
     static let supportedFeatures: Set<String> = {
         var features: Set<String> = [
             "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors",
-            "plane-detection", "light-estimation"
+            "plane-detection", "light-estimation", "camera-access"
         ]
         if supportsDepth { features.insert("depth-sensing") }
         return features
@@ -23,6 +23,8 @@ enum XRProtocolV2 {
     static let worldSensingFeatures: Set<String> = [
         "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing"
     ]
+    /// Features that hand the page the camera image, so they need camera-access permission.
+    static let cameraFeatures: Set<String> = ["camera-access"]
 
     static var supportsDepth: Bool {
         ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth)
@@ -38,15 +40,20 @@ enum XRProtocolV2 {
     /// optional ones the permission allows.
     static func enabledFeatures(required: [String], optional: [String], authorization: XRAuthorization) -> [String] {
         var seen = Set<String>()
-        let allowedOptional = optional.filter {
-            supportedFeatures.contains($0) && (authorization.allowsWorldSensing || !worldSensingFeatures.contains($0))
-        }
+        let allowedOptional = optional.filter { supportedFeatures.contains($0) && allows(authorization, $0) }
         return (required + allowedOptional).filter { seen.insert($0).inserted }
+    }
+
+    static func allows(_ authorization: XRAuthorization, _ feature: String) -> Bool {
+        if cameraFeatures.contains(feature) { return authorization.allowsCameraImage }
+        return authorization.allowsWorldSensing || !worldSensingFeatures.contains(feature)
     }
 
     /// The permission level to ask for.
     static func requestedAuthorization(required: [String], optional: [String]) -> XRAuthorization {
-        (required + optional).contains(where: worldSensingFeatures.contains) ? .worldSensing : .minimal
+        let features = required + optional
+        if features.contains(where: cameraFeatures.contains) { return .videoCameraAccess }
+        return features.contains(where: worldSensingFeatures.contains) ? .worldSensing : .minimal
     }
 
     static func unsupportedFeature(in required: [String]) -> String? {
@@ -159,8 +166,7 @@ extension XRPageSession {
         Task { [weak self] in
             guard let self, let delegate = self.delegate else { return }
             let granted = await delegate.pageSession(self, authorizationFor: request)
-            let needsWorld = required.contains(where: XRProtocolV2.worldSensingFeatures.contains)
-            guard granted.allowsSession, granted.allowsWorldSensing || !needsWorld else {
+            guard granted.allowsSession, required.allSatisfy({ XRProtocolV2.allows(granted, $0) }) else {
                 return self.replyError(id, name: "NotAllowedError", message: "The user did not allow the session")
             }
             guard !self.isActive else {
@@ -219,6 +225,9 @@ extension XRPageSession {
            let depth = frame.smoothedSceneDepth ?? frame.sceneDepth,
            let payload = XRDepthEncoder.payload(for: depth, frame: frame, viewport: viewport) {
             message["depth"] = payload
+        }
+        if enabledFeatures.contains("camera-access"), let camera = cameraEncoder.payload(for: frame, viewport: viewport) {
+            message["camera"] = camera
         }
         return message
     }
