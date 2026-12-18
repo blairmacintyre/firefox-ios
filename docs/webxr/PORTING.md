@@ -201,7 +201,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 0. Decisions | done (see above) |
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
-| 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); on-device testing with the 2020 examples pending |
+| 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); `ar_simplest` and `hit_test` verified on an iPhone 17 Pro Max (2026-12-17) |
 | 4. JS rebuild | not started |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |
