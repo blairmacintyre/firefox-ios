@@ -40,6 +40,8 @@ fragment float4 xrCameraImageFragment(ImageVaryings in [[stage_in]],
 struct LineUniforms {
     float4x4 modelViewProjection;
     float4 color;
+    float2 viewportSize;
+    float halfWidth;
 };
 
 struct LineVaryings {
@@ -47,12 +49,29 @@ struct LineVaryings {
     float4 color;
 };
 
+// Draws a line strip as screen-space quads, six vertices per segment, so lines keep a fixed width in pixels.
 vertex LineVaryings xrLineVertex(uint vertexID [[vertex_id]],
                                  constant packed_float3 *positions [[buffer(0)]],
                                  constant LineUniforms &uniforms [[buffer(1)]]) {
+    const float2 corners[6] = { float2(0, -1), float2(1, -1), float2(0, 1), float2(0, 1), float2(1, -1), float2(1, 1) };
+    uint segment = vertexID / 6;
+    float2 corner = corners[vertexID % 6];
+    float4 start = uniforms.modelViewProjection * float4(float3(positions[segment]), 1.0);
+    float4 end = uniforms.modelViewProjection * float4(float3(positions[segment + 1]), 1.0);
     LineVaryings out;
-    out.position = uniforms.modelViewProjection * float4(float3(positions[vertexID]), 1.0);
     out.color = uniforms.color;
+    if (start.w <= 0.0001 || end.w <= 0.0001) {
+        out.position = float4(2, 2, 2, 1);
+        return out;
+    }
+    float2 screenStart = start.xy / start.w * uniforms.viewportSize;
+    float2 screenEnd = end.xy / end.w * uniforms.viewportSize;
+    float2 direction = screenEnd - screenStart;
+    direction = length(direction) > 0.0001 ? normalize(direction) : float2(1, 0);
+    float2 normal = float2(-direction.y, direction.x);
+    float4 point = corner.x == 0 ? start : end;
+    float2 offset = normal * corner.y * uniforms.halfWidth * 2.0 / uniforms.viewportSize;
+    out.position = float4(point.xy + offset * point.w, point.z, point.w);
     return out;
 }
 

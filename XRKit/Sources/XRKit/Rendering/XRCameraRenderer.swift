@@ -122,6 +122,9 @@ final class XRCameraRenderer: NSObject {
         }
     }
 
+    /// Width of the debug plane outlines, in points.
+    static let planeOutlineWidth: CGFloat = 4
+
     private func drawPlanes(in frame: ARFrame, viewport: XRViewport, encoder: MTLRenderCommandEncoder) {
         let projection = frame.camera.projectionMatrix(
             for: viewport.orientation,
@@ -135,13 +138,17 @@ final class XRCameraRenderer: NSObject {
             let boundary = plane.geometry.boundaryVertices
             guard boundary.count > 1 else { continue }
             var positions = (boundary + [boundary[0]]).flatMap { [$0.x, $0.y, $0.z] }
-            var uniforms = XRLineUniforms(modelViewProjection: viewProjection * plane.transform,
-                                          color: SIMD4(1, 0.85, 0, 1))
+            var uniforms = XRLineUniforms(
+                modelViewProjection: viewProjection * plane.transform,
+                color: SIMD4(1, 0.85, 0, 1),
+                viewportSize: SIMD2(Float(view.drawableSize.width), Float(view.drawableSize.height)),
+                halfWidth: Float(Self.planeOutlineWidth * view.contentScaleFactor / 2)
+            )
             let length = MemoryLayout<Float>.stride * positions.count
             guard let buffer = view.device?.makeBuffer(bytes: &positions, length: length) else { continue }
             encoder.setVertexBuffer(buffer, offset: 0, index: 0)
             encoder.setVertexBytes(&uniforms, length: MemoryLayout<XRLineUniforms>.stride, index: 1)
-            encoder.drawPrimitives(type: .lineStrip, vertexStart: 0, vertexCount: boundary.count + 1)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: boundary.count * 6)
         }
     }
 
@@ -173,6 +180,8 @@ private struct XRRetainedTextures: @unchecked Sendable {
 private struct XRLineUniforms {
     var modelViewProjection: simd_float4x4
     var color: SIMD4<Float>
+    var viewportSize: SIMD2<Float>
+    var halfWidth: Float
 }
 
 extension XRCameraRenderer: MTKViewDelegate {
