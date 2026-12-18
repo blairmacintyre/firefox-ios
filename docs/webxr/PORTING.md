@@ -207,6 +207,6 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
 | 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); `ar_simplest` and `hit_test` verified on an iPhone 17 Pro Max (2026-12-17) |
-| 4. JS rebuild | in progress: step 1 (core session, protocol v2) built; on-device testing pending |
+| 4. JS rebuild | in progress: step 1 (core session, protocol v2) verified on device with the immersive-web AR session sample and three.js webxr_ar_cones (2026-12-17); step 2 (hit test, anchors) next |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |
