@@ -207,6 +207,10 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
 | 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); `ar_simplest` and `hit_test` verified on an iPhone 17 Pro Max (2026-12-17) |
-| 4. JS rebuild | in progress: step 1 (core session, protocol v2) verified on device with the immersive-web AR session sample and three.js webxr_ar_cones (2026-12-17); step 2 (hit test, anchors) built, on-device testing pending |
+| 4. JS rebuild | in progress: step 1 (core session, protocol v2) verified on device with the immersive-web AR session sample and three.js webxr_ar_cones (2026-12-17); step 2 (hit test, anchors) verified on device with three.js webxr_ar_hittest and the immersive-web hit-test and anchors samples (2026-12-17) |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |
+
+### Debugging pages on the device
+
+The app's web views are inspectable. With the phone connected by USB and Web Inspector turned on in the phone's Safari settings, `ios_webkit_debug_proxy --no-frontend` lists the open pages at `http://127.0.0.1:9222/json`, and each page's WebSocket accepts the WebKit inspector protocol (wrapped in `Target.sendMessageToTarget`) for reading the console and evaluating JavaScript. Safari's Develop menu works too.
