@@ -217,6 +217,7 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); `ar_simplest` and `hit_test` verified on an iPhone 17 Pro Max (2026-12-17) |
 | 4. JS rebuild | done: step 1 (core session, protocol v2) verified on device with the immersive-web AR session sample and three.js webxr_ar_cones (2026-12-17); step 2 (hit test, anchors) verified on device with three.js webxr_ar_hittest and the immersive-web hit-test and anchors samples (2026-12-17); step 3 (planes, light estimation, depth) verified on device with three.js webxr_ar_plane_detection and webxr_ar_lighting and the fork's examples/depth.html (2026-12-18); step 4 (camera access, 2020 polyfill and protocol v1 removed) verified on device with the fork's examples/camera.html, three.js webxr_ar_camera_access and regression runs of earlier pages (2026-12-18) |
 | 5. XR UI and permissions | done: settings screen, permission sheet and session menu (left-edge swipe) verified on device (2026-12-18); the 60 s background timeout is covered by unit tests only |
+| 5b. Restored 2020 features | done: world maps and persistent anchors, face tracking, and the local web server verified on device (2026-12-18) |
 | 6. Release setup | not started |
 
 ### Debugging pages on the device
