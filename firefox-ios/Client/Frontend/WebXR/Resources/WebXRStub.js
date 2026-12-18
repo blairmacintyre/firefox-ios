@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 // Runs at document start in the page's main frame. Defines a minimal `navigator.xr` so pages can feature-detect
-// WebXR, and loads the full polyfill (WebXRPolyfill.js, evaluated by the app) on the first `requestSession`.
+// WebXR, and loads the full layer (WebXRLayer.js, evaluated by the app) on the first `requestSession`.
 // `__WEBXR_SUPPORTED__` is replaced by the app with `true` or `false`.
 (function () {
   "use strict";
@@ -13,7 +13,10 @@
     "XRSession", "XRRenderState", "XRFrame", "XRSpace", "XRReferenceSpace", "XRBoundedReferenceSpace",
     "XRView", "XRViewport", "XRRigidTransform", "XRPose", "XRViewerPose", "XRInputSource",
     "XRInputSourceArray", "XRWebGLLayer", "XRSessionEvent", "XRInputSourceEvent",
-    "XRInputSourcesChangeEvent", "XRReferenceSpaceEvent"
+    "XRInputSourcesChangeEvent", "XRReferenceSpaceEvent", "XRSystem", "XRWebGLBinding", "XRCamera", "XRRay",
+    "XRHitTestSource", "XRTransientInputHitTestSource", "XRHitTestResult", "XRTransientInputHitTestResult",
+    "XRAnchor", "XRAnchorSet", "XRPlane", "XRPlaneSet", "XRLightProbe", "XRLightEstimate", "XRDepthInformation",
+    "XRCPUDepthInformation"
   ];
   const installed = [];
   const listeners = [];
@@ -78,7 +81,7 @@
     Object.defineProperty(navigator, "xr", { value: stub, configurable: true });
   };
 
-  // The polyfill only installs itself when `navigator.xr` is absent, so a native implementation is hidden too.
+  // Clears the way for the layer, and hides a native implementation too.
   const uninstall = () => {
     for (const name of installed) { delete window[name]; }
     delete navigator.xr;

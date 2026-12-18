@@ -22,7 +22,7 @@ extension simd_float4x4 {
         )
     }
 
-    /// Reads a matrix sent by the v1 JS layer: either an array of 16 numbers, or an object keyed "0" to "15".
+    /// Reads a matrix sent by the page: either an array of 16 numbers, or an object keyed "0" to "15".
     init?(jsonValue: Any?) {
         if let array = jsonValue as? [Any] {
             let numbers = array.compactMap { ($0 as? NSNumberConvertible)?.floatValue }
@@ -37,24 +37,6 @@ extension simd_float4x4 {
 
     var translation: SIMD3<Float> {
         SIMD3(columns.3.x, columns.3.y, columns.3.z)
-    }
-}
-
-extension simd_float3x3 {
-    var columnMajorArray: [Float] {
-        [columns.0, columns.1, columns.2].flatMap { [$0.x, $0.y, $0.z] }
-    }
-}
-
-extension SIMD3 where Scalar == Float {
-    var xyzDictionary: [String: Float] {
-        ["x": x, "y": y, "z": z]
-    }
-}
-
-extension SIMD2 where Scalar == Float {
-    var xyDictionary: [String: Float] {
-        ["x": x, "y": y]
     }
 }
 

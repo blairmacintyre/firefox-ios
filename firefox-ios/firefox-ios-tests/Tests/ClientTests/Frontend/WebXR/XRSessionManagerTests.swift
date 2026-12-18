@@ -365,7 +365,7 @@ final class XRSessionManagerTests: XCTestCase {
     // MARK: - Helpers
 
     private func request(_ requested: XRAuthorization) -> XRSessionRequest {
-        XRSessionRequest(origin: "https://example.com", requested: requested, useGeoAlignment: false)
+        XRSessionRequest(origin: "https://example.com", requested: requested)
     }
 
     private func makeWebViewInContainer() -> (WKWebView, UIView) {

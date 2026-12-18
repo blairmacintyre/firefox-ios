@@ -13,10 +13,6 @@ private final class MockEvaluator: XRScriptEvaluator {
     func evaluateXRScript(_ script: String) {
         scripts.append(script)
     }
-
-    func calls(to function: String) -> [String] {
-        scripts.filter { $0.hasPrefix(function + "(") }
-    }
 }
 
 @MainActor
@@ -56,7 +52,7 @@ final class XRPageSessionTests: XCTestCase {
 
     private func makeSession() throws -> XRPageSession {
         let origin: @MainActor () -> URL? = { [weak self] in self?.url }
-        guard let session = XRPageSession(evaluator: evaluator, origin: origin, allowsWorldMapAccess: false)
+        guard let session = XRPageSession(evaluator: evaluator, origin: origin)
         else { throw XCTSkip("Metal is not available") }
         session.delegate = delegate
         return session
@@ -67,61 +63,6 @@ final class XRPageSessionTests: XCTestCase {
         XCTAssertEqual(XRPageSession.origin(of: URL(string: "http://192.168.1.2:8080/")!), "http://192.168.1.2:8080")
         XCTAssertNil(XRPageSession.origin(of: URL(string: "about:blank")!))
     }
-
-    func testInitARAnswersWithSessionIDNotDeviceID() throws {
-        let session = try makeSession()
-        session.handleMessage(named: "initAR", body: ["options": ["ui": ["plane": true]], "callback": "arkitCallback0"])
-        let reply = try XCTUnwrap(evaluator.calls(to: "arkitCallback0").first)
-        XCTAssertTrue(reply.contains("deviceUUID"))
-        if let vendorID = UIDevice.current.identifierForVendor?.uuidString {
-            XCTAssertFalse(reply.contains(vendorID))
-        }
-        XCTAssertTrue(session.showOptions.contains(.planes))
-    }
-
-    func testInvalidCallbackNamesAreNeverCalled() throws {
-        let session = try makeSession()
-        session.handleMessage(named: "initAR", body: ["options": [:], "callback": "alert(document.cookie)"])
-        XCTAssertTrue(evaluator.scripts.isEmpty)
-    }
-
-    func testRequestSessionWithoutDataCallbackFails() throws {
-        let session = try makeSession()
-        session.handleMessage(named: "requestSession", body: ["options": [:], "data_callback": "bad name", "callback": "cb"])
-        XCTAssertEqual(evaluator.calls(to: "cb").first, #"cb({"error":"not data_callback parameter"})"#)
-        XCTAssertTrue(delegate.requests.isEmpty)
-    }
-
-    func testDeniedRequestReportsNoAccessAndDoesNotStart() async throws {
-        let session = try makeSession()
-        delegate.answer = .denied
-        delegate.answered = expectation(description: "asked")
-        session.handleMessage(named: "requestSession", body: [
-            "options": ["worldSensing": true], "data_callback": "onData", "callback": "cb"
-        ])
-        await fulfillment(of: [delegate.answered!], timeout: 2)
-        await Task.yield()
-        XCTAssertEqual(delegate.requests.first?.origin, "https://example.com:8443")
-        XCTAssertEqual(delegate.requests.first?.requested, .worldSensing)
-        XCTAssertFalse(session.isActive)
-        let reply = try XCTUnwrap(evaluator.calls(to: "cb").first)
-        XCTAssertTrue(reply.contains(#""webXRAccess":false"#))
-    }
-
-    func testHitTestBeforeSessionReturnsNoResults() throws {
-        let session = try makeSession()
-        session.handleMessage(named: "hitTest", body: ["x": 0.5, "y": 0.5, "type": 32, "callback": "hit"])
-        XCTAssertEqual(evaluator.calls(to: "hit"), ["hit([])"])
-    }
-
-    func testWorldMapIsRefusedWhenNotAllowed() throws {
-        let session = try makeSession()
-        session.handleMessage(named: "getWorldMap", body: ["callback": "map"])
-        let reply = try XCTUnwrap(evaluator.calls(to: "map").first)
-        XCTAssertTrue(reply.contains(#""saved":false"#))
-    }
-
-    // MARK: - Protocol v2
 
     private func v2Replies() -> [String] {
         evaluator.scripts.filter { $0.hasPrefix("window.__webxrIOS&&window.__webxrIOS.receive(") }
@@ -136,7 +77,6 @@ final class XRPageSessionTests: XCTestCase {
         XCTAssertTrue(reply.contains(#""id":7"#))
         XCTAssertTrue(reply.contains(#""version":2"#))
         XCTAssertTrue(reply.contains(#""ok":true"#))
-        XCTAssertEqual(session.protocolVersion, 2)
     }
 
     func testV2UnsupportedRequiredFeatureIsRejectedWithoutAsking() throws {
@@ -254,9 +194,11 @@ final class XRPageSessionTests: XCTestCase {
         )
     }
 
-    func testUnknownMessagesAreIgnored() throws {
+    func testMessagesToOtherHandlersAreIgnored() throws {
         let session = try makeSession()
-        session.handleMessage(named: "somethingElse", body: ["callback": "cb"])
+        session.handleMessage(named: "initAR", body: ["callback": "cb"])
+        session.handleMessage(named: "requestSession", body: ["options": [:], "data_callback": "cb"])
         XCTAssertTrue(evaluator.scripts.isEmpty)
+        XCTAssertTrue(delegate.requests.isEmpty)
     }
 }

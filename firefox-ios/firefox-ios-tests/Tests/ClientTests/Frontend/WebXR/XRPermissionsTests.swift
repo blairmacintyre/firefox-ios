@@ -38,7 +38,7 @@ final class XRPermissionsTests: XCTestCase {
     }
 
     func test_message_includesOrigin() {
-        let request = XRSessionRequest(origin: origin, requested: .worldSensing, useGeoAlignment: false)
+        let request = XRSessionRequest(origin: origin, requested: .worldSensing)
 
         XCTAssertTrue(XRPermissionPrompt.message(for: request).contains(origin))
     }
@@ -106,11 +106,11 @@ final class XRPermissionsTests: XCTestCase {
 
         subject.remember(.minimal, for: request(.minimal), isPrivate: false)
 
-        let other = XRSessionRequest(origin: "https://other.example", requested: .minimal, useGeoAlignment: false)
+        let other = XRSessionRequest(origin: "https://other.example", requested: .minimal)
         XCTAssertNil(subject.authorization(for: other, isPrivate: false))
     }
 
     private func request(_ requested: XRAuthorization) -> XRSessionRequest {
-        XRSessionRequest(origin: origin, requested: requested, useGeoAlignment: false)
+        XRSessionRequest(origin: origin, requested: requested)
     }
 }

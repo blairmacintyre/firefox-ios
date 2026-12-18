@@ -85,7 +85,7 @@ final class XRWorldSensingTests: XCTestCase {
 
     func testDepthIsSentOnlyWhileThePageAsks() throws {
         let evaluator = SilentEvaluator()
-        guard let session = XRPageSession(evaluator: evaluator, origin: { nil }, allowsWorldMapAccess: false) else {
+        guard let session = XRPageSession(evaluator: evaluator, origin: { nil }) else {
             throw XCTSkip("Metal is not available")
         }
 

@@ -20,12 +20,8 @@ final class XRUserScriptsTests: XCTestCase {
         XCTAssertTrue(stub.source.contains(XRUserScripts.polyfillLoadedCallback))
     }
 
-    func test_polyfill_isBundledWithPatches() throws {
-        let url = try XCTUnwrap(Bundle.main.url(forResource: "WebXRPolyfill", withExtension: "js"))
-        let source = try String(contentsOf: url, encoding: .utf8)
-
-        XCTAssertTrue(source.contains("const isWebXRViewer = true;"))
-        XCTAssertTrue(source.contains("onUpdate.postMessage({ timestamp: this._rawARData"))
+    func test_legacyPolyfill_isNotBundled() {
+        XCTAssertNil(Bundle.main.url(forResource: "WebXRPolyfill", withExtension: "js"))
     }
 
     func test_polyfillLoadedScript_callsStubCallback() {
@@ -34,31 +30,15 @@ final class XRUserScriptsTests: XCTestCase {
         XCTAssertTrue(script.contains("window.\(XRUserScripts.polyfillLoadedCallback)(false)"))
     }
 
-    func test_messageHandlerNames_coverEveryBridgeMessage() {
-        let names = Set(XRContentScript.messageHandlerNames)
-
-        XCTAssertTrue(names.contains(XRContentScript.loadPolyfillMessage))
-        for message in XRBridgeMessage.allCases {
-            XCTAssertTrue(names.contains(message.rawValue), message.rawValue)
-        }
-        XCTAssertTrue(names.contains("webxr"))
+    func test_messageHandlerNames_areTheLoaderAndTheBridge() {
+        XCTAssertEqual(XRContentScript.messageHandlerNames, [XRContentScript.loadPolyfillMessage, "webxr"])
     }
 
-    func test_currentLayer_isBundledAndSpeaksProtocolV2() throws {
-        let source = try XCTUnwrap(XRUserScripts.source(for: .current))
+    func test_layer_isBundledAndSpeaksProtocolV2() throws {
+        let source = try XCTUnwrap(XRUserScripts.layerSource())
 
         XCTAssertTrue(source.contains("__webxrIOS"))
         XCTAssertFalse(source.contains("sourceMappingURL"))
         XCTAssertTrue(source.hasSuffix(";true;"))
-    }
-
-    func test_selectedLayer_defaultsToCurrentAndHonorsLegacySwitch() throws {
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: "XRUserScriptsTests"))
-        defaults.removePersistentDomain(forName: "XRUserScriptsTests")
-        XCTAssertEqual(XRUserScripts.selectedLayer(defaults: defaults), .current)
-
-        defaults.set("legacy", forKey: XRUserScripts.layerDefaultsKey)
-        XCTAssertEqual(XRUserScripts.selectedLayer(defaults: defaults), .legacy)
-        defaults.removePersistentDomain(forName: "XRUserScriptsTests")
     }
 }

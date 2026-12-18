@@ -25,18 +25,6 @@ enum XRTrackingStatus: Equatable {
         }
     }
 
-    /// The `arTrackingChanged` event argument.
-    var pageValue: String {
-        switch self {
-        case .notAvailable: return "ar_tracking_not_available"
-        case .normal: return "ar_tracking_normal"
-        case .initializing: return "ar_tracking_limited_initializing"
-        case .relocalizing: return "ar_tracking_limited_relocalizing"
-        case .excessiveMotion: return "ar_tracking_limited_excessive_motion"
-        case .insufficientFeatures: return "ar_tracking_limited_insufficient_features"
-        }
-    }
-
     /// What to tell the user, or nil when tracking is fine. English only, like the rest of the app for now.
     var userMessage: String? {
         switch self {

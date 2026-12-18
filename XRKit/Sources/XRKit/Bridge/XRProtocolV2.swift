@@ -90,7 +90,6 @@ enum XRProtocolV2 {
 extension XRPageSession {
     func handleV2Message(_ body: Any) {
         guard let fields = body as? [String: Any], let type = fields["type"] as? String else { return }
-        protocolVersion = 2
         let id = (fields["id"] as? NSNumber)?.intValue
         switch type {
         case "hello":
@@ -141,7 +140,7 @@ extension XRPageSession {
             "device": [
                 "screen": ["width": screen.bounds.width, "height": screen.bounds.height, "scale": screen.nativeScale],
                 "lidar": XRProtocolV2.supportsDepth,
-                "frontCamera": XRPageSession.supportsCameraSwitching
+                "frontCamera": XRSessionController.supportsFrontCamera
             ]
         ]
     }
@@ -162,7 +161,7 @@ extension XRPageSession {
             return replyError(id, name: "SecurityError", message: "No web page is loaded")
         }
         let requested = XRProtocolV2.requestedAuthorization(required: required, optional: optional)
-        let request = XRSessionRequest(origin: origin, requested: requested, useGeoAlignment: false)
+        let request = XRSessionRequest(origin: origin, requested: requested)
         Task { [weak self] in
             guard let self, let delegate = self.delegate else { return }
             let granted = await delegate.pageSession(self, authorizationFor: request)
@@ -175,7 +174,7 @@ extension XRPageSession {
             let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, authorization: granted)
             self.enabledFeatures = Set(enabled)
             self.controller.usesSceneDepth = enabled.contains("depth-sensing")
-            self.startSession(request: request, granted: granted)
+            self.startSession()
             self.reply(id, result: ["enabledFeatures": enabled])
         }
     }
