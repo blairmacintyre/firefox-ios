@@ -26,6 +26,8 @@ final class XRSessionController: NSObject {
     var usesSceneDepth = false
     /// Whether the session tracks faces with the front (TrueDepth) camera instead of the world.
     var usesFaceTracking = false
+    /// Images the page asked to track (`image-tracking`), detected in world tracking sessions.
+    var detectionImages: Set<ARReferenceImage> = []
 
     var anchors = XRAnchorStore()
     /// ARKit anchors the page asked to keep in saved world maps (persistent anchors), by identifier.
@@ -48,7 +50,7 @@ final class XRSessionController: NSObject {
     func makeConfiguration() -> ARConfiguration {
         usesFaceTracking && Self.supportsFrontCamera
             ? Self.makeFaceTrackingConfiguration()
-            : Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
+            : Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth, detectionImages: detectionImages)
     }
 
     // MARK: - Running
@@ -78,6 +80,7 @@ final class XRSessionController: NSObject {
         persistentAnchorIDs.removeAll()
         usesSceneDepth = false
         usesFaceTracking = false
+        detectionImages = []
     }
 
     /// Removes every anchor, including planes, and restarts tracking without any loaded world map.
@@ -143,9 +146,17 @@ final class XRSessionController: NSObject {
     }
 
     /// World tracking with plane detection, at the lowest camera resolution to keep per-frame costs down.
-    static func makeWorldTrackingConfiguration(sceneDepth: Bool = false) -> ARWorldTrackingConfiguration {
+    static func makeWorldTrackingConfiguration(
+        sceneDepth: Bool = false,
+        detectionImages: Set<ARReferenceImage> = []
+    ) -> ARWorldTrackingConfiguration {
         let configuration = ARWorldTrackingConfiguration()
         configuration.planeDetection = [.horizontal, .vertical]
+        if !detectionImages.isEmpty {
+            configuration.detectionImages = detectionImages
+            configuration.maximumNumberOfTrackedImages = min(detectionImages.count, XRImageTracking.maximumTrackedImages)
+            configuration.automaticImageScaleEstimationEnabled = true
+        }
         if sceneDepth, ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth) {
             configuration.frameSemantics.insert(.smoothedSceneDepth)
         }

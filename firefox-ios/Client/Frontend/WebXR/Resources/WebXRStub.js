@@ -16,7 +16,7 @@
     "XRInputSourcesChangeEvent", "XRReferenceSpaceEvent", "XRSystem", "XRWebGLBinding", "XRCamera", "XRRay",
     "XRHitTestSource", "XRTransientInputHitTestSource", "XRHitTestResult", "XRTransientInputHitTestResult",
     "XRAnchor", "XRAnchorSet", "XRPlane", "XRPlaneSet", "XRLightProbe", "XRLightEstimate", "XRDepthInformation",
-    "XRCPUDepthInformation"
+    "XRCPUDepthInformation", "XRImageTrackingResult"
   ];
   const installed = [];
   const listeners = [];

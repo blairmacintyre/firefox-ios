@@ -14,16 +14,17 @@ enum XRProtocolV2 {
     static let worldMapFeature = "webxr-ios-world-map"
     /// The custom feature for tracking faces with the front camera.
     static let faceTrackingFeature = "webxr-ios-face-tracking"
+    static let imageTrackingFeature = "image-tracking"
     /// Features that need world tracking, so they are unavailable in face tracking sessions.
     static let worldTrackingFeatures: Set<String> = [
-        "hit-test", "anchors", "plane-detection", "depth-sensing", worldMapFeature
+        "hit-test", "anchors", "plane-detection", "depth-sensing", worldMapFeature, imageTrackingFeature
     ]
 
     /// Session features this device can enable; depth needs LiDAR.
     static let supportedFeatures: Set<String> = {
         var features: Set<String> = [
             "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors",
-            "plane-detection", "light-estimation", "camera-access", worldMapFeature
+            "plane-detection", "light-estimation", "camera-access", worldMapFeature, imageTrackingFeature
         ]
         if supportsDepth { features.insert("depth-sensing") }
         if ARFaceTrackingConfiguration.isSupported { features.insert(faceTrackingFeature) }
@@ -32,7 +33,7 @@ enum XRProtocolV2 {
     /// Features that reveal the user's surroundings, so they need world-sensing permission.
     static let worldSensingFeatures: Set<String> = [
         "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing", worldMapFeature,
-        faceTrackingFeature
+        faceTrackingFeature, imageTrackingFeature
     ]
     /// Features that hand the page the camera image, so they need camera-access permission.
     static let cameraFeatures: Set<String> = ["camera-access"]
@@ -208,9 +209,20 @@ extension XRPageSession {
             self.enabledFeatures = Set(enabled)
             self.controller.usesSceneDepth = enabled.contains("depth-sensing")
             self.controller.usesFaceTracking = enabled.contains(XRProtocolV2.faceTrackingFeature)
+            var result: [String: Any] = ["enabledFeatures": enabled]
+            self.controller.detectionImages = []
+            if enabled.contains(XRProtocolV2.imageTrackingFeature) {
+                let images = XRImageTracking.referenceImages(from: fields["trackedImages"])
+                let scores = await XRImageTracking.scores(for: images)
+                self.controller.detectionImages = XRImageTracking.detectionImages(images, scores: scores)
+                result["trackedImageScores"] = scores
+            }
+            guard !self.isActive else {
+                return self.replyError(id, name: "InvalidStateError", message: "A session is already running")
+            }
             self.faceEncoder = XRFaceEncoder()
             self.startSession()
-            self.reply(id, result: ["enabledFeatures": enabled])
+            self.reply(id, result: result)
         }
     }
 
@@ -268,6 +280,9 @@ extension XRPageSession {
         }
         if enabledFeatures.contains(XRProtocolV2.faceTrackingFeature) {
             message["faces"] = faceEncoder.payload(for: frame.anchors.compactMap { $0 as? ARFaceAnchor })
+        }
+        if enabledFeatures.contains(XRProtocolV2.imageTrackingFeature) {
+            message["images"] = XRImageTracking.payload(for: frame.anchors.compactMap { $0 as? ARImageAnchor })
         }
         return message
     }
