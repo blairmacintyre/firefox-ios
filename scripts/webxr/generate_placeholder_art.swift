@@ -3,8 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-// Generates WebXR Browser placeholder art (an isometric cube mark) in place of
-// the Firefox app icons and logos. Replace with real art by editing this script
+// Generates WebXR Browser placeholder art (an isometric cube mark, and a person
+// wearing an AR headset for illustrations) in place of the Firefox icons, logos
+// and fox illustrations. Replace with real art by editing this script
 // or overwriting the generated files.
 //
 // Usage: swift scripts/webxr/generate_placeholder_art.swift
@@ -267,6 +268,112 @@ func writeWordmarkPDF(_ url: URL, text: String, height: CGFloat) {
     }
 }
 
+// MARK: - Illustrations
+
+/// A stylized person wearing an AR headset, waving at a floating cube, drawn in a 100 x 120 box (y down).
+func drawHeadsetPerson(_ ctx: CGContext) {
+    let space = CGColorSpace(name: CGColorSpace.sRGB)!
+    func fill(_ path: CGPath, _ color: RGB) {
+        ctx.addPath(path)
+        ctx.setFillColor(color.cg)
+        ctx.fillPath()
+    }
+    func fill(_ path: CGPath, _ palette: Palette) {
+        ctx.saveGState()
+        ctx.addPath(path)
+        ctx.clip()
+        let box = path.boundingBox
+        let gradient = CGGradient(colorsSpace: space, colors: [palette.start.cg, palette.end.cg] as CFArray, locations: [0, 1])!
+        ctx.drawLinearGradient(gradient, start: CGPoint(x: box.minX, y: box.minY),
+                               end: CGPoint(x: box.maxX, y: box.maxY), options: [])
+        ctx.restoreGState()
+    }
+    func rounded(_ rect: CGRect, _ radius: CGFloat) -> CGPath {
+        CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil)
+    }
+    func limb(from start: CGPoint, to end: CGPoint, width: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        path.move(to: start)
+        path.addLine(to: end)
+        return path.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 1)
+    }
+    func sparkle(_ center: CGPoint, _ radius: CGFloat, _ color: RGB) {
+        let path = CGMutablePath()
+        let inner = radius * 0.28
+        for i in 0..<8 {
+            let angle = CGFloat(i) * .pi / 4 - .pi / 2
+            let r = i.isMultiple(of: 2) ? radius : inner
+            let point = CGPoint(x: center.x + r * cos(angle), y: center.y + r * sin(angle))
+            if i == 0 { path.move(to: point) } else { path.addLine(to: point) }
+        }
+        path.closeSubpath()
+        fill(path, color)
+    }
+
+    let skin = RGB(0xE8B48F), hair = RGB(0x3B2A20), trousers = RGB(0x3B0764), shoes = RGB(0x1E1B4B)
+
+    fill(CGPath(ellipseIn: CGRect(x: 4, y: 16, width: 92, height: 96), transform: nil), RGB(0xEDE9FE))
+
+    fill(rounded(CGRect(x: 38, y: 82, width: 10, height: 30), 5), trousers)
+    fill(rounded(CGRect(x: 52, y: 82, width: 10, height: 30), 5), trousers)
+    fill(CGPath(ellipseIn: CGRect(x: 33, y: 108, width: 16, height: 7), transform: nil), shoes)
+    fill(CGPath(ellipseIn: CGRect(x: 51, y: 108, width: 16, height: 7), transform: nil), shoes)
+
+    fill(limb(from: CGPoint(x: 35, y: 57), to: CGPoint(x: 27, y: 80), width: 8), developer)
+    fill(CGPath(ellipseIn: CGRect(x: 22.5, y: 78, width: 9, height: 9), transform: nil), skin)
+    fill(limb(from: CGPoint(x: 65, y: 57), to: CGPoint(x: 79, y: 39), width: 8), developer)
+    fill(CGPath(ellipseIn: CGRect(x: 75.5, y: 31, width: 9, height: 9), transform: nil), skin)
+
+    fill(rounded(CGRect(x: 31, y: 50, width: 38, height: 38), 11), developer)
+    fill(rounded(CGRect(x: 46, y: 45, width: 8, height: 8), 3), skin)
+
+    fill(CGPath(ellipseIn: CGRect(x: 37, y: 23, width: 26, height: 27), transform: nil), skin)
+    let hairPath = CGMutablePath()
+    hairPath.addArc(center: CGPoint(x: 50, y: 36), radius: 13.6, startAngle: .pi * 1.05, endAngle: .pi * 1.95, clockwise: false)
+    hairPath.addQuadCurve(to: CGPoint(x: 37, y: 33), control: CGPoint(x: 50, y: 27))
+    hairPath.closeSubpath()
+    fill(hairPath, hair)
+
+    fill(rounded(CGRect(x: 34, y: 34.5, width: 4, height: 6), 2), trousers)
+    fill(rounded(CGRect(x: 62, y: 34.5, width: 4, height: 6), 2), trousers)
+    fill(rounded(CGRect(x: 36, y: 31, width: 28, height: 12), 6), release)
+    fill(limb(from: CGPoint(x: 41, y: 34.5), to: CGPoint(x: 47, y: 34.5), width: 1.6), white)
+
+    ctx.saveGState()
+    ctx.translateBy(x: 74, y: 4)
+    ctx.translateBy(x: 0, y: 22)
+    ctx.scaleBy(x: 1, y: -1)
+    strokeCube(ctx, size: 22, radius: 0.44, lineWidth: 0.09, color: glyphColor)
+    ctx.restoreGState()
+
+    sparkle(CGPoint(x: 66, y: 14), 3.5, RGB(0xDB2777))
+    sparkle(CGPoint(x: 96, y: 34), 2.8, RGB(0xF97316))
+    sparkle(CGPoint(x: 14, y: 40), 3.2, RGB(0x0EA5E9))
+}
+
+/// Replaces an image set's contents with one vector PDF of the headset person, centred at the set's original size.
+func writeIllustration(_ imageset: URL, size: CGSize) {
+    let manager = FileManager.default
+    for name in (try? manager.contentsOfDirectory(atPath: imageset.path)) ?? [] {
+        try? manager.removeItem(at: imageset.appendingPathComponent(name))
+    }
+    let file = imageset.deletingPathExtension().lastPathComponent + ".pdf"
+    writePDF(imageset.appendingPathComponent(file), size: size) { ctx in
+        let scale = min(size.width / 100, size.height / 120)
+        ctx.translateBy(x: (size.width - 100 * scale) / 2, y: size.height - (size.height - 120 * scale) / 2)
+        ctx.scaleBy(x: scale, y: -scale)
+        drawHeadsetPerson(ctx)
+    }
+    writeText(imageset.appendingPathComponent("Contents.json"), """
+    {
+      "images" : [ { "filename" : "\(file)", "idiom" : "universal" } ],
+      "info" : { "author" : "xcode", "version" : 1 },
+      "properties" : { "preserves-vector-representation" : true }
+    }
+
+    """)
+}
+
 writeIconBundle("AppIcon", palette: release, dark: releaseDark)
 writeIconBundle("AppIcon_Developer", palette: developer, dark: developerDark)
 writeAppIconSet("AppIcon", palette: release, dark: releaseDark)
@@ -296,3 +403,28 @@ for dir in ["Client/Assets/Images.xcassets", "Extensions/ShareTo/Images.xcassets
 }
 writeWordmarkPDF(fx.appendingPathComponent("Client/Assets/Images.xcassets/fxHomeHeaderLogoText.imageset/fxHomeHeaderLogoText.pdf"),
                  text: "WebXR Browser", height: 20)
+
+let illustrations: [(String, CGSize)] = [
+    ("Client/Assets/Images.xcassets/Onboarding/Headers/onboardingWelcome", CGSize(width: 327, height: 315)),
+    ("Client/Assets/Images.xcassets/Onboarding/Headers/onboardingFoxyWindow", CGSize(width: 240, height: 263)),
+    ("Client/Assets/Images.xcassets/Onboarding/Headers/onboardingNotification", CGSize(width: 327, height: 315)),
+    ("Client/Assets/Images.xcassets/Onboarding/Headers/onboardingSync", CGSize(width: 327, height: 315)),
+    ("Client/Assets/Images.xcassets/Onboarding/Headers/signin-sync", CGSize(width: 203, height: 188)),
+    ("Client/Assets/Images.xcassets/Onboarding/ContinuousOnboarding/kitOnboardingNotifications", CGSize(width: 393, height: 364)),
+    ("Client/Assets/Images.xcassets/Onboarding/ContinuousOnboarding/kitOnboardingSync", CGSize(width: 393, height: 364)),
+    ("Client/Assets/Images.xcassets/foxWithStars", CGSize(width: 78, height: 88)),
+    ("Client/Assets/Images.xcassets/foxConfirmation", CGSize(width: 148, height: 135)),
+    ("Client/Assets/Images.xcassets/foxDefaultBrowser", CGSize(width: 156, height: 106)),
+].map { (fx.appendingPathComponent($0.0 + ".imageset").path, $0.1) } + [
+    ("onboardingWelcomeBrandRefresh", CGSize(width: 172, height: 201)),
+    ("onboardingWelcomeJapan", CGSize(width: 238, height: 238)),
+    ("onboardingSyncWithIcons", CGSize(width: 108, height: 150)),
+    ("onboardingSyncWithIconsBrandRefresh", CGSize(width: 302, height: 150)),
+    ("onboardingSyncWithIconsJapan", CGSize(width: 660, height: 300)),
+    ("onboardingTrackers", CGSize(width: 85, height: 150)),
+    ("onboardingTrackersBrandRefresh", CGSize(width: 193, height: 250)),
+    ("onboardingTrackersJapan", CGSize(width: 340, height: 439)),
+].map { (browserKit.appendingPathComponent("OnboardingKit/Media.xcassets/\($0.0).imageset").path, $0.1) }
+for (path, size) in illustrations {
+    writeIllustration(URL(fileURLWithPath: path), size: size)
+}

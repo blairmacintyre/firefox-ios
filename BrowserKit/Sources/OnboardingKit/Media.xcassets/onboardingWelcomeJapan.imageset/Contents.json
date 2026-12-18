@@ -1,15 +1,5 @@
 {
-  "images" : [
-    {
-      "filename" : "Firefox_Marco_Icons_x2.pdf",
-      "idiom" : "universal"
-    }
-  ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
-  },
-  "properties" : {
-    "preserves-vector-representation" : true
-  }
+  "images" : [ { "filename" : "onboardingWelcomeJapan.pdf", "idiom" : "universal" } ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "preserves-vector-representation" : true }
 }

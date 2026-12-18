@@ -1,15 +1,5 @@
 {
-  "images" : [
-    {
-      "filename" : "trackers.pdf",
-      "idiom" : "universal"
-    }
-  ],
-  "info" : {
-    "author" : "xcode",
-    "version" : 1
-  },
-  "properties" : {
-    "preserves-vector-representation" : true
-  }
+  "images" : [ { "filename" : "onboardingTrackers.pdf", "idiom" : "universal" } ],
+  "info" : { "author" : "xcode", "version" : 1 },
+  "properties" : { "preserves-vector-representation" : true }
 }
