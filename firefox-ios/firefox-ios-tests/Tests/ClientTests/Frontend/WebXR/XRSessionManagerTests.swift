@@ -76,14 +76,14 @@ final class XRSessionManagerTests: XCTestCase {
 
     // MARK: - sessionDidStart / sessionDidEnd
 
-    func test_sessionDidStart_coversHostAndEmbedsTransparentWebView() {
+    func test_sessionDidStart_presentsOverlayAndEmbedsTransparentWebView() {
         let (webView, container) = makeWebViewInContainer()
         let session = MockXRSession(manager: subject)
 
         subject.sessionDidStart(session, webView: webView, host: host)
 
         let overlay = subject.overlay
-        XCTAssertTrue(overlay?.superview === host.xrHostView)
+        XCTAssertTrue(host.presentedSessions.last?.overlay === overlay)
         XCTAssertTrue(webView.superview === overlay)
         XCTAssertTrue(session.cameraView.superview === overlay)
         XCTAssertFalse(webView.isOpaque)
@@ -110,7 +110,7 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertTrue(webView.superview === container)
         XCTAssertTrue(webView.isOpaque)
         XCTAssertNil(subject.overlay)
-        XCTAssertTrue(host.xrHostView.subviews.isEmpty)
+        XCTAssertEqual(host.presentedSessions.last?.hasEnded, true)
     }
 
     func test_webViewWasRestyled_duringSession_keepsWebViewTransparent() {
@@ -365,12 +365,16 @@ private final class MockXRSession: XRManagedSession {
 
 @MainActor
 private final class MockXRSessionHost: XRSessionHosting {
-    let xrHostView = UIView()
     private(set) var presentedAlerts: [UIAlertController] = []
+    private(set) var presentedSessions: [XRSessionViewController] = []
     private(set) var sessionDidEndCount = 0
 
     func presentXRAlert(_ alert: UIAlertController) {
         presentedAlerts.append(alert)
+    }
+
+    func presentXRSession(_ viewController: XRSessionViewController) {
+        presentedSessions.append(viewController)
     }
 
     func xrSessionDidEnd() {

@@ -10,9 +10,9 @@ import XRKit
 /// The browser window an XR session is shown in. Implemented by `BrowserViewController`.
 @MainActor
 protocol XRSessionHosting: AnyObject {
-    /// The view the session overlay covers.
-    var xrHostView: UIView { get }
     func presentXRAlert(_ alert: UIAlertController)
+    /// Presents the session full screen over the browser.
+    func presentXRSession(_ viewController: XRSessionViewController)
     /// The session ended and the web view is back in the browser.
     func xrSessionDidEnd()
 }
@@ -38,6 +38,7 @@ final class XRSessionManager {
 
     private(set) var activeSession: XRManagedSession?
     private(set) var overlay: XRSessionOverlayView?
+    private var sessionViewController: XRSessionViewController?
     private weak var activeWebView: WKWebView?
     private weak var activeHost: XRSessionHosting?
     private var webViewState: XRWebViewState?
@@ -111,17 +112,16 @@ final class XRSessionManager {
         overlay.onCloseLongPress = { [weak self] in self?.cycleVideoDelay() }
         session.videoDelayFrames = videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
-        host.xrHostView.addSubview(overlay)
-        overlay.pinToSuperview()
 
         webViewState = XRWebViewState(webView: webView)
         overlay.embed(webView)
-        overlay.layoutIfNeeded()
-        webViewState?.scrollToOrigin()
+        let viewController = XRSessionViewController(overlay: overlay)
         activeSession = session
         activeWebView = webView
         activeHost = host
         self.overlay = overlay
+        sessionViewController = viewController
+        host.presentXRSession(viewController)
     }
 
     func sessionDidEnd(_ session: XRManagedSession) {
@@ -134,7 +134,8 @@ final class XRSessionManager {
         transientMessageTask?.cancel()
         webViewState?.restore()
         webViewState = nil
-        overlay?.removeFromSuperview()
+        sessionViewController?.end()
+        sessionViewController = nil
         overlay = nil
         host?.xrSessionDidEnd()
     }
@@ -230,12 +231,9 @@ struct XRWebViewState {
         // The page must fill the screen like the camera view, including the safe areas, or the graphics are
         // clipped and drawn with a different projection than the video.
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // An offset left from the browser's insets would push the page down from the top edge.
+        webView.scrollView.contentOffset = .zero
         Self.makeTransparent(webView)
-    }
-
-    /// Clears any scroll offset left from the browser's insets, which would push the page down from the top edge.
-    func scrollToOrigin() {
-        webView?.scrollView.contentOffset = .zero
     }
 
     /// The browser restyled the web view (theme change, return from background): keep the new style for

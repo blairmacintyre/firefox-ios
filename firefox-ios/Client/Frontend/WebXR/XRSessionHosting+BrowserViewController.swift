@@ -5,12 +5,21 @@
 import UIKit
 
 extension BrowserViewController: XRSessionHosting {
-    var xrHostView: UIView {
-        return view
-    }
-
     func presentXRAlert(_ alert: UIAlertController) {
         (presentedViewController ?? self).present(alert, animated: true)
+    }
+
+    func presentXRSession(_ viewController: XRSessionViewController) {
+        guard !viewController.hasEnded else { return }
+        // The permission alert may still be animating away; present once it has gone.
+        if let presented = presentedViewController, presented.isBeingDismissed,
+           let coordinator = presented.transitionCoordinator {
+            coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+                self?.presentXRSession(viewController)
+            }
+            return
+        }
+        (presentedViewController ?? self).present(viewController, animated: false)
     }
 
     func xrSessionDidEnd() {
