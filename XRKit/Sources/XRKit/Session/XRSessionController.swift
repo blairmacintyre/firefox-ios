@@ -24,6 +24,8 @@ final class XRSessionController: NSObject {
 
     /// Whether ARKit should produce LiDAR depth, for pages using `depth-sensing`.
     var usesSceneDepth = false
+    /// Whether the session tracks faces with the front (TrueDepth) camera instead of the world.
+    var usesFaceTracking = false
 
     var anchors = XRAnchorStore()
     /// ARKit anchors the page asked to keep in saved world maps (persistent anchors), by identifier.
@@ -42,13 +44,20 @@ final class XRSessionController: NSObject {
         ARFaceTrackingConfiguration.isSupported
     }
 
+    /// The configuration a new page session starts with.
+    func makeConfiguration() -> ARConfiguration {
+        usesFaceTracking && Self.supportsFrontCamera
+            ? Self.makeFaceTrackingConfiguration()
+            : Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
+    }
+
     // MARK: - Running
 
     /// Starts tracking from scratch for a new page session.
     func start() {
         anchors.removeAll()
         persistentAnchorIDs.removeAll()
-        configuration = Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
+        configuration = makeConfiguration()
         run(options: [.resetTracking, .removeExistingAnchors])
     }
 
@@ -68,6 +77,7 @@ final class XRSessionController: NSObject {
         anchors.removeAll()
         persistentAnchorIDs.removeAll()
         usesSceneDepth = false
+        usesFaceTracking = false
     }
 
     /// Removes every anchor, including planes, and restarts tracking without any loaded world map.
@@ -124,17 +134,6 @@ final class XRSessionController: NSObject {
         }
     }
 
-    /// Switches between the world-facing and the user-facing (face tracking) camera.
-    func switchCamera() {
-        anchors.removeAll()
-        if usesFrontCamera {
-            configuration = Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
-        } else if Self.supportsFrontCamera {
-            configuration = ARFaceTrackingConfiguration()
-        }
-        run(options: [.resetTracking, .removeExistingAnchors])
-    }
-
     func run(options: ARSession.RunOptions) {
         if options.contains(.removeExistingAnchors) {
             anchors.removeAll()
@@ -153,6 +152,18 @@ final class XRSessionController: NSObject {
         let formats = ARWorldTrackingConfiguration.supportedVideoFormats
         if let smallest = formats.min(by: { $0.imageResolution.width < $1.imageResolution.width }) {
             configuration.videoFormat = smallest
+        }
+        return configuration
+    }
+
+    /// Front-camera face tracking of as many faces as the device can, with device motion where supported so the
+    /// viewer and faces have world poses.
+    static func makeFaceTrackingConfiguration() -> ARFaceTrackingConfiguration {
+        let configuration = ARFaceTrackingConfiguration()
+        configuration.maximumNumberOfTrackedFaces = ARFaceTrackingConfiguration.supportedNumberOfTrackedFaces
+        configuration.isLightEstimationEnabled = true
+        if ARFaceTrackingConfiguration.supportsWorldTracking {
+            configuration.isWorldTrackingEnabled = true
         }
         return configuration
     }

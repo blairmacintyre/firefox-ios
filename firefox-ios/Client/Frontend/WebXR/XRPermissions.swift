@@ -242,7 +242,7 @@ enum XRStrings {
     )
     static let featureWorldSensing = String(
         localized: "WebXR.Permission.Feature.WorldSensing",
-        defaultValue: "Detect surfaces, depth and lighting around you",
+        defaultValue: "Detect surfaces, faces, depth and lighting around you",
         table: "WebXR",
         comment: "Item in the AR permission prompt: what world sensing shares."
     )

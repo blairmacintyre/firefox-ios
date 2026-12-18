@@ -37,6 +37,7 @@ public final class XRPageSession {
     /// Whether the page is reading depth, so frames carry it.
     var sendsDepth = false
     lazy var cameraEncoder = XRCameraJPEGEncoder()
+    var faceEncoder = XRFaceEncoder()
 
     /// The camera view to place behind the page's web view while the session is active.
     public var cameraView: UIView { renderer.view }

@@ -12,6 +12,12 @@ enum XRProtocolV2 {
     /// The custom feature for saving and restoring ARKit world maps (`getWorldMap`, `loadWorldMap` and persistent
     /// anchors).
     static let worldMapFeature = "webxr-ios-world-map"
+    /// The custom feature for tracking faces with the front camera.
+    static let faceTrackingFeature = "webxr-ios-face-tracking"
+    /// Features that need world tracking, so they are unavailable in face tracking sessions.
+    static let worldTrackingFeatures: Set<String> = [
+        "hit-test", "anchors", "plane-detection", "depth-sensing", worldMapFeature
+    ]
 
     /// Session features this device can enable; depth needs LiDAR.
     static let supportedFeatures: Set<String> = {
@@ -20,11 +26,13 @@ enum XRProtocolV2 {
             "plane-detection", "light-estimation", "camera-access", worldMapFeature
         ]
         if supportsDepth { features.insert("depth-sensing") }
+        if ARFaceTrackingConfiguration.isSupported { features.insert(faceTrackingFeature) }
         return features
     }()
     /// Features that reveal the user's surroundings, so they need world-sensing permission.
     static let worldSensingFeatures: Set<String> = [
-        "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing", worldMapFeature
+        "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing", worldMapFeature,
+        faceTrackingFeature
     ]
     /// Features that hand the page the camera image, so they need camera-access permission.
     static let cameraFeatures: Set<String> = ["camera-access"]
@@ -43,8 +51,18 @@ enum XRProtocolV2 {
     /// optional ones the permission allows.
     static func enabledFeatures(required: [String], optional: [String], grant: XRSessionGrant) -> [String] {
         var seen = Set<String>()
-        let allowedOptional = optional.filter { supportedFeatures.contains($0) && allows(grant, $0) }
+        var allowedOptional = optional.filter { supportedFeatures.contains($0) && allows(grant, $0) }
+        if (required + allowedOptional).contains(faceTrackingFeature) {
+            allowedOptional.removeAll(where: worldTrackingFeatures.contains)
+        }
         return (required + allowedOptional).filter { seen.insert($0).inserted }
+    }
+
+    /// A required feature that cannot run alongside the others: face tracking uses the front camera, so features
+    /// that need world tracking cannot be required with it.
+    static func conflictingFeature(in required: [String]) -> String? {
+        guard required.contains(faceTrackingFeature) else { return nil }
+        return required.first(where: worldTrackingFeatures.contains)
     }
 
     static func allows(_ grant: XRSessionGrant, _ feature: String) -> Bool {
@@ -160,6 +178,13 @@ extension XRPageSession {
         if let missing = XRProtocolV2.unsupportedFeature(in: required) {
             return replyError(id, name: "NotSupportedError", message: "Feature \"\(missing)\" is not supported")
         }
+        if let conflict = XRProtocolV2.conflictingFeature(in: required) {
+            return replyError(
+                id,
+                name: "NotSupportedError",
+                message: "Feature \"\(conflict)\" cannot be used with \(XRProtocolV2.faceTrackingFeature)"
+            )
+        }
         guard !isActive else {
             return replyError(id, name: "InvalidStateError", message: "A session is already running")
         }
@@ -182,6 +207,8 @@ extension XRPageSession {
             let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, grant: granted)
             self.enabledFeatures = Set(enabled)
             self.controller.usesSceneDepth = enabled.contains("depth-sensing")
+            self.controller.usesFaceTracking = enabled.contains(XRProtocolV2.faceTrackingFeature)
+            self.faceEncoder = XRFaceEncoder()
             self.startSession()
             self.reply(id, result: ["enabledFeatures": enabled])
         }
@@ -238,6 +265,9 @@ extension XRPageSession {
         }
         if enabledFeatures.contains(XRProtocolV2.worldMapFeature) {
             message["worldMapping"] = XRWorldMapping.name(of: frame.worldMappingStatus)
+        }
+        if enabledFeatures.contains(XRProtocolV2.faceTrackingFeature) {
+            message["faces"] = faceEncoder.payload(for: frame.anchors.compactMap { $0 as? ARFaceAnchor })
         }
         return message
     }
