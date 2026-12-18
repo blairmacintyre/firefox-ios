@@ -25,7 +25,9 @@ public protocol XRPageSessionDelegate: AnyObject {
 @MainActor
 public final class XRPageSession {
     public weak var delegate: XRPageSessionDelegate?
-    public private(set) var isActive = false
+    public internal(set) var isActive = false
+    /// The bridge protocol the page speaks: 1 until it posts a v2 message.
+    var protocolVersion = 1
     public private(set) var showOptions: XRShowOptions = .browser
 
     /// The camera view to place behind the page's web view while the session is active.
@@ -76,26 +78,44 @@ public final class XRPageSession {
         dataCallback = nil
         cameraImageRequested = false
         sendingCameraImages = false
-        if notifyPage { call(XRPageEvent.userStoppedAR.rawValue, argument: nil) }
+        if notifyPage {
+            if protocolVersion == 2 {
+                push(["type": "sessionEnded", "reason": "user"])
+            } else {
+                call(XRPageEvent.userStoppedAR.rawValue, argument: nil)
+            }
+        }
         delegate?.pageSessionDidEnd(self)
     }
 
     public func appDidEnterBackground() {
         guard isActive else { return }
         controller.pause()
-        call(XRPageEvent.didMoveBackground.rawValue, argument: nil)
+        if protocolVersion == 2 {
+            push(["type": "visibility", "state": "hidden"])
+        } else {
+            call(XRPageEvent.didMoveBackground.rawValue, argument: nil)
+        }
     }
 
     public func appWillEnterForeground() {
         guard isActive else { return }
         controller.resume()
-        call(XRPageEvent.willEnterForeground.rawValue, argument: nil)
+        if protocolVersion == 2 {
+            push(["type": "visibility", "state": "visible"])
+        } else {
+            call(XRPageEvent.willEnterForeground.rawValue, argument: nil)
+        }
     }
 
     /// The view changed size, for example on rotation.
     public func viewportDidChange(to size: CGSize) {
         guard isActive else { return }
-        call(XRPageEvent.windowResize.rawValue, argument: ["width": size.width, "height": size.height])
+        if protocolVersion == 2 {
+            push(["type": "resize", "width": size.width, "height": size.height])
+        } else {
+            call(XRPageEvent.windowResize.rawValue, argument: ["width": size.width, "height": size.height])
+        }
     }
 
     /// Display refreshes to hold each camera image after the page draws the matching frame (0 to 4).
@@ -125,6 +145,10 @@ public final class XRPageSession {
 
     /// Handles a bridge message from the page's main frame. Unknown names are ignored.
     public func handleMessage(named name: String, body: Any) {
+        if name == XRProtocolV2.handlerName {
+            handleV2Message(body)
+            return
+        }
         guard let message = XRBridgeMessage(rawValue: name) else { return }
         let fields = body as? [String: Any] ?? [:]
         let callback = fields[XRKey.callback] as? String
@@ -247,10 +271,7 @@ public final class XRPageSession {
             cameraImageRequested = (options[XRKey.computerVisionData] as? Bool) ?? false
             sendingCameraImages = cameraImageRequested
             if !wasActive {
-                renderer.reset()
-                controller.start(request: request, options: options)
-                isActive = true
-                delegate?.pageSessionDidStart(self)
+                startSession(request: request, granted: granted, options: options)
             }
         } else if wasActive {
             end(notifyPage: false)
@@ -298,7 +319,12 @@ public final class XRPageSession {
     // MARK: - Frames
 
     private func send(_ frame: ARFrame, viewport: XRViewport) {
-        guard isActive, let dataCallback else { return }
+        guard isActive else { return }
+        if protocolVersion == 2 {
+            push(XRProtocolV2.frameMessage(for: frame, viewport: viewport, controller: controller))
+            return
+        }
+        guard let dataCallback else { return }
         if nativeTimeSentCount < 2 {
             nativeTimeSentCount += 1
             call(XRPageEvent.nativeTime.rawValue, argument: ["nativeTime": frame.timestamp * 1000])
@@ -311,9 +337,26 @@ public final class XRPageSession {
         }
     }
 
-    private func call(_ function: String, argument: Any?) {
+    func call(_ function: String, argument: Any?) {
         guard let script = XRScriptCall.script(function: function, argument: argument) else { return }
+        evaluateScript(script)
+    }
+
+    func evaluateScript(_ script: String) {
         evaluator?.evaluateXRScript(script)
+    }
+
+    func currentURL() -> URL? {
+        originProvider()
+    }
+
+    /// Starts ARKit for a granted request and tells the app to show the session.
+    func startSession(request: XRSessionRequest, granted: XRAuthorization, options: [String: Any] = [:]) {
+        controller.authorization = granted
+        renderer.reset()
+        controller.start(request: request, options: options)
+        isActive = true
+        delegate?.pageSessionDidStart(self)
     }
 }
 
@@ -327,11 +370,19 @@ extension XRPageSession: XRSessionControllerDelegate {
     }
 
     func sessionControllerWasInterrupted(_ controller: XRSessionController) {
-        call(XRPageEvent.interrupted.rawValue, argument: nil)
+        if protocolVersion == 2 {
+            push(["type": "visibility", "state": "hidden"])
+        } else {
+            call(XRPageEvent.interrupted.rawValue, argument: nil)
+        }
     }
 
     func sessionControllerInterruptionEnded(_ controller: XRSessionController) {
-        call(XRPageEvent.interruptionEnded.rawValue, argument: nil)
+        if protocolVersion == 2 {
+            push(["type": "visibility", "state": "visible"])
+        } else {
+            call(XRPageEvent.interruptionEnded.rawValue, argument: nil)
+        }
     }
 
     func sessionController(_ controller: XRSessionController, didFailWithError error: Error) {

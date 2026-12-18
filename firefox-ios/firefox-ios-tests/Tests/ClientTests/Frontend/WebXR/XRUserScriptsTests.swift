@@ -41,5 +41,24 @@ final class XRUserScriptsTests: XCTestCase {
         for message in XRBridgeMessage.allCases {
             XCTAssertTrue(names.contains(message.rawValue), message.rawValue)
         }
+        XCTAssertTrue(names.contains("webxr"))
+    }
+
+    func test_currentLayer_isBundledAndSpeaksProtocolV2() throws {
+        let source = try XCTUnwrap(XRUserScripts.source(for: .current))
+
+        XCTAssertTrue(source.contains("__webxrIOS"))
+        XCTAssertFalse(source.contains("sourceMappingURL"))
+        XCTAssertTrue(source.hasSuffix(";true;"))
+    }
+
+    func test_selectedLayer_defaultsToCurrentAndHonorsLegacySwitch() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "XRUserScriptsTests"))
+        defaults.removePersistentDomain(forName: "XRUserScriptsTests")
+        XCTAssertEqual(XRUserScripts.selectedLayer(defaults: defaults), .current)
+
+        defaults.set("legacy", forKey: XRUserScripts.layerDefaultsKey)
+        XCTAssertEqual(XRUserScripts.selectedLayer(defaults: defaults), .legacy)
+        defaults.removePersistentDomain(forName: "XRUserScriptsTests")
     }
 }

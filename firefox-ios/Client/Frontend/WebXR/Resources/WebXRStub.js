@@ -49,7 +49,7 @@
 
   const stub = {
     isSessionSupported(mode) {
-      return Promise.resolve(supported && mode === "immersive-ar");
+      return Promise.resolve(mode === "inline" || (supported && mode === "immersive-ar"));
     },
     requestSession(mode, options) {
       if (!supported) { return Promise.reject(notSupported()); }

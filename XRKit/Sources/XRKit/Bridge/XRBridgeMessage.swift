@@ -7,9 +7,14 @@ import Foundation
 /// The native↔JS bridge protocol version spoken by this build.
 ///
 /// Version 1 is the message set of the 2020 WebXR Viewer polyfill (`webxr-ios-js`, `dist/webxr.js` and
-/// `dist/webxr-2.0.js`). A later version replaces it with one built around the current WebXR modules.
+/// `dist/webxr-2.0.js`). Version 2 is built around the current WebXR modules (`XRProtocolV2`). A page speaks one
+/// or the other, chosen by the message handler it posts to.
 public enum XRBridgeProtocol {
-    public static let version = 1
+    public static let versions = [1, 2]
+    /// Every message handler name the page may post to.
+    public static var messageHandlerNames: [String] {
+        XRBridgeMessage.allCases.map(\.rawValue) + [XRProtocolV2.handlerName]
+    }
 }
 
 /// Messages the page posts to native, each through `window.webkit.messageHandlers.<rawValue>`.

@@ -182,7 +182,11 @@ The app-side code is in `firefox-ios/Client/Frontend/WebXR/`, a folder-synced gr
 - **Permissions:** a placeholder alert (`XRPermissions.swift`) offering the levels up to what the page asked for. Grants are remembered per origin, separately for private tabs, in memory only; refusals are not remembered. Phase 5 replaces this.
 - **Not yet:** the page-menu XR controls (debug overlay, reset tracking, switch camera), `secondsInBackground`, and the WebXR settings screen are Phase 5.
 
-## 5. JS layer (`../webxr-ios-js`)
+## 5. JS layer (`../webxr-ios-js-fork`, branch `webxr2026`)
+
+Phase 4 rebuilds the JS layer as a standalone TypeScript implementation of the current WebXR API, on branch `webxr2026` of the fork checked out at `../webxr-ios-js-fork`; its `docs/DESIGN.md` describes it and bridge protocol v2. `scripts/webxr/update_webxr_layer.py` builds it and copies it to `Resources/WebXRLayer.js`, which the stub loads by default. The 2020 polyfill (`WebXRPolyfill.js`, protocol v1) stays bundled; setting the user default `WebXRJSLayer` to `legacy` selects it until the WebXR settings exist. XRKit speaks both protocols, chosen by the message handler the page posts to (`webxr` for v2).
+
+### Original plan notes
 
 The JS layer is rebuilt for the current WebXR Device API and its modules. See the plan (Phase 4) for the API mapping table. Its output is bundled into the app at build time. At runtime the in-app setting **WebXR → JS layer URL** can override it. The setting is empty by default, which means "use the bundled copy". It also has a "reset to bundled" action.
 
@@ -202,6 +206,6 @@ The JS layer is rebuilt for the current WebXR Device API and its modules. See th
 | 1. Inventory + export | this document |
 | 2. Branch, rebrand, strip services | done |
 | 3. XRKit + native hooks | done (3a `XRKit` package, 3b app hooks); `ar_simplest` and `hit_test` verified on an iPhone 17 Pro Max (2026-12-17) |
-| 4. JS rebuild | not started |
+| 4. JS rebuild | in progress: step 1 (core session, protocol v2) built; on-device testing pending |
 | 5. XR UI and permissions | not started |
 | 6. Release setup | not started |

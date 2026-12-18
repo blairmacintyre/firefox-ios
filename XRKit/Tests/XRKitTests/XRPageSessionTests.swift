@@ -120,6 +120,75 @@ final class XRPageSessionTests: XCTestCase {
         XCTAssertTrue(reply.contains(#""saved":false"#))
     }
 
+    // MARK: - Protocol v2
+
+    private func v2Replies() -> [String] {
+        evaluator.scripts.filter { $0.hasPrefix("window.__webxrIOS&&window.__webxrIOS.receive(") }
+    }
+
+    func testV2HelloRepliesThroughReceive() throws {
+        let session = try makeSession()
+
+        session.handleMessage(named: "webxr", body: ["v": 2, "type": "hello", "id": 7, "versions": [2]])
+
+        let reply = try XCTUnwrap(v2Replies().first)
+        XCTAssertTrue(reply.contains(#""id":7"#))
+        XCTAssertTrue(reply.contains(#""version":2"#))
+        XCTAssertTrue(reply.contains(#""ok":true"#))
+        XCTAssertEqual(session.protocolVersion, 2)
+    }
+
+    func testV2UnsupportedRequiredFeatureIsRejectedWithoutAsking() throws {
+        let session = try makeSession()
+
+        session.handleMessage(named: "webxr", body: [
+            "v": 2, "type": "requestSession", "id": 1, "mode": "immersive-ar",
+            "requiredFeatures": ["viewer", "local", "teleportation"], "optionalFeatures": []
+        ])
+
+        let reply = try XCTUnwrap(v2Replies().first)
+        XCTAssertTrue(reply.contains(#""name":"NotSupportedError""#))
+        XCTAssertTrue(delegate.requests.isEmpty)
+    }
+
+    func testV2DeniedRequestRepliesNotAllowed() async throws {
+        let session = try makeSession()
+        delegate.answer = .denied
+        delegate.answered = expectation(description: "asked")
+
+        session.handleMessage(named: "webxr", body: [
+            "v": 2, "type": "requestSession", "id": 2, "mode": "immersive-ar",
+            "requiredFeatures": ["viewer", "local"], "optionalFeatures": ["dom-overlay"]
+        ])
+        await fulfillment(of: [delegate.answered!], timeout: 2)
+        await Task.yield()
+
+        XCTAssertEqual(delegate.requests.first?.origin, "https://example.com:8443")
+        XCTAssertFalse(session.isActive)
+        let reply = try XCTUnwrap(v2Replies().first)
+        XCTAssertTrue(reply.contains(#""name":"NotAllowedError""#))
+    }
+
+    func testV2EnabledFeaturesKeepRequiredAndSupportedOptional() {
+        XCTAssertEqual(
+            XRProtocolV2.enabledFeatures(required: ["viewer", "local"], optional: ["local", "dom-overlay", "hit-test"]),
+            ["viewer", "local", "dom-overlay"]
+        )
+    }
+
+    func testV2TrackingNames() {
+        XCTAssertEqual(XRProtocolV2.trackingName(.normal), "normal")
+        XCTAssertEqual(XRProtocolV2.trackingName(.excessiveMotion), "limited")
+        XCTAssertEqual(XRProtocolV2.trackingName(.relocalizing), "relocalizing")
+    }
+
+    func testV2ReceiveScriptEncodesTheMessage() {
+        XCTAssertEqual(
+            XRProtocolV2.receiveScript(["type": "visibility"]),
+            #"window.__webxrIOS&&window.__webxrIOS.receive({"type":"visibility"})"#
+        )
+    }
+
     func testUnknownMessagesAreIgnored() throws {
         let session = try makeSession()
         session.handleMessage(named: "somethingElse", body: ["callback": "cb"])

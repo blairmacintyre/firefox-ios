@@ -13,7 +13,7 @@ final class XRContentScript: TabContentScript {
     static let loadPolyfillMessage = "xrLoadPolyfill"
 
     static var messageHandlerNames: [String] {
-        [loadPolyfillMessage] + XRBridgeMessage.allCases.map(\.rawValue)
+        [loadPolyfillMessage] + XRBridgeProtocol.messageHandlerNames
     }
 
     private weak var tab: Tab?
@@ -116,11 +116,32 @@ enum XRUserScripts {
         )
     }()
 
+    /// The JavaScript that implements WebXR in pages.
+    enum Layer: String {
+        /// The 2026 layer, protocol v2 (`WebXRLayer.js`, from webxr-ios-js `webxr2026`).
+        case current
+        /// The 2020 WebXR Viewer polyfill, protocol v1 (`WebXRPolyfill.js`), for pages written against its API.
+        case legacy
+
+        var resourceName: String {
+            self == .current ? "WebXRLayer" : "WebXRPolyfill"
+        }
+    }
+
+    /// A developer switch until the WebXR settings exist: set to "legacy" for the 2020 polyfill.
+    static let layerDefaultsKey = "WebXRJSLayer"
+
+    static func selectedLayer(defaults: UserDefaults = .standard) -> Layer {
+        defaults.string(forKey: layerDefaultsKey).flatMap(Layer.init(rawValue:)) ?? .current
+    }
+
     /// Ends with `true` so the evaluation result is always one WebKit can return.
-    private static let polyfillSource: String? = bundledSource(named: "WebXRPolyfill").map { $0 + "\n;true;" }
+    static func source(for layer: Layer) -> String? {
+        bundledSource(named: layer.resourceName).map { $0 + "\n;true;" }
+    }
 
     static func loadPolyfill(into webView: WKWebView) {
-        guard let polyfillSource else {
+        guard let polyfillSource = source(for: selectedLayer()) else {
             finishLoading(in: webView, succeeded: false)
             return
         }
