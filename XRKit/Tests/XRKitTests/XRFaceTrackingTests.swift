@@ -50,6 +50,14 @@ final class XRFaceTrackingTests: XCTestCase {
         XCTAssertEqual(floats, [1, 2, 3, 4, 5, 6])
     }
 
+    func testBlendShapeNames_useDocumentedNames() {
+        XCTAssertEqual(XRFaceEncoder.blendShapeName(ARFaceAnchor.BlendShapeLocation.eyeBlinkLeft.rawValue), "eyeBlinkLeft")
+        XCTAssertEqual(XRFaceEncoder.blendShapeName(ARFaceAnchor.BlendShapeLocation.mouthSmileRight.rawValue),
+                       "mouthSmileRight")
+        XCTAssertEqual(XRFaceEncoder.blendShapeName(ARFaceAnchor.BlendShapeLocation.jawOpen.rawValue), "jawOpen")
+        XCTAssertEqual(XRFaceEncoder.blendShapeName(ARFaceAnchor.BlendShapeLocation.mouthLeft.rawValue), "mouthLeft")
+    }
+
     func testIndices_areRawInt16() {
         let data = Data(base64Encoded: XRFaceEncoder.base64([Int16(1), 2, 300]))!
 

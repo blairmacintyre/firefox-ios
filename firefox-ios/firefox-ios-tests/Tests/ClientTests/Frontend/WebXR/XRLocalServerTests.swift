@@ -252,6 +252,13 @@ final class XRLocalServerTests: XCTestCase {
         let sections = controller.generateSettings()
 
         XCTAssertEqual(sections.count, 2)
+        let toggle = try? XCTUnwrap(sections[0].children.first as? BoolSetting)
+        XCTAssertEqual(toggle?.prefKey, XRSettings.localServerEnabledKey)
+        let switchView = UISwitch()
+        subject.settings.localServerEnabled = true
+        let onToggle = controller.generateSettings()[0].children.first as? BoolSetting
+        onToggle?.displayBool(switchView)
+        XCTAssertTrue(switchView.isOn)
         XCTAssertEqual(sections[1].children.first?.title?.string, "demo")
         XCTAssertEqual(sections[1].children.count, 3)
         XCTAssertEqual(XRLocalServerSettingsViewController.message(for: XRLocalSiteError.invalidName),

@@ -19,7 +19,9 @@ struct XRFaceEncoder {
                 "transform": anchor.transform.columnMajorArray,
                 "vertices": Self.base64(packing: geometry.vertices),
                 "blendShapes": Dictionary(
-                    uniqueKeysWithValues: anchor.blendShapes.map { ($0.key.rawValue, $0.value.floatValue) }
+                    uniqueKeysWithValues: anchor.blendShapes.map {
+                        (Self.blendShapeName($0.key.rawValue), $0.value.floatValue)
+                    }
                 ),
                 "leftEye": anchor.leftEyeTransform.columnMajorArray,
                 "rightEye": anchor.rightEyeTransform.columnMajorArray,
@@ -31,6 +33,13 @@ struct XRFaceEncoder {
             }
             return face
         }
+    }
+
+    /// ARKit's documented name for a blend shape, such as "eyeBlinkLeft", from its raw value, such as "eyeBlink_L".
+    static func blendShapeName(_ rawValue: String) -> String {
+        if rawValue.hasSuffix("_L") { return rawValue.dropLast(2) + "Left" }
+        if rawValue.hasSuffix("_R") { return rawValue.dropLast(2) + "Right" }
+        return rawValue
     }
 
     /// Vertices as tightly packed little-endian float x, y, z triples (`SIMD3<Float>` is padded to 16 bytes).

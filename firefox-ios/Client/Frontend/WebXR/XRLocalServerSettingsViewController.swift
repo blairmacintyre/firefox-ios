@@ -39,6 +39,7 @@ final class XRLocalServerSettingsViewController: SettingsTableViewController, UI
     private func serverSection() -> SettingSection {
         let toggle = BoolSetting(title: XRStrings.serverTitle,
                                  prefs: nil,
+                                 prefKey: XRSettings.localServerEnabledKey,
                                  defaultValue: server.settings.localServerEnabled) { [weak self] isOn in
             self?.setServerEnabled(isOn)
         }
