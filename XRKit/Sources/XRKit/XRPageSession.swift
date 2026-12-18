@@ -30,6 +30,11 @@ public final class XRPageSession {
     var protocolVersion = 1
     /// v2 hit-test sources by the page's source ID, cast every frame.
     var hitTestSources: [Int: XRHitTestSource] = [:]
+    /// The features the running v2 session enabled.
+    var enabledFeatures: Set<String> = []
+    var planeTracker = XRPlaneTracker()
+    /// Whether the page is reading depth, so frames carry it.
+    var sendsDepth = false
     public private(set) var showOptions: XRShowOptions = .browser
 
     /// The camera view to place behind the page's web view while the session is active.
@@ -76,6 +81,9 @@ public final class XRPageSession {
         guard isActive else { return }
         isActive = false
         hitTestSources.removeAll()
+        enabledFeatures.removeAll()
+        planeTracker.reset()
+        sendsDepth = false
         controller.stop()
         renderer.reset()
         dataCallback = nil

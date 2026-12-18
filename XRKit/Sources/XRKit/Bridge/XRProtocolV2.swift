@@ -10,12 +10,23 @@ import UIKit
 enum XRProtocolV2 {
     static let handlerName = "webxr"
 
-    /// Session features this build can enable.
-    static let supportedFeatures: Set<String> = [
-        "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors"
+    /// Session features this device can enable; depth needs LiDAR.
+    static let supportedFeatures: Set<String> = {
+        var features: Set<String> = [
+            "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors",
+            "plane-detection", "light-estimation"
+        ]
+        if supportsDepth { features.insert("depth-sensing") }
+        return features
+    }()
+    /// Features that reveal the user's surroundings, so they need world-sensing permission.
+    static let worldSensingFeatures: Set<String> = [
+        "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing"
     ]
-    /// Features that reveal the shape of the user's surroundings, so they need world-sensing permission.
-    static let worldSensingFeatures: Set<String> = ["hit-test", "anchors"]
+
+    static var supportsDepth: Bool {
+        ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth)
+    }
 
     /// The script that hands `message` to the page.
     static func receiveScript(_ message: [String: Any]) -> String? {
@@ -93,6 +104,8 @@ extension XRPageSession {
             createAnchorV2(fields, id: id)
         case "deleteAnchor":
             if let anchorID = fields["anchorId"] as? String { controller.removeAnchors(ids: [anchorID]) }
+        case "setFeatureOptions":
+            if let depth = fields["depth"] as? Bool { sendsDepth = depth }
         default:
             replyError(id, name: "NotSupportedError", message: "Unknown message \"\(type)\"")
         }
@@ -120,7 +133,7 @@ extension XRPageSession {
             "features": XRProtocolV2.supportedFeatures.sorted(),
             "device": [
                 "screen": ["width": screen.bounds.width, "height": screen.bounds.height, "scale": screen.nativeScale],
-                "lidar": ARWorldTrackingConfiguration.supportsFrameSemantics(.sceneDepth),
+                "lidar": XRProtocolV2.supportsDepth,
                 "frontCamera": XRPageSession.supportsCameraSwitching
             ]
         ]
@@ -154,6 +167,8 @@ extension XRPageSession {
                 return self.replyError(id, name: "InvalidStateError", message: "A session is already running")
             }
             let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, authorization: granted)
+            self.enabledFeatures = Set(enabled)
+            self.controller.usesSceneDepth = enabled.contains("depth-sensing")
             self.startSession(request: request, granted: granted)
             self.reply(id, result: ["enabledFeatures": enabled])
         }
@@ -193,6 +208,18 @@ extension XRPageSession {
             return ["id": id, "transform": anchor.transform.columnMajorArray]
         }
         if !pageAnchors.isEmpty { message["anchors"] = pageAnchors }
+        if enabledFeatures.contains("plane-detection"),
+           let changes = planeTracker.changes(for: XRPlaneTracker.planes(in: frame)) {
+            message["planes"] = changes
+        }
+        if enabledFeatures.contains("light-estimation"), let light = frame.lightEstimate {
+            message["light"] = ["intensity": light.ambientIntensity, "temperature": light.ambientColorTemperature]
+        }
+        if sendsDepth, enabledFeatures.contains("depth-sensing"),
+           let depth = frame.smoothedSceneDepth ?? frame.sceneDepth,
+           let payload = XRDepthEncoder.payload(for: depth, frame: frame, viewport: viewport) {
+            message["depth"] = payload
+        }
         return message
     }
 }

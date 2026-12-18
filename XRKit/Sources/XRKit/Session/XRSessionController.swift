@@ -29,6 +29,8 @@ final class XRSessionController: NSObject {
     var geometryArrays = false
     /// Whether the page may save and restore ARKit world maps. Off in private tabs.
     var allowsWorldMapAccess = false
+    /// Whether ARKit should produce LiDAR depth, for pages using `depth-sensing`.
+    var usesSceneDepth = false
     /// The v1 request flags (`light_intensity`, `camera`, `objects`) that select which frame data is sent.
     private(set) var requestOptions: [String: Any] = [:]
 
@@ -64,7 +66,7 @@ final class XRSessionController: NSObject {
         requestOptions = options
         anchors.removeAll()
         images.removeAll()
-        configuration = Self.makeWorldTrackingConfiguration()
+        configuration = Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
         configuration.worldAlignment = request.useGeoAlignment ? .gravityAndHeading : .gravity
         run(options: [.resetTracking, .removeExistingAnchors])
     }
@@ -87,6 +89,7 @@ final class XRSessionController: NSObject {
         images.removeAll()
         pendingWorldMapRequest?(false, "The XR session ended", nil)
         pendingWorldMapRequest = nil
+        usesSceneDepth = false
         authorization = .notDetermined
     }
 
@@ -100,7 +103,7 @@ final class XRSessionController: NSObject {
     func switchCamera() {
         anchors.removeAll()
         if usesFrontCamera {
-            let world = Self.makeWorldTrackingConfiguration()
+            let world = Self.makeWorldTrackingConfiguration(sceneDepth: usesSceneDepth)
             world.detectionImages = images.awaitingDetection
             world.worldAlignment = configuration.worldAlignment
             configuration = world
@@ -119,9 +122,12 @@ final class XRSessionController: NSObject {
     }
 
     /// World tracking with plane detection, at the lowest camera resolution to keep per-frame costs down.
-    static func makeWorldTrackingConfiguration() -> ARWorldTrackingConfiguration {
+    static func makeWorldTrackingConfiguration(sceneDepth: Bool = false) -> ARWorldTrackingConfiguration {
         let configuration = ARWorldTrackingConfiguration()
         configuration.planeDetection = [.horizontal, .vertical]
+        if sceneDepth, ARWorldTrackingConfiguration.supportsFrameSemantics(.smoothedSceneDepth) {
+            configuration.frameSemantics.insert(.smoothedSceneDepth)
+        }
         let formats = ARWorldTrackingConfiguration.supportedVideoFormats
         if let smallest = formats.min(by: { $0.imageResolution.width < $1.imageResolution.width }) {
             configuration.videoFormat = smallest
