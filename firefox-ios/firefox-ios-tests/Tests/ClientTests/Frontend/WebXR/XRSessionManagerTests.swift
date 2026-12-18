@@ -191,6 +191,25 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertEqual(webView.scrollView.contentInsetAdjustmentBehavior, .always)
     }
 
+    func test_sessionDidStart_clearsScrollOffsetFromBrowserInsets() {
+        let webView = WKWebView()
+        webView.scrollView.contentOffset = CGPoint(x: 0, y: -59)
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: webView, host: host)
+
+        XCTAssertEqual(webView.scrollView.contentOffset, .zero)
+    }
+
+    func test_sessionDidEnd_tellsHost() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        session.end(notifyPage: true)
+
+        XCTAssertEqual(host.sessionDidEndCount, 1)
+    }
+
     // MARK: - Video delay
 
     func test_sessionDidStart_appliesDefaultVideoDelay() {
@@ -348,9 +367,14 @@ private final class MockXRSession: XRManagedSession {
 private final class MockXRSessionHost: XRSessionHosting {
     let xrHostView = UIView()
     private(set) var presentedAlerts: [UIAlertController] = []
+    private(set) var sessionDidEndCount = 0
 
     func presentXRAlert(_ alert: UIAlertController) {
         presentedAlerts.append(alert)
+    }
+
+    func xrSessionDidEnd() {
+        sessionDidEndCount += 1
     }
 }
 

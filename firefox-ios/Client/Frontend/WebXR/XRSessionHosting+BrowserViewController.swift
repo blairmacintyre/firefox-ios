@@ -12,4 +12,11 @@ extension BrowserViewController: XRSessionHosting {
     func presentXRAlert(_ alert: UIAlertController) {
         (presentedViewController ?? self).present(alert, animated: true)
     }
+
+    func xrSessionDidEnd() {
+        // Rotating or panning the page during a session can leave the toolbars collapsed; bring them all back.
+        scrollController.hideToolbars(animated: false)
+        scrollController.showToolbars(animated: false)
+        updateToolbarStateForTraitCollection(traitCollection)
+    }
 }

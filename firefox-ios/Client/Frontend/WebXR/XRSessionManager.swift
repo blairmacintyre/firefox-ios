@@ -13,6 +13,8 @@ protocol XRSessionHosting: AnyObject {
     /// The view the session overlay covers.
     var xrHostView: UIView { get }
     func presentXRAlert(_ alert: UIAlertController)
+    /// The session ended and the web view is back in the browser.
+    func xrSessionDidEnd()
 }
 
 /// What `XRSessionManager` needs from a page's session; `XRPageSession` in the app.
@@ -114,6 +116,8 @@ final class XRSessionManager {
 
         webViewState = XRWebViewState(webView: webView)
         overlay.embed(webView)
+        overlay.layoutIfNeeded()
+        webViewState?.scrollToOrigin()
         activeSession = session
         activeWebView = webView
         activeHost = host
@@ -122,6 +126,7 @@ final class XRSessionManager {
 
     func sessionDidEnd(_ session: XRManagedSession) {
         guard session === activeSession else { return }
+        let host = activeHost
         activeSession = nil
         activeWebView = nil
         activeHost = nil
@@ -131,6 +136,7 @@ final class XRSessionManager {
         webViewState = nil
         overlay?.removeFromSuperview()
         overlay = nil
+        host?.xrSessionDidEnd()
     }
 
     func setStatusMessage(_ message: String?, for session: XRManagedSession) {
@@ -204,6 +210,7 @@ struct XRWebViewState {
     private let bounces: Bool
     private let insetAdjustment: UIScrollView.ContentInsetAdjustmentBehavior
     private let obscuredInsets: UIEdgeInsets?
+    private let contentOffset: CGPoint
 
     /// Records the web view's state and makes it transparent so the camera view shows through.
     init(webView: WKWebView) {
@@ -212,6 +219,7 @@ struct XRWebViewState {
         appearance = Appearance(of: webView)
         bounces = webView.scrollView.bounces
         insetAdjustment = webView.scrollView.contentInsetAdjustmentBehavior
+        contentOffset = webView.scrollView.contentOffset
         if #available(iOS 26.0, *) {
             obscuredInsets = webView.obscuredContentInsets
             webView.obscuredContentInsets = .zero
@@ -223,6 +231,11 @@ struct XRWebViewState {
         // clipped and drawn with a different projection than the video.
         webView.scrollView.contentInsetAdjustmentBehavior = .never
         Self.makeTransparent(webView)
+    }
+
+    /// Clears any scroll offset left from the browser's insets, which would push the page down from the top edge.
+    func scrollToOrigin() {
+        webView?.scrollView.contentOffset = .zero
     }
 
     /// The browser restyled the web view (theme change, return from background): keep the new style for
@@ -248,6 +261,8 @@ struct XRWebViewState {
         guard let superview else { return }
         superview.addSubview(webView)
         webView.pinToSuperview()
+        superview.layoutIfNeeded()
+        webView.scrollView.contentOffset = contentOffset
     }
 
     private static func makeTransparent(_ webView: WKWebView) {
