@@ -47,7 +47,7 @@ final class XRSessionManager {
     private var transientMessageTask: Task<Void, Never>?
 
     static let videoDelayFramesKey = "WebXRVideoDelayFrames"
-    static let defaultVideoDelayFrames = 2
+    static let defaultVideoDelayFrames = 1
 
     /// Display refreshes each camera image is held after the page draws its frame, so video and graphics match.
     var videoDelayFrames: Int {

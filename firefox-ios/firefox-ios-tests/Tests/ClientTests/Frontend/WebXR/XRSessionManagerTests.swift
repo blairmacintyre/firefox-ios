@@ -206,7 +206,8 @@ final class XRSessionManagerTests: XCTestCase {
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
 
         subject.cycleVideoDelay()
-        XCTAssertEqual(session.videoDelayFrames, 3)
+        XCTAssertEqual(session.videoDelayFrames, 2)
+        subject.cycleVideoDelay()
         subject.cycleVideoDelay()
         subject.cycleVideoDelay()
 
