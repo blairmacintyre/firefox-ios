@@ -32,6 +32,11 @@ select_xcode() {
   xcodebuild -downloadComponent MetalToolchain
 }
 
+boot() {
+  xcrun simctl boot "$1" 2>/dev/null || true
+  xcrun simctl bootstatus "$1" -b
+}
+
 simulator() {
   xcrun simctl list devices available --json | python3 -c '
 import json, sys
@@ -40,6 +45,14 @@ def version(runtime):
     tail = runtime.rsplit(".", 1)[-1]
     return [int(p) for p in tail.split("-")[1:] if p.isdigit()] if tail.startswith("iOS-") else []
 runtimes = sorted((r for r in devices if version(r)), key=version, reverse=True)
+preferred = ("iPhone 17 Pro", "iPhone 17", "iPhone 16 Pro", "iPhone 16")
+for runtime in runtimes:
+    phones = [d for d in devices[runtime] if d["name"].startswith("iPhone")]
+    for name in preferred:
+        match = [d for d in phones if d["name"] == name]
+        if match:
+            print(match[0]["udid"])
+            sys.exit(0)
 for runtime in runtimes:
     phones = [d for d in devices[runtime] if d["name"].startswith("iPhone")]
     if phones:
@@ -52,6 +65,7 @@ sys.exit("No available iPhone simulator")
 xrkit() {
   local sim
   sim="$(simulator)"
+  boot "$sim"
   cd "$ROOT/XRKit"
   xcodebuild test -scheme XRKit -destination "id=$sim" -derivedDataPath "$DERIVED-xrkit" \
     CODE_SIGNING_ALLOWED=NO
@@ -60,6 +74,7 @@ xrkit() {
 app() {
   local sim
   sim="$(simulator)"
+  boot "$sim"
   local only=()
   for test in "${APP_TESTS[@]}"; do only+=("-only-testing:ClientTests/$test"); done
   cd "$ROOT"
