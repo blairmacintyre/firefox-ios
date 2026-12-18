@@ -28,6 +28,9 @@ public final class XRPageSession {
     public internal(set) var isActive = false
     /// The bridge protocol the page speaks: 1 until it posts a v2 message.
     var protocolVersion = 1
+    /// Whether the page shows its own HTML over the camera (the v2 `dom-overlay` feature), where it can draw its
+    /// own controls, such as an exit button.
+    public internal(set) var hasDOMOverlay = false
     public private(set) var showOptions: XRShowOptions = .browser
 
     /// The camera view to place behind the page's web view while the session is active.
@@ -73,6 +76,7 @@ public final class XRPageSession {
     public func end(notifyPage: Bool) {
         guard isActive else { return }
         isActive = false
+        hasDOMOverlay = false
         controller.stop()
         renderer.reset()
         dataCallback = nil

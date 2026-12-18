@@ -6,13 +6,21 @@ import Common
 import UIKit
 
 /// Covers the browser while an XR session runs: the camera view, the page's web view on top of it, a close button
-/// and a status line for tracking problems.
+/// and a status line for tracking problems. A swipe in from the left edge also ends the session.
 final class XRSessionOverlayView: UIView {
+    /// How far a swipe from the left edge must travel to end the session.
+    static let edgeSwipeDistance: CGFloat = 80
+
     var onClose: (() -> Void)?
     /// Long press on the close button; a developer control until the WebXR settings exist.
     var onCloseLongPress: (() -> Void)?
     /// Called when the overlay changes size after its first layout, for example on rotation.
     var onResize: ((CGSize) -> Void)?
+
+    /// Hidden when the page draws its own exit control; the edge swipe still works.
+    var showsCloseButton = true {
+        didSet { closeButton.isHidden = !showsCloseButton }
+    }
 
     var statusMessage: String? {
         didSet {
@@ -51,6 +59,10 @@ final class XRSessionOverlayView: UIView {
         addSubview(closeButton)
         addSubview(statusLabel)
 
+        let edgeSwipe = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgeSwiped(_:)))
+        edgeSwipe.edges = .left
+        addGestureRecognizer(edgeSwipe)
+
         let guide = safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             closeButton.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
@@ -64,6 +76,22 @@ final class XRSessionOverlayView: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    @objc
+    private func edgeSwiped(_ recognizer: UIScreenEdgePanGestureRecognizer) {
+        guard recognizer.state == .ended else { return }
+        if Self.isCompletedEdgeSwipe(translation: recognizer.translation(in: self)) { onClose?() }
+    }
+
+    static func isCompletedEdgeSwipe(translation: CGPoint) -> Bool {
+        translation.x >= edgeSwipeDistance && abs(translation.y) < translation.x
+    }
+
+    /// VoiceOver's escape gesture ends the session, since the close button may be hidden.
+    override func accessibilityPerformEscape() -> Bool {
+        onClose?()
+        return true
     }
 
     @objc

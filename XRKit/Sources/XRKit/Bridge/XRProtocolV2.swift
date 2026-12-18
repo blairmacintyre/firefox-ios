@@ -143,8 +143,10 @@ extension XRPageSession {
             guard !self.isActive else {
                 return self.replyError(id, name: "InvalidStateError", message: "A session is already running")
             }
+            let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional)
+            self.hasDOMOverlay = enabled.contains("dom-overlay")
             self.startSession(request: request, granted: granted)
-            self.reply(id, result: ["enabledFeatures": XRProtocolV2.enabledFeatures(required: required, optional: optional)])
+            self.reply(id, result: ["enabledFeatures": enabled])
         }
     }
 }

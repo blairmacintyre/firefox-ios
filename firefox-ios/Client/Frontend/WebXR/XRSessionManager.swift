@@ -21,6 +21,8 @@ protocol XRSessionHosting: AnyObject {
 @MainActor
 protocol XRManagedSession: AnyObject {
     var cameraView: UIView { get }
+    /// The page shows its own HTML over the camera and can draw its own exit control.
+    var hasDOMOverlay: Bool { get }
     func end(notifyPage: Bool)
     func appDidEnterBackground()
     func appWillEnterForeground()
@@ -109,6 +111,7 @@ final class XRSessionManager {
         }
         let overlay = XRSessionOverlayView(cameraView: session.cameraView)
         overlay.onClose = { [weak self] in self?.endActiveSession() }
+        overlay.showsCloseButton = !session.hasDOMOverlay
         overlay.onCloseLongPress = { [weak self] in self?.cycleVideoDelay() }
         session.videoDelayFrames = videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
@@ -209,6 +212,7 @@ struct XRWebViewState {
     private weak var superview: UIView?
     private var appearance: Appearance
     private let bounces: Bool
+    private let allowsBackSwipe: Bool
     private let insetAdjustment: UIScrollView.ContentInsetAdjustmentBehavior
     private let obscuredInsets: UIEdgeInsets?
     private let contentOffset: CGPoint
@@ -219,6 +223,9 @@ struct XRWebViewState {
         superview = webView.superview
         appearance = Appearance(of: webView)
         bounces = webView.scrollView.bounces
+        allowsBackSwipe = webView.allowsBackForwardNavigationGestures
+        // The session's own edge swipe ends it; WebKit's back swipe would compete with it and leave the page.
+        webView.allowsBackForwardNavigationGestures = false
         insetAdjustment = webView.scrollView.contentInsetAdjustmentBehavior
         contentOffset = webView.scrollView.contentOffset
         if #available(iOS 26.0, *) {
@@ -251,6 +258,7 @@ struct XRWebViewState {
         webView.scrollView.backgroundColor = appearance.scrollViewBackgroundColor
         webView.underPageBackgroundColor = appearance.underPageBackgroundColor
         webView.scrollView.bounces = bounces
+        webView.allowsBackForwardNavigationGestures = allowsBackSwipe
         webView.scrollView.contentInsetAdjustmentBehavior = insetAdjustment
         if #available(iOS 26.0, *), let obscuredInsets {
             webView.obscuredContentInsets = obscuredInsets

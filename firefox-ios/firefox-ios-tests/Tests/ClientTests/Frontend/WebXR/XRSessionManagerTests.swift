@@ -210,6 +210,50 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertEqual(host.sessionDidEndCount, 1)
     }
 
+    func test_sessionDidStart_hidesCloseButtonWhenPageHasDOMOverlay() {
+        let session = MockXRSession(manager: subject)
+        session.hasDOMOverlay = true
+
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertEqual(subject.overlay?.showsCloseButton, false)
+    }
+
+    func test_sessionDidStart_showsCloseButtonWithoutDOMOverlay() {
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertEqual(subject.overlay?.showsCloseButton, true)
+    }
+
+    func test_overlayEscape_endsSession() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+
+        XCTAssertEqual(subject.overlay?.accessibilityPerformEscape(), true)
+
+        XCTAssertNil(subject.activeSession)
+    }
+
+    func test_session_turnsOffBackSwipeAndRestoresIt() {
+        let (webView, _) = makeWebViewInContainer()
+        webView.allowsBackForwardNavigationGestures = true
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: webView, host: host)
+        XCTAssertFalse(webView.allowsBackForwardNavigationGestures)
+
+        session.end(notifyPage: true)
+        XCTAssertTrue(webView.allowsBackForwardNavigationGestures)
+    }
+
+    func test_edgeSwipe_needsMostlyHorizontalTravel() {
+        XCTAssertTrue(XRSessionOverlayView.isCompletedEdgeSwipe(translation: CGPoint(x: 100, y: 20)))
+        XCTAssertFalse(XRSessionOverlayView.isCompletedEdgeSwipe(translation: CGPoint(x: 40, y: 0)))
+        XCTAssertFalse(XRSessionOverlayView.isCompletedEdgeSwipe(translation: CGPoint(x: 100, y: 150)))
+    }
+
     // MARK: - Video delay
 
     func test_sessionDidStart_appliesDefaultVideoDelay() {
@@ -340,6 +384,7 @@ private final class MockXRSession: XRManagedSession {
     private(set) var viewportSizes: [CGSize] = []
     private(set) var lifecycleEvents: [String] = []
     var videoDelayFrames = 0
+    var hasDOMOverlay = false
 
     init(manager: XRSessionManager) {
         self.manager = manager
