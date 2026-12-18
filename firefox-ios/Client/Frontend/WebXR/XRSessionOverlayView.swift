@@ -5,22 +5,17 @@
 import Common
 import UIKit
 
-/// Covers the browser while an XR session runs: the camera view, the page's web view on top of it, a close button
-/// and a status line for tracking problems. A swipe in from the left edge also ends the session.
+/// Covers the browser while an XR session runs: the camera view, the page's web view on top of it, and a status line
+/// for tracking problems. A swipe in from the left edge ends the session.
 final class XRSessionOverlayView: UIView {
     /// How far a swipe from the left edge must travel to end the session.
     static let edgeSwipeDistance: CGFloat = 80
 
     var onClose: (() -> Void)?
-    /// Long press on the close button; a developer control until the WebXR settings exist.
-    var onCloseLongPress: (() -> Void)?
+    /// A three-finger long press; a developer control until the WebXR settings exist.
+    var onDeveloperGesture: (() -> Void)?
     /// Called when the overlay changes size after its first layout, for example on rotation.
     var onResize: ((CGSize) -> Void)?
-
-    /// Hidden when the page draws its own exit control; the edge swipe still works.
-    var showsCloseButton = true {
-        didSet { closeButton.isHidden = !showsCloseButton }
-    }
 
     var statusMessage: String? {
         didSet {
@@ -30,7 +25,6 @@ final class XRSessionOverlayView: UIView {
     }
 
     private let cameraView: UIView
-    private let closeButton = UIButton(type: .close)
     private let statusLabel: UILabel = .build { label in
         label.font = .preferredFont(forTextStyle: .footnote)
         label.adjustsFontForContentSizeCategory = true
@@ -51,22 +45,19 @@ final class XRSessionOverlayView: UIView {
         addSubview(cameraView)
         cameraView.pinToSuperview()
 
-        closeButton.translatesAutoresizingMaskIntoConstraints = false
-        closeButton.accessibilityLabel = XRStrings.close
-        closeButton.addAction(UIAction { [weak self] _ in self?.onClose?() }, for: .primaryActionTriggered)
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(closeButtonLongPressed(_:)))
-        closeButton.addGestureRecognizer(longPress)
-        addSubview(closeButton)
         addSubview(statusLabel)
 
         let edgeSwipe = UIScreenEdgePanGestureRecognizer(target: self, action: #selector(edgeSwiped(_:)))
         edgeSwipe.edges = .left
         addGestureRecognizer(edgeSwipe)
 
+        let developerPress = UILongPressGestureRecognizer(target: self, action: #selector(developerPressed(_:)))
+        developerPress.numberOfTouchesRequired = 3
+        developerPress.minimumPressDuration = 1
+        addGestureRecognizer(developerPress)
+
         let guide = safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            closeButton.topAnchor.constraint(equalTo: guide.topAnchor, constant: 8),
-            closeButton.trailingAnchor.constraint(equalTo: guide.trailingAnchor, constant: -16),
             statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
             statusLabel.trailingAnchor.constraint(lessThanOrEqualTo: guide.trailingAnchor, constant: -16),
             statusLabel.centerXAnchor.constraint(equalTo: guide.centerXAnchor),
@@ -88,19 +79,19 @@ final class XRSessionOverlayView: UIView {
         translation.x >= edgeSwipeDistance && abs(translation.y) < translation.x
     }
 
-    /// VoiceOver's escape gesture ends the session, since the close button may be hidden.
+    /// VoiceOver's escape gesture also ends the session.
     override func accessibilityPerformEscape() -> Bool {
         onClose?()
         return true
     }
 
     @objc
-    private func closeButtonLongPressed(_ recognizer: UILongPressGestureRecognizer) {
+    private func developerPressed(_ recognizer: UILongPressGestureRecognizer) {
         guard recognizer.state == .began else { return }
-        onCloseLongPress?()
+        onDeveloperGesture?()
     }
 
-    /// Places the page between the camera view and the controls.
+    /// Places the page between the camera view and the status line.
     func embed(_ webView: UIView) {
         insertSubview(webView, aboveSubview: cameraView)
         webView.pinToSuperview()

@@ -162,10 +162,4 @@ enum XRStrings {
         table: "WebXR",
         comment: "Shown briefly when the developer changes how long camera images are held. %d is a number of frames."
     )
-    static let close = String(
-        localized: "WebXR.Session.Close",
-        defaultValue: "Stop AR Session",
-        table: "WebXR",
-        comment: "Accessibility label of the button that ends an augmented reality session."
-    )
 }

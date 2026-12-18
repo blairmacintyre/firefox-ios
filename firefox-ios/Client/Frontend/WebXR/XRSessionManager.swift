@@ -21,8 +21,6 @@ protocol XRSessionHosting: AnyObject {
 @MainActor
 protocol XRManagedSession: AnyObject {
     var cameraView: UIView { get }
-    /// The page shows its own HTML over the camera and can draw its own exit control.
-    var hasDOMOverlay: Bool { get }
     func end(notifyPage: Bool)
     func appDidEnterBackground()
     func appWillEnterForeground()
@@ -111,8 +109,7 @@ final class XRSessionManager {
         }
         let overlay = XRSessionOverlayView(cameraView: session.cameraView)
         overlay.onClose = { [weak self] in self?.endActiveSession() }
-        overlay.showsCloseButton = !session.hasDOMOverlay
-        overlay.onCloseLongPress = { [weak self] in self?.cycleVideoDelay() }
+        overlay.onDeveloperGesture = { [weak self] in self?.cycleVideoDelay() }
         session.videoDelayFrames = videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
 
@@ -213,6 +210,9 @@ struct XRWebViewState {
     private var appearance: Appearance
     private let bounces: Bool
     private let allowsBackSwipe: Bool
+    private let scrolls: Bool
+    private let pinchZooms: Bool
+    private let allowsLinkPreview: Bool
     private let insetAdjustment: UIScrollView.ContentInsetAdjustmentBehavior
     private let obscuredInsets: UIEdgeInsets?
     private let contentOffset: CGPoint
@@ -226,6 +226,14 @@ struct XRWebViewState {
         allowsBackSwipe = webView.allowsBackForwardNavigationGestures
         // The session's own edge swipe ends it; WebKit's back swipe would compete with it and leave the page.
         webView.allowsBackForwardNavigationGestures = false
+        // Touches belong to the page during a session: no scrolling, zooming or link previews. The JS layer turns
+        // off double-tap zoom, text selection and callouts with CSS.
+        scrolls = webView.scrollView.isScrollEnabled
+        pinchZooms = webView.scrollView.pinchGestureRecognizer?.isEnabled ?? false
+        allowsLinkPreview = webView.allowsLinkPreview
+        webView.scrollView.isScrollEnabled = false
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = false
+        webView.allowsLinkPreview = false
         insetAdjustment = webView.scrollView.contentInsetAdjustmentBehavior
         contentOffset = webView.scrollView.contentOffset
         if #available(iOS 26.0, *) {
@@ -259,6 +267,9 @@ struct XRWebViewState {
         webView.underPageBackgroundColor = appearance.underPageBackgroundColor
         webView.scrollView.bounces = bounces
         webView.allowsBackForwardNavigationGestures = allowsBackSwipe
+        webView.scrollView.isScrollEnabled = scrolls
+        webView.scrollView.pinchGestureRecognizer?.isEnabled = pinchZooms
+        webView.allowsLinkPreview = allowsLinkPreview
         webView.scrollView.contentInsetAdjustmentBehavior = insetAdjustment
         if #available(iOS 26.0, *), let obscuredInsets {
             webView.obscuredContentInsets = obscuredInsets

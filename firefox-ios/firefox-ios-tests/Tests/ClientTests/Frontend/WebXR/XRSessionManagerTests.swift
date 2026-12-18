@@ -210,23 +210,6 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertEqual(host.sessionDidEndCount, 1)
     }
 
-    func test_sessionDidStart_hidesCloseButtonWhenPageHasDOMOverlay() {
-        let session = MockXRSession(manager: subject)
-        session.hasDOMOverlay = true
-
-        subject.sessionDidStart(session, webView: WKWebView(), host: host)
-
-        XCTAssertEqual(subject.overlay?.showsCloseButton, false)
-    }
-
-    func test_sessionDidStart_showsCloseButtonWithoutDOMOverlay() {
-        let session = MockXRSession(manager: subject)
-
-        subject.sessionDidStart(session, webView: WKWebView(), host: host)
-
-        XCTAssertEqual(subject.overlay?.showsCloseButton, true)
-    }
-
     func test_overlayEscape_endsSession() {
         let session = MockXRSession(manager: subject)
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
@@ -246,6 +229,21 @@ final class XRSessionManagerTests: XCTestCase {
 
         session.end(notifyPage: true)
         XCTAssertTrue(webView.allowsBackForwardNavigationGestures)
+    }
+
+    func test_session_turnsOffPageGesturesAndRestoresThem() {
+        let (webView, _) = makeWebViewInContainer()
+        webView.allowsLinkPreview = true
+        let session = MockXRSession(manager: subject)
+
+        subject.sessionDidStart(session, webView: webView, host: host)
+        XCTAssertFalse(webView.scrollView.isScrollEnabled)
+        XCTAssertFalse(webView.allowsLinkPreview)
+        XCTAssertNotEqual(webView.scrollView.pinchGestureRecognizer?.isEnabled, true)
+
+        session.end(notifyPage: true)
+        XCTAssertTrue(webView.scrollView.isScrollEnabled)
+        XCTAssertTrue(webView.allowsLinkPreview)
     }
 
     func test_edgeSwipe_needsMostlyHorizontalTravel() {
@@ -384,7 +382,6 @@ private final class MockXRSession: XRManagedSession {
     private(set) var viewportSizes: [CGSize] = []
     private(set) var lifecycleEvents: [String] = []
     var videoDelayFrames = 0
-    var hasDOMOverlay = false
 
     init(manager: XRSessionManager) {
         self.manager = manager
