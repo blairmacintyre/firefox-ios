@@ -8,6 +8,10 @@ import Foundation
 struct XRSettings {
     static let layerURLKey = "WebXRLayerURL"
     static let videoDelayFramesKey = "WebXRVideoDelayFrames"
+    static let localServerEnabledKey = "WebXRLocalServerEnabled"
+    static let localServerPortKey = "WebXRLocalServerPort"
+    static let defaultLocalServerPort = 8080
+    static let localServerPorts = 1024...65535
     static let defaultVideoDelayFrames = 1
     static let videoDelayChoices = 0...4
     /// A session left in the background longer than this ends when the app returns.
@@ -38,6 +42,29 @@ struct XRSettings {
             return min(max(frames, Self.videoDelayChoices.lowerBound), Self.videoDelayChoices.upperBound)
         }
         nonmutating set { defaults.set(newValue, forKey: Self.videoDelayFramesKey) }
+    }
+
+    /// Whether the app serves its imported local sites at `http://localhost:<port>/`.
+    var localServerEnabled: Bool {
+        get { defaults.bool(forKey: Self.localServerEnabledKey) }
+        nonmutating set { defaults.set(newValue, forKey: Self.localServerEnabledKey) }
+    }
+
+    var localServerPort: Int {
+        get {
+            let port = defaults.object(forKey: Self.localServerPortKey) as? Int ?? Self.defaultLocalServerPort
+            return Self.localServerPorts.contains(port) ? port : Self.defaultLocalServerPort
+        }
+        nonmutating set { defaults.set(newValue, forKey: Self.localServerPortKey) }
+    }
+
+    /// A port number from text the user typed; `nil` unless it is in `localServerPorts`.
+    static func localServerPort(from text: String?) -> Int? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let port = Int(text),
+              localServerPorts.contains(port)
+        else { return nil }
+        return port
     }
 
     /// An http or https URL with a host, from text the user typed; `nil` for empty or anything else.

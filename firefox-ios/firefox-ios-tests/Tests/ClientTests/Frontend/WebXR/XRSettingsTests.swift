@@ -77,6 +77,46 @@ final class XRSettingsTests: XCTestCase {
         XCTAssertEqual(subject.videoDelayFrames, XRSettings.videoDelayChoices.upperBound)
     }
 
+    // MARK: - Local server
+
+    func test_localServer_defaultsOffOnPort8080() {
+        XCTAssertFalse(subject.localServerEnabled)
+        XCTAssertEqual(subject.localServerPort, 8080)
+    }
+
+    func test_localServerPort_savesAndIgnoresOutOfRange() {
+        subject.localServerPort = 9000
+        XCTAssertEqual(XRSettings(defaults: defaults).localServerPort, 9000)
+
+        defaults.set(80, forKey: XRSettings.localServerPortKey)
+        XCTAssertEqual(subject.localServerPort, 8080)
+    }
+
+    func test_localServerPort_fromText() {
+        XCTAssertEqual(XRSettings.localServerPort(from: " 8081 "), 8081)
+        XCTAssertNil(XRSettings.localServerPort(from: "80"))
+        XCTAssertNil(XRSettings.localServerPort(from: "70000"))
+        XCTAssertNil(XRSettings.localServerPort(from: "port"))
+    }
+
+    func test_localServerPortPersister_validatesSavesAndNotifies() {
+        var changes = 0
+        let persister = XRLocalServerPortPersister(settings: subject) { changes += 1 }
+
+        XCTAssertTrue(XRLocalServerPortPersister.isValid(""))
+        XCTAssertTrue(XRLocalServerPortPersister.isValid("9000"))
+        XCTAssertFalse(XRLocalServerPortPersister.isValid("22"))
+
+        persister.writePersistedValue(value: "9000")
+        persister.writePersistedValue(value: "9000")
+        XCTAssertEqual(persister.readPersistedValue(), "9000")
+        XCTAssertEqual(changes, 1)
+
+        persister.writePersistedValue(value: "")
+        XCTAssertEqual(subject.localServerPort, 8080)
+        XCTAssertEqual(changes, 2)
+    }
+
     func test_videoDelayTitles() {
         XCTAssertEqual(XRSettingsViewController.videoDelayTitle(0), XRStrings.settingsVideoDelayNone)
         XCTAssertEqual(XRSettingsViewController.videoDelayTitle(1), XRStrings.settingsVideoDelayOne)

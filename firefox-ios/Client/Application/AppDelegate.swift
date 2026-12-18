@@ -108,6 +108,7 @@ class AppDelegate: UIResponder,
         // Do this early so that it is ready when the UI is presented.
         webServerUtil = WebServerUtil(readerModeHandler: ReaderModeHandlers(), profile: profile)
         webServerUtil?.setUpWebServer()
+        XRLocalServer.shared.applySettings()
 
         menuBuilderHelper = MenuBuilderHelper()
 

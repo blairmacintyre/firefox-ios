@@ -450,4 +450,175 @@ enum XRStrings {
         table: "WebXR",
         comment: "Shown briefly after the user resets tracking in an AR session."
     )
+    static let serverTitle = String(
+        localized: "WebXR.Server.Title",
+        defaultValue: "Local Web Server",
+        table: "WebXR",
+        comment: "Title of the local web server setting and screen in WebXR settings."
+    )
+    static let serverSection = String(
+        localized: "WebXR.Server.Section",
+        defaultValue: "Server",
+        table: "WebXR",
+        comment: "Section title for the local web server's on/off switch and port."
+    )
+    static let serverRunning = String(
+        localized: "WebXR.Server.Running",
+        defaultValue: "Serving at %@ while the app is open. Only this device can reach it.",
+        table: "WebXR",
+        comment: "Footer when the local web server is running. %@ is its address, such as http://localhost:8080/."
+    )
+    static let serverStopped = String(
+        localized: "WebXR.Server.Stopped",
+        defaultValue: "Off. Turn it on to load the sites below without a network connection.",
+        table: "WebXR",
+        comment: "Footer when the local web server is off."
+    )
+    static let serverFailed = String(
+        localized: "WebXR.Server.Failed",
+        defaultValue: "Could not start: %@ Try another port.",
+        table: "WebXR",
+        comment: "Footer when the local web server failed to start. %@ is the error message."
+    )
+    static let serverSitesSection = String(
+        localized: "WebXR.Server.Sites.Section",
+        defaultValue: "Sites",
+        table: "WebXR",
+        comment: "Section title listing the websites imported into the local web server."
+    )
+    static let serverSitesFooter = String(
+        localized: "WebXR.Server.Sites.Footer",
+        defaultValue: """
+        Each site comes from a .zip file and is served at %@<name>/. \
+        If all its files are inside one folder, that folder becomes the site.
+        """,
+        table: "WebXR",
+        comment: "Footer of the local sites list. %@ is the server address, such as http://localhost:8080/."
+    )
+    static let serverAddFromFiles = String(
+        localized: "WebXR.Server.AddFromFiles",
+        defaultValue: "Add .zip from Files…",
+        table: "WebXR",
+        comment: "Row that imports a website from a .zip file chosen in the Files app."
+    )
+    static let serverAddFromURL = String(
+        localized: "WebXR.Server.AddFromURL",
+        defaultValue: "Download .zip from URL…",
+        table: "WebXR",
+        comment: "Row that downloads a .zip file from a web address and imports it as a website."
+    )
+    static let serverAddTitle = String(
+        localized: "WebXR.Server.AddTitle",
+        defaultValue: "Add Site",
+        table: "WebXR",
+        comment: "Title of the prompt that asks for the name of a new local site."
+    )
+    static let serverNameMessage = String(
+        localized: "WebXR.Server.NameMessage",
+        defaultValue: "Letters, digits, - _ and . only. The name is part of the site's address.",
+        table: "WebXR",
+        comment: "Explains which characters a local site name can use."
+    )
+    static let serverDownloadMessage = String(
+        localized: "WebXR.Server.DownloadMessage",
+        defaultValue: "The address of a .zip file containing the site.",
+        table: "WebXR",
+        comment: "Message in the prompt for a .zip file's web address."
+    )
+    static let serverDownload = String(
+        localized: "WebXR.Server.Download",
+        defaultValue: "Download",
+        table: "WebXR",
+        comment: "Button that starts downloading a .zip file."
+    )
+    static let serverSave = String(
+        localized: "WebXR.Server.Save",
+        defaultValue: "Save",
+        table: "WebXR",
+        comment: "Button that confirms a local site name."
+    )
+    static let serverOpen = String(
+        localized: "WebXR.Server.Open",
+        defaultValue: "Open in New Tab",
+        table: "WebXR",
+        comment: "Action that opens a local site in a new browser tab."
+    )
+    static let serverCopyAddress = String(
+        localized: "WebXR.Server.CopyAddress",
+        defaultValue: "Copy Address",
+        table: "WebXR",
+        comment: "Action that copies a local site's address."
+    )
+    static let serverRename = String(
+        localized: "WebXR.Server.Rename",
+        defaultValue: "Rename",
+        table: "WebXR",
+        comment: "Action that renames a local site."
+    )
+    static let serverReplace = String(
+        localized: "WebXR.Server.Replace",
+        defaultValue: "Replace…",
+        table: "WebXR",
+        comment: "Action that replaces a local site's files with another .zip file."
+    )
+    static let serverReplaceConfirm = String(
+        localized: "WebXR.Server.ReplaceConfirm",
+        defaultValue: "Replace “%@”?",
+        table: "WebXR",
+        comment: "Asks before replacing an existing local site. %@ is the site name."
+    )
+    static let serverDelete = String(
+        localized: "WebXR.Server.Delete",
+        defaultValue: "Delete",
+        table: "WebXR",
+        comment: "Action that deletes a local site."
+    )
+    static let serverImporting = String(
+        localized: "WebXR.Server.Importing",
+        defaultValue: "Adding Site…",
+        table: "WebXR",
+        comment: "Shown while a .zip file is downloaded or unpacked."
+    )
+    static let serverErrorTitle = String(
+        localized: "WebXR.Server.ErrorTitle",
+        defaultValue: "Couldn’t Add Site",
+        table: "WebXR",
+        comment: "Title of the alert when importing or changing a local site fails."
+    )
+    static let serverOK = String(
+        localized: "WebXR.Server.OK",
+        defaultValue: "OK",
+        table: "WebXR",
+        comment: "Dismisses an error alert."
+    )
+    static let serverInvalidName = String(
+        localized: "WebXR.Server.InvalidName",
+        defaultValue: "Use only letters, digits, - _ and ., not starting with a dot.",
+        table: "WebXR",
+        comment: "Error when a local site name has characters that are not allowed."
+    )
+    static let serverNameTaken = String(
+        localized: "WebXR.Server.NameTaken",
+        defaultValue: "Another site already has that name.",
+        table: "WebXR",
+        comment: "Error when renaming a local site to a name already in use."
+    )
+    static let serverEmptyZip = String(
+        localized: "WebXR.Server.EmptyZip",
+        defaultValue: "The .zip file is empty.",
+        table: "WebXR",
+        comment: "Error when an imported .zip file has no files."
+    )
+    static let serverBadZip = String(
+        localized: "WebXR.Server.BadZip",
+        defaultValue: "This file isn’t a .zip file that can be read.",
+        table: "WebXR",
+        comment: "Error when an imported file is not a readable .zip file."
+    )
+    static let serverOff = String(
+        localized: "WebXR.Server.Off",
+        defaultValue: "Off",
+        table: "WebXR",
+        comment: "Status of the local web server row in WebXR settings when the server is off."
+    )
 }

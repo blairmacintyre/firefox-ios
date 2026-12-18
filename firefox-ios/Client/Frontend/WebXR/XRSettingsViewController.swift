@@ -8,6 +8,7 @@ import UIKit
 /// The row in Settings that opens the WebXR settings.
 final class XRSettingsEntrySetting: Setting {
     private let windowUUID: WindowUUID
+    private weak var settingsDelegate: SettingsDelegate?
 
     override var accessoryView: UIImageView? {
         guard let theme else { return nil }
@@ -16,6 +17,7 @@ final class XRSettingsEntrySetting: Setting {
 
     init(settings: SettingsTableViewController) {
         windowUUID = settings.windowUUID
+        settingsDelegate = settings.settingsDelegate
         super.init(title: NSAttributedString(
             string: XRStrings.settingsTitle,
             attributes: [.foregroundColor: settings.currentTheme().colors.textPrimary]
@@ -23,7 +25,9 @@ final class XRSettingsEntrySetting: Setting {
     }
 
     override func onClick(_ navigationController: UINavigationController?) {
-        navigationController?.pushViewController(XRSettingsViewController(windowUUID: windowUUID), animated: true)
+        let controller = XRSettingsViewController(windowUUID: windowUUID)
+        controller.settingsDelegate = settingsDelegate
+        navigationController?.pushViewController(controller, animated: true)
     }
 }
 
@@ -49,7 +53,24 @@ final class XRSettingsViewController: SettingsTableViewController {
     }
 
     override func generateSettings() -> [SettingSection] {
-        return [layerSection(), videoDelaySection(), sitesSection()]
+        return [layerSection(), serverSection(), videoDelaySection(), sitesSection()]
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reload()
+    }
+
+    private func serverSection() -> SettingSection {
+        let server = XRLocalServer.shared
+        let status = server.isRunning ? String(server.port) : XRStrings.serverOff
+        let row = XRActionSetting(title: XRStrings.serverTitle, status: status, showsDisclosure: true) { [weak self] in
+            guard let self else { return }
+            let controller = XRLocalServerSettingsViewController(windowUUID: self.windowUUID)
+            controller.settingsDelegate = self.settingsDelegate
+            self.navigationController?.pushViewController(controller, animated: true)
+        }
+        return SettingSection(title: nil, children: [row])
     }
 
     private func layerSection() -> SettingSection {
@@ -172,19 +193,27 @@ struct XRLayerURLPersister: SettingValuePersister {
 final class XRActionSetting: Setting {
     private let statusText: String?
     private let isDestructive: Bool
+    private let showsDisclosure: Bool
     private let action: (() -> Void)?
 
     override var status: NSAttributedString? {
         statusText.map { NSAttributedString(string: $0) }
     }
 
+    override var accessoryView: UIImageView? {
+        guard showsDisclosure, let theme else { return nil }
+        return SettingDisclosureUtility.buildDisclosureIndicator(theme: theme)
+    }
+
     init(title: String,
          status: String? = nil,
          isDestructive: Bool = false,
+         showsDisclosure: Bool = false,
          enabled: Bool = true,
          action: (() -> Void)? = nil) {
         self.statusText = status
         self.isDestructive = isDestructive
+        self.showsDisclosure = showsDisclosure
         self.action = action
         super.init(title: NSAttributedString(string: title), enabled: enabled)
     }
