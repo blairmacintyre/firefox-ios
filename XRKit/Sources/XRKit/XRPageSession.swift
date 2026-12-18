@@ -28,6 +28,8 @@ public final class XRPageSession {
     public internal(set) var isActive = false
     /// The bridge protocol the page speaks: 1 until it posts a v2 message.
     var protocolVersion = 1
+    /// v2 hit-test sources by the page's source ID, cast every frame.
+    var hitTestSources: [Int: XRHitTestSource] = [:]
     public private(set) var showOptions: XRShowOptions = .browser
 
     /// The camera view to place behind the page's web view while the session is active.
@@ -73,6 +75,7 @@ public final class XRPageSession {
     public func end(notifyPage: Bool) {
         guard isActive else { return }
         isActive = false
+        hitTestSources.removeAll()
         controller.stop()
         renderer.reset()
         dataCallback = nil
@@ -321,7 +324,7 @@ public final class XRPageSession {
     private func send(_ frame: ARFrame, viewport: XRViewport) {
         guard isActive else { return }
         if protocolVersion == 2 {
-            push(XRProtocolV2.frameMessage(for: frame, viewport: viewport, controller: controller))
+            push(v2FrameMessage(for: frame, viewport: viewport))
             return
         }
         guard let dataCallback else { return }

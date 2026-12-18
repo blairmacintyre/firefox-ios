@@ -11,7 +11,11 @@ enum XRProtocolV2 {
     static let handlerName = "webxr"
 
     /// Session features this build can enable.
-    static let supportedFeatures: Set<String> = ["viewer", "local", "local-floor", "unbounded", "dom-overlay"]
+    static let supportedFeatures: Set<String> = [
+        "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors"
+    ]
+    /// Features that reveal the shape of the user's surroundings, so they need world-sensing permission.
+    static let worldSensingFeatures: Set<String> = ["hit-test", "anchors"]
 
     /// The script that hands `message` to the page.
     static func receiveScript(_ message: [String: Any]) -> String? {
@@ -19,10 +23,19 @@ enum XRProtocolV2 {
         return "window.__webxrIOS&&window.__webxrIOS.receive(\(json))"
     }
 
-    /// The features a session gets: all required ones (already checked as supported) and the supported optional ones.
-    static func enabledFeatures(required: [String], optional: [String]) -> [String] {
+    /// The features a session gets: all required ones (already checked as supported and allowed) and the supported
+    /// optional ones the permission allows.
+    static func enabledFeatures(required: [String], optional: [String], authorization: XRAuthorization) -> [String] {
         var seen = Set<String>()
-        return (required + optional.filter(supportedFeatures.contains)).filter { seen.insert($0).inserted }
+        let allowedOptional = optional.filter {
+            supportedFeatures.contains($0) && (authorization.allowsWorldSensing || !worldSensingFeatures.contains($0))
+        }
+        return (required + allowedOptional).filter { seen.insert($0).inserted }
+    }
+
+    /// The permission level to ask for.
+    static func requestedAuthorization(required: [String], optional: [String]) -> XRAuthorization {
+        (required + optional).contains(where: worldSensingFeatures.contains) ? .worldSensing : .minimal
     }
 
     static func unsupportedFeature(in required: [String]) -> String? {
@@ -36,21 +49,6 @@ enum XRProtocolV2 {
         case .relocalizing: return "relocalizing"
         case .initializing, .excessiveMotion, .insufficientFeatures: return "limited"
         }
-    }
-
-    @MainActor
-    static func frameMessage(for frame: ARFrame, viewport: XRViewport, controller: XRSessionController) -> [String: Any] {
-        let view = frame.camera.viewMatrix(for: viewport.orientation)
-        var message: [String: Any] = [
-            "type": "frame",
-            "timestamp": XRFrameSync<ARFrame>.pageTimestamp(frame.timestamp),
-            "viewer": view.inverse.columnMajorArray,
-            "projection": controller.projectionMatrix(for: frame, viewport: viewport).columnMajorArray,
-            "viewport": ["width": viewport.size.width, "height": viewport.size.height],
-            "tracking": trackingName(XRTrackingStatus(frame.camera.trackingState))
-        ]
-        if let floor = floorHeight(in: frame) { message["floor"] = floor }
-        return message
     }
 
     /// The floor's height in world coordinates: a plane ARKit classified as floor, or else the lowest large
@@ -85,6 +83,16 @@ extension XRPageSession {
             end(notifyPage: false)
         case "frameDone":
             renderer.pageDidRenderFrame(pageTimestamp: (fields["timestamp"] as? NSNumber)?.intValue)
+        case "hitTestSource", "updateHitTestSource":
+            guard let sourceID = (fields["sourceId"] as? NSNumber)?.intValue,
+                  let source = XRHitTestSource(fields: fields) else { return }
+            hitTestSources[sourceID] = source
+        case "cancelHitTestSource":
+            if let sourceID = (fields["sourceId"] as? NSNumber)?.intValue { hitTestSources[sourceID] = nil }
+        case "createAnchor":
+            createAnchorV2(fields, id: id)
+        case "deleteAnchor":
+            if let anchorID = fields["anchorId"] as? String { controller.removeAnchors(ids: [anchorID]) }
         default:
             replyError(id, name: "NotSupportedError", message: "Unknown message \"\(type)\"")
         }
@@ -133,19 +141,124 @@ extension XRPageSession {
         guard let url = currentURL(), let origin = Self.origin(of: url) else {
             return replyError(id, name: "SecurityError", message: "No web page is loaded")
         }
-        let request = XRSessionRequest(origin: origin, requested: .minimal, useGeoAlignment: false)
+        let requested = XRProtocolV2.requestedAuthorization(required: required, optional: optional)
+        let request = XRSessionRequest(origin: origin, requested: requested, useGeoAlignment: false)
         Task { [weak self] in
             guard let self, let delegate = self.delegate else { return }
             let granted = await delegate.pageSession(self, authorizationFor: request)
-            guard granted.allowsSession else {
+            let needsWorld = required.contains(where: XRProtocolV2.worldSensingFeatures.contains)
+            guard granted.allowsSession, granted.allowsWorldSensing || !needsWorld else {
                 return self.replyError(id, name: "NotAllowedError", message: "The user did not allow the session")
             }
             guard !self.isActive else {
                 return self.replyError(id, name: "InvalidStateError", message: "A session is already running")
             }
-            let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional)
+            let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, authorization: granted)
             self.startSession(request: request, granted: granted)
             self.reply(id, result: ["enabledFeatures": enabled])
         }
+    }
+
+    private func createAnchorV2(_ fields: [String: Any], id: Int?) {
+        guard isActive else { return replyError(id, name: "InvalidStateError", message: "No session is running") }
+        guard let transform = simd_float4x4(jsonValue: fields["transform"]) else {
+            return replyError(id, name: "TypeError", message: "The anchor needs a transform")
+        }
+        let anchorID = UUID().uuidString
+        guard controller.addAnchor(id: anchorID, transform: transform) else {
+            return replyError(id, name: "OperationError", message: "The anchor could not be created")
+        }
+        reply(id, result: ["anchorId": anchorID])
+    }
+
+    func v2FrameMessage(for frame: ARFrame, viewport: XRViewport) -> [String: Any] {
+        let viewer = frame.camera.viewMatrix(for: viewport.orientation).inverse
+        var message: [String: Any] = [
+            "type": "frame",
+            "timestamp": XRFrameSync<ARFrame>.pageTimestamp(frame.timestamp),
+            "viewer": viewer.columnMajorArray,
+            "projection": controller.projectionMatrix(for: frame, viewport: viewport).columnMajorArray,
+            "viewport": ["width": viewport.size.width, "height": viewport.size.height],
+            "tracking": XRProtocolV2.trackingName(XRTrackingStatus(frame.camera.trackingState))
+        ]
+        if let floor = XRProtocolV2.floorHeight(in: frame) { message["floor"] = floor }
+        if !hitTestSources.isEmpty {
+            message["hitTests"] = Dictionary(uniqueKeysWithValues: hitTestSources.map { sourceID, source in
+                (String(sourceID), source.cast(in: controller.session, viewer: viewer).map(\.columnMajorArray))
+            })
+        }
+        let pageAnchors = frame.anchors.compactMap { anchor -> [String: Any]? in
+            guard !(anchor is ARPlaneAnchor),
+                  let id = controller.anchors.userID(forARKitID: anchor.identifier) else { return nil }
+            return ["id": id, "transform": anchor.transform.columnMajorArray]
+        }
+        if !pageAnchors.isEmpty { message["anchors"] = pageAnchors }
+        return message
+    }
+}
+
+/// A ray the page wants cast against the world every frame.
+struct XRHitTestSource {
+    /// Rays relative to the viewer move with the camera; others are fixed in world coordinates.
+    let isViewerRelative: Bool
+    let origin: SIMD3<Float>
+    let direction: SIMD3<Float>
+    let targets: [ARRaycastQuery.Target]
+    /// The most results returned per frame.
+    static let maximumResults = 8
+
+    init?(fields: [String: Any]) {
+        guard let origin = Self.vector(fields["origin"]), let direction = Self.vector(fields["direction"]),
+              simd_length(direction) > 0 else { return nil }
+        self.init(
+            isViewerRelative: fields["space"] as? String == "viewer",
+            origin: origin,
+            direction: simd_normalize(direction),
+            entityTypes: (fields["entityTypes"] as? [Any] ?? []).compactMap { $0 as? String }
+        )
+    }
+
+    init(isViewerRelative: Bool, origin: SIMD3<Float>, direction: SIMD3<Float>, entityTypes: [String]) {
+        self.isViewerRelative = isViewerRelative
+        self.origin = origin
+        self.direction = direction
+        self.targets = Self.targets(for: entityTypes)
+    }
+
+    /// `plane` hits planes ARKit has found; `point` and `mesh` also hit surfaces it estimates from feature points or
+    /// the LiDAR mesh.
+    static func targets(for entityTypes: [String]) -> [ARRaycastQuery.Target] {
+        var targets: [ARRaycastQuery.Target] = []
+        if entityTypes.isEmpty || entityTypes.contains("plane") { targets.append(.existingPlaneGeometry) }
+        if entityTypes.contains("point") || entityTypes.contains("mesh") { targets.append(.estimatedPlane) }
+        return targets
+    }
+
+    /// The ray in world coordinates for a viewer pose.
+    func worldRay(viewer: simd_float4x4) -> (origin: SIMD3<Float>, direction: SIMD3<Float>) {
+        guard isViewerRelative else { return (origin, direction) }
+        let o = viewer * SIMD4(origin, 1)
+        let d = viewer * SIMD4(direction, 0)
+        return (SIMD3(o.x, o.y, o.z), simd_normalize(SIMD3(d.x, d.y, d.z)))
+    }
+
+    /// Hit poses, nearest first: positioned on the surface with the Y axis along its normal.
+    @MainActor
+    func cast(in session: ARSession, viewer: simd_float4x4) -> [simd_float4x4] {
+        let ray = worldRay(viewer: viewer)
+        let hits = targets.flatMap { target in
+            session.raycast(ARRaycastQuery(origin: ray.origin, direction: ray.direction, allowing: target, alignment: .any))
+        }
+        return hits
+            .map { (distance: simd_distance($0.worldTransform.translation, ray.origin), transform: $0.worldTransform) }
+            .sorted { $0.distance < $1.distance }
+            .prefix(Self.maximumResults)
+            .map(\.transform)
+    }
+
+    private static func vector(_ value: Any?) -> SIMD3<Float>? {
+        guard let array = value as? [Any], array.count == 3 else { return nil }
+        let numbers = array.compactMap { ($0 as? NSNumber)?.floatValue }
+        return numbers.count == 3 ? SIMD3(numbers[0], numbers[1], numbers[2]) : nil
     }
 }

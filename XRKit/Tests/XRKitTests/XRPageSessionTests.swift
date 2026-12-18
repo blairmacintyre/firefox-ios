@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/
 
+import ARKit
 import XCTest
 @testable import XRKit
 
@@ -171,9 +172,73 @@ final class XRPageSessionTests: XCTestCase {
 
     func testV2EnabledFeaturesKeepRequiredAndSupportedOptional() {
         XCTAssertEqual(
-            XRProtocolV2.enabledFeatures(required: ["viewer", "local"], optional: ["local", "dom-overlay", "hit-test"]),
-            ["viewer", "local", "dom-overlay"]
+            XRProtocolV2.enabledFeatures(
+                required: ["viewer", "local"],
+                optional: ["local", "dom-overlay", "hit-test", "depth-sensing"],
+                authorization: .worldSensing
+            ),
+            ["viewer", "local", "dom-overlay", "hit-test"]
         )
+    }
+
+    func testV2OptionalWorldFeaturesNeedWorldSensing() {
+        XCTAssertEqual(
+            XRProtocolV2.enabledFeatures(
+                required: ["viewer"], optional: ["hit-test", "anchors", "dom-overlay"], authorization: .minimal
+            ),
+            ["viewer", "dom-overlay"]
+        )
+    }
+
+    func testV2HitTestAsksForWorldSensing() {
+        XCTAssertEqual(XRProtocolV2.requestedAuthorization(required: ["local"], optional: ["anchors"]), .worldSensing)
+        XCTAssertEqual(XRProtocolV2.requestedAuthorization(required: ["local"], optional: ["dom-overlay"]), .minimal)
+    }
+
+    func testV2RequiredWorldFeatureIsRefusedWithMinimalPermission() async throws {
+        let session = try makeSession()
+        delegate.answer = .minimal
+        delegate.answered = expectation(description: "asked")
+
+        session.handleMessage(named: "webxr", body: [
+            "v": 2, "type": "requestSession", "id": 3, "mode": "immersive-ar",
+            "requiredFeatures": ["viewer", "local", "hit-test"], "optionalFeatures": []
+        ])
+        await fulfillment(of: [delegate.answered!], timeout: 2)
+        await Task.yield()
+
+        XCTAssertEqual(delegate.requests.first?.requested, .worldSensing)
+        XCTAssertFalse(session.isActive)
+        XCTAssertTrue(try XCTUnwrap(v2Replies().first).contains(#""name":"NotAllowedError""#))
+    }
+
+    func testV2HitTestSourcesAreStoredAndCancelled() throws {
+        let session = try makeSession()
+        let ray: [String: Any] = ["origin": [0, 0, 0], "direction": [0, 0, -2], "space": "viewer", "entityTypes": ["plane"]]
+
+        session.handleMessage(named: "webxr", body: ray.merging(["v": 2, "type": "hitTestSource", "sourceId": 4]) { $1 })
+        XCTAssertEqual(session.hitTestSources[4]?.direction, SIMD3(0, 0, -1))
+
+        session.handleMessage(named: "webxr", body: ["v": 2, "type": "cancelHitTestSource", "sourceId": 4])
+        XCTAssertNil(session.hitTestSources[4])
+    }
+
+    func testHitTestRayFollowsTheViewer() {
+        let source = XRHitTestSource(
+            isViewerRelative: true, origin: .zero, direction: SIMD3(0, 0, -1), entityTypes: ["plane"]
+        )
+        var viewer = matrix_identity_float4x4
+        viewer.columns.3 = SIMD4(1, 2, 3, 1)
+
+        let ray = source.worldRay(viewer: viewer)
+
+        XCTAssertEqual(ray.origin, SIMD3(1, 2, 3))
+        XCTAssertEqual(ray.direction, SIMD3(0, 0, -1))
+    }
+
+    func testHitTestEntityTypesMapToRaycastTargets() {
+        XCTAssertEqual(XRHitTestSource.targets(for: ["plane"]), [.existingPlaneGeometry])
+        XCTAssertEqual(XRHitTestSource.targets(for: ["point", "plane"]), [.existingPlaneGeometry, .estimatedPlane])
     }
 
     func testV2TrackingNames() {
