@@ -384,11 +384,53 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertEqual(session.endCalls, [true])
     }
 
-    func test_overlayMenuGesture_isWired() {
+    func test_edgeSwipe_opensMenuInOverlay() {
         let session = MockXRSession(manager: subject)
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
 
-        XCTAssertNotNil(subject.overlay?.onMenuGesture)
+        subject.overlay?.onMenuRequest?()
+
+        let menu = subject.overlay?.menu
+        XCTAssertTrue(menu?.superview === subject.overlay)
+        XCTAssertEqual(menu?.buttons.map { $0.configuration?.title }, subject.sessionMenuItems().map(\.title))
+        XCTAssertTrue(session.endCalls.isEmpty)
+    }
+
+    func test_menu_secondRequestWhileShowing_keepsOneMenu() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+        subject.showSessionMenu()
+        let first = subject.overlay?.menu
+
+        subject.showSessionMenu()
+
+        XCTAssertTrue(subject.overlay?.menu === first)
+        XCTAssertEqual(subject.overlay?.subviews.filter { $0 is XRSessionMenuView }.count, 1)
+    }
+
+    func test_menu_backdropTap_closesWithoutAction() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+        subject.showSessionMenu()
+        let menu = subject.overlay?.menu
+
+        menu?.sendActions(for: .touchUpInside)
+
+        XCTAssertNil(subject.overlay?.menu)
+        XCTAssertNil(menu?.superview)
+        XCTAssertTrue(session.endCalls.isEmpty)
+        XCTAssertEqual(session.resetCount, 0)
+    }
+
+    func test_menu_choosingAction_closesAndRuns() {
+        let session = MockXRSession(manager: subject)
+        subject.sessionDidStart(session, webView: WKWebView(), host: host)
+        subject.showSessionMenu()
+
+        subject.overlay?.menu?.buttons.first?.sendActions(for: .primaryActionTriggered)
+
+        XCTAssertNil(subject.overlay?.menu)
+        XCTAssertEqual(session.resetCount, 1)
     }
 
     // MARK: - Background
@@ -467,7 +509,7 @@ final class XRSessionManagerTests: XCTestCase {
         XCTAssertTrue(session.endCalls.isEmpty)
     }
 
-    func test_overlayCloseButton_endsSessionNotifyingPage() {
+    func test_overlayOnClose_endsSessionNotifyingPage() {
         let session = MockXRSession(manager: subject)
         subject.sessionDidStart(session, webView: WKWebView(), host: host)
 

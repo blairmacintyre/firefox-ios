@@ -6,14 +6,15 @@ import Common
 import UIKit
 
 /// Covers the browser while an XR session runs: the camera view, the page's web view on top of it, and a status line
-/// for tracking problems. A swipe in from the left edge ends the session.
+/// for tracking problems. A swipe in from the left edge opens the session menu.
 final class XRSessionOverlayView: UIView {
-    /// How far a swipe from the left edge must travel to end the session.
+    /// How far a swipe from the left edge must travel to open the session menu.
     static let edgeSwipeDistance: CGFloat = 80
 
+    /// VoiceOver's escape gesture, which ends the session.
     var onClose: (() -> Void)?
-    /// A one-second press with three fingers, which opens the session menu; passes the touch point.
-    var onMenuGesture: ((CGPoint) -> Void)?
+    /// A swipe in from the left edge, which opens the session menu.
+    var onMenuRequest: (() -> Void)?
     /// Called when the overlay changes size after its first layout, for example on rotation.
     var onResize: ((CGSize) -> Void)?
 
@@ -51,11 +52,6 @@ final class XRSessionOverlayView: UIView {
         edgeSwipe.edges = .left
         addGestureRecognizer(edgeSwipe)
 
-        let menuPress = UILongPressGestureRecognizer(target: self, action: #selector(menuPressed(_:)))
-        menuPress.numberOfTouchesRequired = 3
-        menuPress.minimumPressDuration = 1
-        addGestureRecognizer(menuPress)
-
         let guide = safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             statusLabel.leadingAnchor.constraint(greaterThanOrEqualTo: guide.leadingAnchor, constant: 16),
@@ -72,7 +68,7 @@ final class XRSessionOverlayView: UIView {
     @objc
     private func edgeSwiped(_ recognizer: UIScreenEdgePanGestureRecognizer) {
         guard recognizer.state == .ended else { return }
-        if Self.isCompletedEdgeSwipe(translation: recognizer.translation(in: self)) { onClose?() }
+        if Self.isCompletedEdgeSwipe(translation: recognizer.translation(in: self)) { onMenuRequest?() }
     }
 
     static func isCompletedEdgeSwipe(translation: CGPoint) -> Bool {
@@ -85,10 +81,18 @@ final class XRSessionOverlayView: UIView {
         return true
     }
 
-    @objc
-    private func menuPressed(_ recognizer: UILongPressGestureRecognizer) {
-        guard recognizer.state == .began else { return }
-        onMenuGesture?(recognizer.location(in: self))
+    private(set) var menu: XRSessionMenuView?
+
+    /// Shows the session menu over everything else, unless it is already showing.
+    func showMenu(_ items: [XRSessionMenuItem]) {
+        guard menu == nil else { return }
+        let menu = XRSessionMenuView(items: items)
+        menu.translatesAutoresizingMaskIntoConstraints = false
+        menu.onDismiss = { [weak self] in self?.menu = nil }
+        addSubview(menu)
+        menu.pinToSuperview()
+        self.menu = menu
+        UIAccessibility.post(notification: .screenChanged, argument: menu.buttons.first)
     }
 
     /// Places the page between the camera view and the status line.

@@ -122,7 +122,7 @@ final class XRSessionManager {
         }
         let overlay = XRSessionOverlayView(cameraView: session.cameraView)
         overlay.onClose = { [weak self] in self?.endActiveSession() }
-        overlay.onMenuGesture = { [weak self] point in self?.showSessionMenu(at: point) }
+        overlay.onMenuRequest = { [weak self] in self?.showSessionMenu() }
         session.videoDelayFrames = settings.videoDelayFrames
         overlay.onResize = { [weak session] size in session?.viewportDidChange(to: size) }
 
@@ -163,7 +163,7 @@ final class XRSessionManager {
 
     // MARK: - Session menu
 
-    /// The items of the menu opened with a three-finger press during a session.
+    /// The items of the menu opened with a swipe in from the left edge during a session.
     func sessionMenuItems() -> [XRSessionMenuItem] {
         guard let activeSession else { return [] }
         let surfacesTitle = activeSession.showsPlanes ? XRStrings.menuHideSurfaces : XRStrings.menuShowSurfaces
@@ -181,18 +181,8 @@ final class XRSessionManager {
         ]
     }
 
-    func showSessionMenu(at point: CGPoint) {
-        guard let sessionViewController, let overlay, sessionViewController.presentedViewController == nil else {
-            return
-        }
-        let menu = UIAlertController(title: nil, message: nil, preferredStyle: .actionSheet)
-        for item in sessionMenuItems() {
-            menu.addAction(UIAlertAction(title: item.title, style: item.style) { _ in item.action() })
-        }
-        menu.addAction(UIAlertAction(title: XRStrings.cancel, style: .cancel))
-        menu.popoverPresentationController?.sourceView = overlay
-        menu.popoverPresentationController?.sourceRect = CGRect(origin: point, size: .zero)
-        sessionViewController.present(menu, animated: true)
+    func showSessionMenu() {
+        overlay?.showMenu(sessionMenuItems())
     }
 
     func resetTracking() {
