@@ -397,6 +397,14 @@ final class ShareManagerTests: XCTestCase {
         XCTAssertEqual(customActivityType.activityType, testShareActivityType)
     }
 
+    func testCustomApplicationActivities_withoutMozillaServices_omitsSendToDevice() {
+        MozillaServices.enabled = false
+
+        let activityItems = ShareManager.getApplicationActivities(forShareType: .site(url: testWebURL))
+
+        XCTAssertTrue(activityItems.isEmpty)
+    }
+
     func testCustomApplicationActivities_forFileShareWithNoRemoteURL_DoesNotAddSendToDevice() throws {
         // Simulate file share for downloaded files
         let testShareType = ShareType.file(url: testFileURL, remoteURL: nil)

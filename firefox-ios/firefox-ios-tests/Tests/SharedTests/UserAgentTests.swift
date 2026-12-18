@@ -48,14 +48,14 @@ final class UserAgentTests: XCTestCase {
         let ua = UserAgent.getUserAgent(domain: "www.google.com", platform: .Desktop)
 
         XCTAssertEqual(ua, CustomUserAgentConstant.googleDesktopUserAgent)
-        XCTAssertTrue(ua.contains("FxiOS/"))
+        XCTAssertTrue(ua.contains("WXRiOS/"))
     }
 
     func testGetUserAgentDesktop_withGoogleCcTLD_returnsGoogleDesktopUserAgent() {
         let ua = UserAgent.getUserAgent(domain: "google.co.uk", platform: .Desktop)
 
         XCTAssertEqual(ua, CustomUserAgentConstant.googleDesktopUserAgent)
-        XCTAssertTrue(ua.contains("FxiOS/"))
+        XCTAssertTrue(ua.contains("WXRiOS/"))
     }
 
     func testGetUserAgentMobile_withGoogleDomain_returnsDefaultMobileUserAgent() {
@@ -64,10 +64,10 @@ final class UserAgentTests: XCTestCase {
         XCTAssertEqual(ua, UserAgent.mobileUserAgent())
     }
 
-    func testGetUserAgentDesktop_withNonGoogleDomain_doesNotContainFxiOS() {
+    func testGetUserAgentDesktop_withNonGoogleDomain_doesNotContainWXRiOS() {
         let ua = UserAgent.getUserAgent(domain: "example.com", platform: .Desktop)
 
         XCTAssertEqual(ua, UserAgent.desktopUserAgent())
-        XCTAssertFalse(ua.contains("FxiOS/"))
+        XCTAssertFalse(ua.contains("WXRiOS/"))
     }
 }

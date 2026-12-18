@@ -54,7 +54,7 @@ final class PasswordManagerViewModel {
         queryLogins(query ?? "") { [weak self] logins in
             self?.setLogins(logins)
             // Loading breaches is a heavy operation hence loading it once per opening logins screen
-            guard self?.hasLoadedBreaches == false else { return }
+            guard self?.hasLoadedBreaches == false, MozillaServices.enabled else { return }
             self?.breachAlertsManager.loadBreaches(completion: { _ in
                 ensureMainThread {
                     guard let self = self else { return }
