@@ -54,95 +54,97 @@ final class XRPermissionsTests: XCTestCase {
     func test_store_nothingRemembered_returnsNil() {
         let subject = XRPermissionStore()
 
-        XCTAssertNil(subject.authorization(for: request(.minimal), isPrivate: false))
+        XCTAssertNil(subject.grant(for: request(.minimal), isPrivate: false)?.authorization)
     }
 
     func test_store_rememberedGrant_coversSameRequest() {
         var subject = XRPermissionStore()
 
-        subject.remember(.worldSensing, for: request(.worldSensing), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .worldSensing), for: request(.worldSensing), isPrivate: false)
 
-        XCTAssertEqual(subject.authorization(for: request(.worldSensing), isPrivate: false), .worldSensing)
+        XCTAssertEqual(subject.grant(for: request(.worldSensing), isPrivate: false)?.authorization, .worldSensing)
     }
 
     func test_store_rememberedGrant_isCappedAtNarrowerRequest() {
         var subject = XRPermissionStore()
 
-        subject.remember(.videoCameraAccess, for: request(.videoCameraAccess), isPrivate: false)
+        let cameraGrant = XRSessionGrant(authorization: .videoCameraAccess)
+        subject.remember(cameraGrant, for: request(.videoCameraAccess), isPrivate: false)
 
-        XCTAssertEqual(subject.authorization(for: request(.minimal), isPrivate: false), .minimal)
+        XCTAssertEqual(subject.grant(for: request(.minimal), isPrivate: false)?.authorization, .minimal)
     }
 
     func test_store_partialGrant_isReusedForSameRequest() {
         var subject = XRPermissionStore()
 
-        subject.remember(.minimal, for: request(.worldSensing), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.worldSensing), isPrivate: false)
 
-        XCTAssertEqual(subject.authorization(for: request(.worldSensing), isPrivate: false), .minimal)
+        XCTAssertEqual(subject.grant(for: request(.worldSensing), isPrivate: false)?.authorization, .minimal)
     }
 
     func test_store_broaderRequest_asksAgain() {
         var subject = XRPermissionStore()
 
-        subject.remember(.minimal, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: false)
 
-        XCTAssertNil(subject.authorization(for: request(.worldSensing), isPrivate: false))
+        XCTAssertNil(subject.grant(for: request(.worldSensing), isPrivate: false)?.authorization)
     }
 
     func test_store_refusal_isNotRemembered() {
         var subject = XRPermissionStore()
-        subject.remember(.minimal, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: false)
 
-        subject.remember(.denied, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .denied), for: request(.minimal), isPrivate: false)
 
-        XCTAssertNil(subject.authorization(for: request(.minimal), isPrivate: false))
+        XCTAssertNil(subject.grant(for: request(.minimal), isPrivate: false)?.authorization)
     }
 
     func test_store_privateAndNormalTabs_areSeparate() {
         var subject = XRPermissionStore()
 
-        subject.remember(.minimal, for: request(.minimal), isPrivate: true)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: true)
 
-        XCTAssertNil(subject.authorization(for: request(.minimal), isPrivate: false))
-        XCTAssertEqual(subject.authorization(for: request(.minimal), isPrivate: true), .minimal)
+        XCTAssertNil(subject.grant(for: request(.minimal), isPrivate: false)?.authorization)
+        XCTAssertEqual(subject.grant(for: request(.minimal), isPrivate: true)?.authorization, .minimal)
     }
 
     func test_store_otherOrigin_isNotCovered() {
         var subject = XRPermissionStore()
 
-        subject.remember(.minimal, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: false)
 
         let other = XRSessionRequest(origin: "https://other.example", requested: .minimal)
-        XCTAssertNil(subject.authorization(for: other, isPrivate: false))
+        XCTAssertNil(subject.grant(for: other, isPrivate: false))
     }
 
     func test_savedStore_keepsNormalTabGrantsAcrossInstances() {
         let defaults = makeDefaults()
         var first = XRPermissionStore(defaults: defaults)
-        first.remember(.worldSensing, for: request(.worldSensing), isPrivate: false)
+        first.remember(XRSessionGrant(authorization: .worldSensing), for: request(.worldSensing), isPrivate: false)
 
         let second = XRPermissionStore(defaults: defaults)
 
-        XCTAssertEqual(second.authorization(for: request(.worldSensing), isPrivate: false), .worldSensing)
-        XCTAssertEqual(second.savedSites, [XRSavedSite(origin: origin, granted: .worldSensing)])
+        XCTAssertEqual(second.grant(for: request(.worldSensing), isPrivate: false)?.authorization, .worldSensing)
+        let expected = XRSavedSite(origin: origin, granted: XRSessionGrant(authorization: .worldSensing))
+        XCTAssertEqual(second.savedSites, [expected])
     }
 
     func test_savedStore_keepsPrivateGrantsInMemoryOnly() {
         let defaults = makeDefaults()
         var first = XRPermissionStore(defaults: defaults)
-        first.remember(.minimal, for: request(.minimal), isPrivate: true)
+        first.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: true)
 
-        XCTAssertEqual(first.authorization(for: request(.minimal), isPrivate: true), .minimal)
+        XCTAssertEqual(first.grant(for: request(.minimal), isPrivate: true)?.authorization, .minimal)
         XCTAssertTrue(first.savedSites.isEmpty)
-        XCTAssertNil(XRPermissionStore(defaults: defaults).authorization(for: request(.minimal), isPrivate: true))
+        XCTAssertNil(XRPermissionStore(defaults: defaults).grant(for: request(.minimal), isPrivate: true)?.authorization)
     }
 
     func test_savedStore_refusalRemovesSavedGrant() {
         let defaults = makeDefaults()
         var subject = XRPermissionStore(defaults: defaults)
-        subject.remember(.minimal, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: false)
 
-        subject.remember(.denied, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .denied), for: request(.minimal), isPrivate: false)
 
         XCTAssertTrue(subject.savedSites.isEmpty)
     }
@@ -150,9 +152,9 @@ final class XRPermissionsTests: XCTestCase {
     func test_savedStore_forgetAndForgetAll() {
         let defaults = makeDefaults()
         var subject = XRPermissionStore(defaults: defaults)
-        subject.remember(.minimal, for: request(.minimal), isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: request(.minimal), isPrivate: false)
         let other = XRSessionRequest(origin: "https://other.example", requested: .minimal)
-        subject.remember(.minimal, for: other, isPrivate: false)
+        subject.remember(XRSessionGrant(authorization: .minimal), for: other, isPrivate: false)
 
         subject.forget(origin: origin)
         XCTAssertEqual(subject.savedSites.map(\.origin), ["https://other.example"])
@@ -180,7 +182,7 @@ final class XRPermissionsTests: XCTestCase {
         subject.choose(.worldSensing)
         subject.choose(.minimal)
 
-        XCTAssertEqual(answers, [XRPermissionAnswer(authorization: .worldSensing, remember: false)])
+        XCTAssertEqual(answers, [XRPermissionAnswer(grant: XRSessionGrant(authorization: .worldSensing), remember: false)])
     }
 
     func test_prompt_offersOneButtonPerChoice() {
@@ -199,7 +201,7 @@ final class XRPermissionsTests: XCTestCase {
 
         subject.viewDidDisappear(false)
 
-        XCTAssertEqual(answers.map(\.authorization), [.denied])
+        XCTAssertEqual(answers.map(\.grant.authorization), [.denied])
     }
 
     func test_prompt_inPrivateTab_alwaysRemembersForTheSession() {
@@ -212,8 +214,83 @@ final class XRPermissionsTests: XCTestCase {
 
         subject.choose(.minimal)
 
-        XCTAssertEqual(answers, [XRPermissionAnswer(authorization: .minimal, remember: true)])
+        XCTAssertEqual(answers, [XRPermissionAnswer(grant: XRSessionGrant(authorization: .minimal), remember: true)])
         XCTAssertNil(subject.rememberSwitch.superview)
+    }
+
+    // MARK: - Room maps
+
+    func test_store_worldMapGrant_coversLaterMapRequests() {
+        var subject = XRPermissionStore(defaults: makeDefaults())
+        let mapRequest = XRSessionRequest(origin: origin, requested: .worldSensing, wantsWorldMap: true)
+        subject.remember(XRSessionGrant(authorization: .worldSensing, worldMap: true), for: mapRequest, isPrivate: false)
+
+        let mapGrant = XRSessionGrant(authorization: .worldSensing, worldMap: true)
+        XCTAssertEqual(subject.grant(for: mapRequest, isPrivate: false), mapGrant)
+        XCTAssertEqual(subject.grant(for: request(.worldSensing), isPrivate: false)?.worldMap, false)
+        XCTAssertEqual(subject.savedSites.first?.granted.worldMap, true)
+    }
+
+    func test_store_grantWithoutMapRequest_asksAgainForMaps() {
+        var subject = XRPermissionStore(defaults: makeDefaults())
+        subject.remember(XRSessionGrant(authorization: .worldSensing), for: request(.worldSensing), isPrivate: false)
+
+        let mapRequest = XRSessionRequest(origin: origin, requested: .worldSensing, wantsWorldMap: true)
+        XCTAssertNil(subject.grant(for: mapRequest, isPrivate: false))
+    }
+
+    func test_store_readsGrantsSavedBeforeRoomMaps() {
+        let defaults = makeDefaults()
+        defaults.set([origin: [XRAuthorization.minimal.rawValue, XRAuthorization.minimal.rawValue]],
+                     forKey: XRPermissionStore.defaultsKey)
+
+        let subject = XRPermissionStore(defaults: defaults)
+
+        XCTAssertEqual(subject.grant(for: request(.minimal), isPrivate: false), XRSessionGrant(authorization: .minimal))
+    }
+
+    func test_prompt_worldMapSwitch_decidesMapGrant() {
+        var answers: [XRPermissionAnswer] = []
+        let mapRequest = XRSessionRequest(origin: origin, requested: .worldSensing, wantsWorldMap: true)
+        let subject = XRPermissionViewController(request: mapRequest, offersRemember: true) { answers.append($0) }
+        subject.loadViewIfNeeded()
+
+        XCTAssertNotNil(subject.worldMapSwitch.superview)
+        subject.worldMapSwitch.isOn = false
+        subject.choose(.worldSensing)
+
+        XCTAssertEqual(answers.first?.grant, XRSessionGrant(authorization: .worldSensing, worldMap: false))
+    }
+
+    func test_prompt_basicChoice_neverGrantsMaps() {
+        var answers: [XRPermissionAnswer] = []
+        let mapRequest = XRSessionRequest(origin: origin, requested: .worldSensing, wantsWorldMap: true)
+        let subject = XRPermissionViewController(request: mapRequest, offersRemember: true) { answers.append($0) }
+        subject.loadViewIfNeeded()
+
+        subject.choose(.minimal)
+
+        XCTAssertEqual(answers.first?.grant.worldMap, false)
+    }
+
+    func test_prompt_withoutMapRequest_hidesSwitchAndListsNoMap() {
+        let subject = XRPermissionViewController(request: request(.worldSensing), offersRemember: true) { _ in }
+        subject.loadViewIfNeeded()
+
+        XCTAssertNil(subject.worldMapSwitch.superview)
+        XCTAssertFalse(XRPermissionPrompt.features(for: .worldSensing).map(\.text).contains(XRStrings.featureWorldMap))
+        XCTAssertTrue(
+            XRPermissionPrompt.features(for: .worldSensing, wantsWorldMap: true)
+                .map(\.text)
+                .contains(XRStrings.featureWorldMap)
+        )
+    }
+
+    func test_name_ofGrantWithRoomMaps() {
+        XCTAssertEqual(
+            XRPermissionPrompt.name(of: XRSessionGrant(authorization: .worldSensing, worldMap: true)),
+            String(format: XRStrings.levelWithWorldMap, XRStrings.levelWorldSensing)
+        )
     }
 
     private func makeDefaults() -> UserDefaults {

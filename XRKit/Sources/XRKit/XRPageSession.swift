@@ -9,7 +9,7 @@ import UIKit
 @MainActor
 public protocol XRPageSessionDelegate: AnyObject {
     /// Asks the user how much the page may see. Called once per `requestSession`.
-    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRAuthorization
+    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRSessionGrant
     /// The session is running: put `cameraView` behind the page, make the web view transparent, hide toolbars.
     func pageSessionDidStart(_ session: XRPageSession)
     /// The session ended: undo everything done in `pageSessionDidStart`.

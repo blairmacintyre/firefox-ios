@@ -86,18 +86,18 @@ final class XRSessionManager {
     func authorization(for request: XRSessionRequest,
                        from session: XRManagedSession,
                        isPrivate: Bool,
-                       host: XRSessionHosting?) async -> XRAuthorization {
+                       host: XRSessionHosting?) async -> XRSessionGrant {
         if let activeSession, activeSession !== session {
             activeSession.end(notifyPage: true)
         }
-        if let remembered = permissions.authorization(for: request, isPrivate: isPrivate) {
+        if let remembered = permissions.grant(for: request, isPrivate: isPrivate) {
             return remembered
         }
         let answer = await prompter.requestAuthorization(for: request, isPrivate: isPrivate, host: host)
         if answer.remember {
-            permissions.remember(answer.authorization, for: request, isPrivate: isPrivate)
+            permissions.remember(answer.grant, for: request, isPrivate: isPrivate)
         }
-        return answer.authorization
+        return answer.grant
     }
 
     // MARK: - Saved permissions

@@ -7,7 +7,8 @@ import UIKit
 import XRKit
 
 /// Asks whether a site may start an AR session, listing what it would share, with a button for each level the
-/// site asked for and an option to remember the answer. Dismissing the sheet refuses.
+/// site asked for, a switch for room maps if it asked for them, and an option to remember the answer. Dismissing the
+/// sheet refuses.
 final class XRPermissionViewController: UIViewController {
     private enum UX {
         static let margin: CGFloat = 24
@@ -27,6 +28,7 @@ final class XRPermissionViewController: UIViewController {
         stack.alignment = .fill
     }
     private(set) lazy var rememberSwitch: UISwitch = .build { $0.isOn = true }
+    private(set) lazy var worldMapSwitch: UISwitch = .build { $0.isOn = true }
     private(set) var choiceButtons: [UIButton] = []
 
     init(request: XRSessionRequest,
@@ -77,13 +79,16 @@ final class XRPermissionViewController: UIViewController {
         stack.addArrangedSubview(label(String(format: XRStrings.promptSiteWants, request.origin), style: .body))
 
         let features: UIStackView = .build { $0.axis = .vertical; $0.spacing = UX.rowSpacing }
-        for feature in XRPermissionPrompt.features(for: request.requested) {
+        for feature in XRPermissionPrompt.features(for: request.requested, wantsWorldMap: request.wantsWorldMap) {
             features.addArrangedSubview(featureRow(symbol: feature.symbol, text: feature.text))
         }
         stack.addArrangedSubview(features)
 
+        if request.wantsWorldMap {
+            stack.addArrangedSubview(switchRow(XRStrings.promptAllowWorldMap, worldMapSwitch))
+        }
         if offersRemember {
-            stack.addArrangedSubview(rememberRow())
+            stack.addArrangedSubview(switchRow(XRStrings.promptRemember, rememberSwitch))
         }
 
         let buttons: UIStackView = .build { $0.axis = .vertical; $0.spacing = UX.rowSpacing }
@@ -130,16 +135,16 @@ final class XRPermissionViewController: UIViewController {
         return row
     }
 
-    private func rememberRow() -> UIView {
-        let text = label(XRStrings.promptRemember, style: .body)
+    private func switchRow(_ title: String, _ toggle: UISwitch) -> UIView {
+        let text = label(title, style: .body)
         let row: UIStackView = .build { row in
             row.axis = .horizontal
             row.spacing = UX.rowSpacing
             row.alignment = .center
         }
-        rememberSwitch.accessibilityLabel = XRStrings.promptRemember
+        toggle.accessibilityLabel = title
         row.addArrangedSubview(text)
-        row.addArrangedSubview(rememberSwitch)
+        row.addArrangedSubview(toggle)
         return row
     }
 
@@ -170,6 +175,10 @@ final class XRPermissionViewController: UIViewController {
         guard let completion else { return }
         self.completion = nil
         let remember = !offersRemember || rememberSwitch.isOn
-        completion(XRPermissionAnswer(authorization: authorization, remember: remember))
+        let worldMap = request.wantsWorldMap && worldMapSwitch.isOn
+        completion(XRPermissionAnswer(
+            grant: XRSessionGrant(authorization: authorization, worldMap: worldMap),
+            remember: remember
+        ))
     }
 }

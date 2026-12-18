@@ -17,11 +17,11 @@ private final class MockEvaluator: XRScriptEvaluator {
 
 @MainActor
 private final class MockDelegate: XRPageSessionDelegate {
-    var answer: XRAuthorization = .denied
+    var answer: XRSessionGrant = .denied
     var requests: [XRSessionRequest] = []
     var answered: XCTestExpectation?
 
-    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRAuthorization {
+    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRSessionGrant {
         requests.append(request)
         defer { answered?.fulfill() }
         return answer
@@ -94,7 +94,7 @@ final class XRPageSessionTests: XCTestCase {
 
     func testV2DeniedRequestRepliesNotAllowed() async throws {
         let session = try makeSession()
-        delegate.answer = .denied
+        delegate.answer = XRSessionGrant(authorization: .denied)
         delegate.answered = expectation(description: "asked")
 
         session.handleMessage(named: "webxr", body: [
@@ -115,7 +115,7 @@ final class XRPageSessionTests: XCTestCase {
             XRProtocolV2.enabledFeatures(
                 required: ["viewer", "local"],
                 optional: ["local", "dom-overlay", "hit-test", "depth-sensing"],
-                authorization: .worldSensing
+                grant: XRSessionGrant(authorization: .worldSensing)
             ),
             ["viewer", "local", "dom-overlay", "hit-test"]
         )
@@ -124,7 +124,9 @@ final class XRPageSessionTests: XCTestCase {
     func testV2OptionalWorldFeaturesNeedWorldSensing() {
         XCTAssertEqual(
             XRProtocolV2.enabledFeatures(
-                required: ["viewer"], optional: ["hit-test", "anchors", "dom-overlay"], authorization: .minimal
+                required: ["viewer"],
+                optional: ["hit-test", "anchors", "dom-overlay"],
+                grant: XRSessionGrant(authorization: .minimal)
             ),
             ["viewer", "dom-overlay"]
         )
@@ -137,7 +139,7 @@ final class XRPageSessionTests: XCTestCase {
 
     func testV2RequiredWorldFeatureIsRefusedWithMinimalPermission() async throws {
         let session = try makeSession()
-        delegate.answer = .minimal
+        delegate.answer = XRSessionGrant(authorization: .minimal)
         delegate.answered = expectation(description: "asked")
 
         session.handleMessage(named: "webxr", body: [

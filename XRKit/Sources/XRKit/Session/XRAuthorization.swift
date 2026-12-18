@@ -34,9 +34,26 @@ public enum XRAuthorization: Int, Comparable, Sendable, CaseIterable {
 public struct XRSessionRequest: Equatable, Sendable {
     public let origin: String
     public let requested: XRAuthorization
+    /// Whether the page asked to save and restore maps of the room, which needs its own permission.
+    public let wantsWorldMap: Bool
 
-    public init(origin: String, requested: XRAuthorization) {
+    public init(origin: String, requested: XRAuthorization, wantsWorldMap: Bool = false) {
         self.origin = origin
         self.requested = requested
+        self.wantsWorldMap = wantsWorldMap
     }
+}
+
+/// What the user allowed for a session.
+public struct XRSessionGrant: Equatable, Sendable {
+    public let authorization: XRAuthorization
+    /// Whether the page may save and restore maps of the room. Only meaningful with world sensing.
+    public let worldMap: Bool
+
+    public init(authorization: XRAuthorization, worldMap: Bool = false) {
+        self.authorization = authorization
+        self.worldMap = worldMap && authorization.allowsWorldSensing
+    }
+
+    public static let denied = XRSessionGrant(authorization: .denied)
 }

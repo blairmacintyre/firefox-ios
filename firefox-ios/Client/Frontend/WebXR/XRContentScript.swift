@@ -64,7 +64,7 @@ final class XRContentScript: TabContentScript {
 }
 
 extension XRContentScript: XRPageSessionDelegate {
-    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRAuthorization {
+    func pageSession(_ session: XRPageSession, authorizationFor request: XRSessionRequest) async -> XRSessionGrant {
         return await manager.authorization(
             for: request,
             from: session,

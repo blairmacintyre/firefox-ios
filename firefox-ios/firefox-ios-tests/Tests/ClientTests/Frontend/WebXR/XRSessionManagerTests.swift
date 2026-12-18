@@ -57,28 +57,28 @@ final class XRSessionManagerTests: XCTestCase {
     // MARK: - authorization
 
     func test_authorization_firstRequest_asksUser() async {
-        prompter.answer = XRPermissionAnswer(authorization: .worldSensing, remember: true)
+        prompter.answer = XRPermissionAnswer(grant: XRSessionGrant(authorization: .worldSensing), remember: true)
         let session = MockXRSession(manager: subject)
 
         let granted = await subject.authorization(for: request(.worldSensing), from: session, isPrivate: false, host: host)
 
-        XCTAssertEqual(granted, .worldSensing)
+        XCTAssertEqual(granted.authorization, .worldSensing)
         XCTAssertEqual(prompter.requests.count, 1)
     }
 
     func test_authorization_repeatedRequest_usesRememberedAnswer() async {
-        prompter.answer = XRPermissionAnswer(authorization: .minimal, remember: true)
+        prompter.answer = XRPermissionAnswer(grant: XRSessionGrant(authorization: .minimal), remember: true)
         let session = MockXRSession(manager: subject)
         _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
 
         let granted = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
 
-        XCTAssertEqual(granted, .minimal)
+        XCTAssertEqual(granted.authorization, .minimal)
         XCTAssertEqual(prompter.requests.count, 1)
     }
 
     func test_authorization_notRemembered_asksAgain() async {
-        prompter.answer = XRPermissionAnswer(authorization: .minimal, remember: false)
+        prompter.answer = XRPermissionAnswer(grant: XRSessionGrant(authorization: .minimal), remember: false)
         let session = MockXRSession(manager: subject)
         _ = await subject.authorization(for: request(.minimal), from: session, isPrivate: false, host: host)
 
@@ -89,7 +89,7 @@ final class XRSessionManagerTests: XCTestCase {
     }
 
     func test_authorization_rememberedInNormalTab_isSavedForLaterLaunches() async {
-        prompter.answer = XRPermissionAnswer(authorization: .worldSensing, remember: true)
+        prompter.answer = XRPermissionAnswer(grant: XRSessionGrant(authorization: .worldSensing), remember: true)
         let session = MockXRSession(manager: subject)
         _ = await subject.authorization(for: request(.worldSensing), from: session, isPrivate: false, host: host)
 
@@ -101,9 +101,10 @@ final class XRSessionManagerTests: XCTestCase {
             host: host
         )
 
-        XCTAssertEqual(granted, .worldSensing)
+        XCTAssertEqual(granted.authorization, .worldSensing)
         XCTAssertEqual(prompter.requests.count, 1)
-        XCTAssertEqual(relaunched.savedSites, [XRSavedSite(origin: "https://example.com", granted: .worldSensing)])
+        let expected = XRSavedSite(origin: "https://example.com", granted: XRSessionGrant(authorization: .worldSensing))
+        XCTAssertEqual(relaunched.savedSites, [expected])
     }
 
     func test_authorization_rememberedInPrivateTab_isNotSaved() async {
@@ -613,7 +614,7 @@ private final class MockXRSessionHost: XRSessionHosting {
 
 @MainActor
 private final class MockXRPermissionPrompter: XRPermissionPrompting {
-    var answer = XRPermissionAnswer(authorization: .minimal, remember: true)
+    var answer = XRPermissionAnswer(grant: XRSessionGrant(authorization: .minimal), remember: true)
     private(set) var requests: [XRSessionRequest] = []
     private(set) var privateFlags: [Bool] = []
 

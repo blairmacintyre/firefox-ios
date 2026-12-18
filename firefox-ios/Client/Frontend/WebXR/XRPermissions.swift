@@ -34,7 +34,8 @@ enum XRPermissionPrompt {
     }
 
     /// What a session at the requested level shares, one item per level, as an SF Symbol name and a description.
-    static func features(for requested: XRAuthorization) -> [(symbol: String, text: String)] {
+    static func features(for requested: XRAuthorization,
+                         wantsWorldMap: Bool = false) -> [(symbol: String, text: String)] {
         let level = effectiveLevel(of: requested)
         var features = [(symbol: "camera.viewfinder", text: XRStrings.featureMinimal)]
         if level >= .worldSensing {
@@ -42,6 +43,9 @@ enum XRPermissionPrompt {
         }
         if level >= .videoCameraAccess {
             features.append((symbol: "camera", text: XRStrings.featureCamera))
+        }
+        if wantsWorldMap {
+            features.append((symbol: "map", text: XRStrings.featureWorldMap))
         }
         return features
     }
@@ -54,17 +58,23 @@ enum XRPermissionPrompt {
         default: return XRStrings.levelMinimal
         }
     }
+
+    /// A short description of a grant, as listed in Settings.
+    static func name(of grant: XRSessionGrant) -> String {
+        let level = name(of: grant.authorization)
+        return grant.worldMap ? String(format: XRStrings.levelWithWorldMap, level) : level
+    }
 }
 
 /// A site with a saved AR permission.
 struct XRSavedSite: Equatable {
     let origin: String
-    let granted: XRAuthorization
+    let granted: XRSessionGrant
 }
 
 /// The user's answer in the permission prompt.
 struct XRPermissionAnswer: Equatable {
-    let authorization: XRAuthorization
+    let grant: XRSessionGrant
     /// Whether to reuse the answer for later requests from the site.
     let remember: Bool
 }
@@ -81,7 +91,33 @@ struct XRPermissionStore {
 
     private struct Answer {
         let requested: XRAuthorization
-        let granted: XRAuthorization
+        let requestedWorldMap: Bool
+        let granted: XRSessionGrant
+
+        /// Saved as `[requested, granted, requestedWorldMap, grantedWorldMap]`, the booleans as 0 or 1.
+        var savedValue: [Int] {
+            [requested.rawValue, granted.authorization.rawValue, requestedWorldMap ? 1 : 0, granted.worldMap ? 1 : 0]
+        }
+
+        init(requested: XRAuthorization, requestedWorldMap: Bool, granted: XRSessionGrant) {
+            self.requested = requested
+            self.requestedWorldMap = requestedWorldMap
+            self.granted = granted
+        }
+
+        init?(savedValue values: [Int]) {
+            guard values.count == 2 || values.count == 4,
+                  let requested = XRAuthorization(rawValue: values[0]),
+                  let granted = XRAuthorization(rawValue: values[1]),
+                  granted.allowsSession
+            else { return nil }
+            let worldMap = values.count == 4 ? (values[2] != 0, values[3] != 0) : (false, false)
+            self.init(
+                requested: requested,
+                requestedWorldMap: worldMap.0,
+                granted: XRSessionGrant(authorization: granted, worldMap: worldMap.1)
+            )
+        }
     }
 
     private let defaults: UserDefaults?
@@ -92,22 +128,30 @@ struct XRPermissionStore {
     }
 
     /// The earlier answer, if it covered a request at least as broad as this one.
-    func authorization(for request: XRSessionRequest, isPrivate: Bool) -> XRAuthorization? {
+    func grant(for request: XRSessionRequest, isPrivate: Bool) -> XRSessionGrant? {
         let level = XRPermissionPrompt.effectiveLevel(of: request.requested)
         guard let answer = answer(for: Key(origin: request.origin, isPrivate: isPrivate)),
-              level <= answer.requested
+              level <= answer.requested,
+              !request.wantsWorldMap || answer.requestedWorldMap
         else { return nil }
-        return min(answer.granted, level)
+        return XRSessionGrant(
+            authorization: min(answer.granted.authorization, level),
+            worldMap: answer.granted.worldMap && request.wantsWorldMap
+        )
     }
 
-    mutating func remember(_ granted: XRAuthorization, for request: XRSessionRequest, isPrivate: Bool) {
+    mutating func remember(_ grant: XRSessionGrant, for request: XRSessionRequest, isPrivate: Bool) {
         let key = Key(origin: request.origin, isPrivate: isPrivate)
-        let answer = granted.allowsSession
-            ? Answer(requested: XRPermissionPrompt.effectiveLevel(of: request.requested), granted: granted)
+        let answer = grant.authorization.allowsSession
+            ? Answer(
+                requested: XRPermissionPrompt.effectiveLevel(of: request.requested),
+                requestedWorldMap: request.wantsWorldMap,
+                granted: grant
+            )
             : nil
         if !isPrivate, let defaults {
             var saved = savedAnswers(in: defaults)
-            saved[request.origin] = answer.map { [$0.requested.rawValue, $0.granted.rawValue] }
+            saved[request.origin] = answer?.savedValue
             defaults.set(saved, forKey: Self.defaultsKey)
         } else {
             memory[key] = answer
@@ -119,7 +163,7 @@ struct XRPermissionStore {
         let answers: [(String, Answer)]
         if let defaults {
             answers = savedAnswers(in: defaults).compactMap { origin, values in
-                Self.answer(from: values).map { (origin, $0) }
+                Answer(savedValue: values).map { (origin, $0) }
             }
         } else {
             answers = memory.compactMap { $0.key.isPrivate ? nil : ($0.key.origin, $0.value) }
@@ -143,20 +187,11 @@ struct XRPermissionStore {
 
     private func answer(for key: Key) -> Answer? {
         guard !key.isPrivate, let defaults else { return memory[key] }
-        return savedAnswers(in: defaults)[key.origin].flatMap(Self.answer(from:))
+        return savedAnswers(in: defaults)[key.origin].flatMap(Answer.init(savedValue:))
     }
 
     private func savedAnswers(in defaults: UserDefaults) -> [String: [Int]] {
         defaults.dictionary(forKey: Self.defaultsKey) as? [String: [Int]] ?? [:]
-    }
-
-    private static func answer(from values: [Int]) -> Answer? {
-        guard values.count == 2,
-              let requested = XRAuthorization(rawValue: values[0]),
-              let granted = XRAuthorization(rawValue: values[1]),
-              granted.allowsSession
-        else { return nil }
-        return Answer(requested: requested, granted: granted)
     }
 }
 
@@ -176,7 +211,7 @@ struct XRSheetPermissionPrompter: XRPermissionPrompting {
         isPrivate: Bool,
         host: XRSessionHosting?
     ) async -> XRPermissionAnswer {
-        guard let host else { return XRPermissionAnswer(authorization: .denied, remember: false) }
+        guard let host else { return XRPermissionAnswer(grant: .denied, remember: false) }
         return await withCheckedContinuation { continuation in
             let prompt = XRPermissionViewController(request: request, offersRemember: !isPrivate) { answer in
                 continuation.resume(returning: answer)
@@ -216,6 +251,24 @@ enum XRStrings {
         defaultValue: "See images from your camera",
         table: "WebXR",
         comment: "Item in the AR permission prompt: what camera access shares."
+    )
+    static let featureWorldMap = String(
+        localized: "WebXR.Permission.Feature.WorldMap",
+        defaultValue: "Save a map of this room and restore it later",
+        table: "WebXR",
+        comment: "Item in the AR permission prompt: the page asks to save and restore maps of the room."
+    )
+    static let promptAllowWorldMap = String(
+        localized: "WebXR.Permission.AllowWorldMap",
+        defaultValue: "Allow Room Maps",
+        table: "WebXR",
+        comment: "Switch in the AR permission prompt that lets the page save and restore maps of the room."
+    )
+    static let levelWithWorldMap = String(
+        localized: "WebXR.Level.WithWorldMap",
+        defaultValue: "%@, Room Maps",
+        table: "WebXR",
+        comment: "Saved AR permission in WebXR settings that includes room maps. %@ is the permission level name."
     )
     static let promptRemember = String(
         localized: "WebXR.Permission.Remember",

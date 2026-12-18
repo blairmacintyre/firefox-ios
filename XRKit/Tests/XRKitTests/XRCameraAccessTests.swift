@@ -40,10 +40,12 @@ final class XRCameraAccessTests: XCTestCase {
         XCTAssertEqual(
             XRProtocolV2.requestedAuthorization(required: ["camera-access"], optional: ["hit-test"]), .videoCameraAccess
         )
-        let enabled = { XRProtocolV2.enabledFeatures(required: ["local"], optional: $0, authorization: $1) }
+        let enabled = {
+            XRProtocolV2.enabledFeatures(required: ["local"], optional: $0, grant: XRSessionGrant(authorization: $1))
+        }
         XCTAssertEqual(enabled(["camera-access", "hit-test"], .worldSensing), ["local", "hit-test"])
         XCTAssertEqual(enabled(["camera-access"], .videoCameraAccess), ["local", "camera-access"])
-        XCTAssertFalse(XRProtocolV2.allows(.worldSensing, "camera-access"))
-        XCTAssertTrue(XRProtocolV2.allows(.videoCameraAccess, "hit-test"))
+        XCTAssertFalse(XRProtocolV2.allows(XRSessionGrant(authorization: .worldSensing), "camera-access"))
+        XCTAssertTrue(XRProtocolV2.allows(XRSessionGrant(authorization: .videoCameraAccess), "hit-test"))
     }
 }

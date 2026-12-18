@@ -76,7 +76,9 @@ final class XRWorldSensingTests: XCTestCase {
         XCTAssertEqual(XRProtocolV2.supportedFeatures.contains("depth-sensing"), XRProtocolV2.supportsDepth)
         XCTAssertEqual(
             XRProtocolV2.enabledFeatures(
-                required: ["viewer"], optional: ["plane-detection", "light-estimation"], authorization: .minimal
+                required: ["viewer"],
+                optional: ["plane-detection", "light-estimation"],
+                grant: XRSessionGrant(authorization: .minimal)
             ),
             ["viewer"]
         )

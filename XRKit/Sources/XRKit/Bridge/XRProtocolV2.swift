@@ -9,19 +9,22 @@ import UIKit
 /// `{v: 2, type, id?, ...}` to one message handler; native answers and pushes through `__webxrIOS.receive`.
 enum XRProtocolV2 {
     static let handlerName = "webxr"
+    /// The custom feature for saving and restoring ARKit world maps (`getWorldMap`, `loadWorldMap` and persistent
+    /// anchors).
+    static let worldMapFeature = "webxr-ios-world-map"
 
     /// Session features this device can enable; depth needs LiDAR.
     static let supportedFeatures: Set<String> = {
         var features: Set<String> = [
             "viewer", "local", "local-floor", "unbounded", "dom-overlay", "hit-test", "anchors",
-            "plane-detection", "light-estimation", "camera-access"
+            "plane-detection", "light-estimation", "camera-access", worldMapFeature
         ]
         if supportsDepth { features.insert("depth-sensing") }
         return features
     }()
     /// Features that reveal the user's surroundings, so they need world-sensing permission.
     static let worldSensingFeatures: Set<String> = [
-        "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing"
+        "hit-test", "anchors", "plane-detection", "light-estimation", "depth-sensing", worldMapFeature
     ]
     /// Features that hand the page the camera image, so they need camera-access permission.
     static let cameraFeatures: Set<String> = ["camera-access"]
@@ -38,15 +41,16 @@ enum XRProtocolV2 {
 
     /// The features a session gets: all required ones (already checked as supported and allowed) and the supported
     /// optional ones the permission allows.
-    static func enabledFeatures(required: [String], optional: [String], authorization: XRAuthorization) -> [String] {
+    static func enabledFeatures(required: [String], optional: [String], grant: XRSessionGrant) -> [String] {
         var seen = Set<String>()
-        let allowedOptional = optional.filter { supportedFeatures.contains($0) && allows(authorization, $0) }
+        let allowedOptional = optional.filter { supportedFeatures.contains($0) && allows(grant, $0) }
         return (required + allowedOptional).filter { seen.insert($0).inserted }
     }
 
-    static func allows(_ authorization: XRAuthorization, _ feature: String) -> Bool {
-        if cameraFeatures.contains(feature) { return authorization.allowsCameraImage }
-        return authorization.allowsWorldSensing || !worldSensingFeatures.contains(feature)
+    static func allows(_ grant: XRSessionGrant, _ feature: String) -> Bool {
+        if feature == worldMapFeature { return grant.worldMap }
+        if cameraFeatures.contains(feature) { return grant.authorization.allowsCameraImage }
+        return grant.authorization.allowsWorldSensing || !worldSensingFeatures.contains(feature)
     }
 
     /// The permission level to ask for.
@@ -109,7 +113,9 @@ extension XRPageSession {
         case "createAnchor":
             createAnchorV2(fields, id: id)
         case "deleteAnchor":
-            if let anchorID = fields["anchorId"] as? String { controller.removeAnchors(ids: [anchorID]) }
+            if let anchorID = fields["anchorId"] as? String { controller.deleteAnchor(id: anchorID) }
+        case "getWorldMap", "loadWorldMap", "persistAnchor", "restoreAnchor", "deletePersistentAnchor":
+            handleWorldMapMessage(type, fields: fields, id: id)
         case "setFeatureOptions":
             if let depth = fields["depth"] as? Bool { sendsDepth = depth }
         default:
@@ -122,12 +128,12 @@ extension XRPageSession {
         evaluateScript(script)
     }
 
-    private func reply(_ id: Int?, result: [String: Any]) {
+    func reply(_ id: Int?, result: [String: Any]) {
         guard let id else { return }
         push(["type": "reply", "id": id, "ok": true, "result": result])
     }
 
-    private func replyError(_ id: Int?, name: String, message: String) {
+    func replyError(_ id: Int?, name: String, message: String) {
         guard let id else { return }
         push(["type": "reply", "id": id, "ok": false, "error": ["name": name, "message": message]])
     }
@@ -161,17 +167,19 @@ extension XRPageSession {
             return replyError(id, name: "SecurityError", message: "No web page is loaded")
         }
         let requested = XRProtocolV2.requestedAuthorization(required: required, optional: optional)
-        let request = XRSessionRequest(origin: origin, requested: requested)
+        let wantsWorldMap = (required + optional).contains(XRProtocolV2.worldMapFeature)
+        let request = XRSessionRequest(origin: origin, requested: requested, wantsWorldMap: wantsWorldMap)
         Task { [weak self] in
             guard let self, let delegate = self.delegate else { return }
             let granted = await delegate.pageSession(self, authorizationFor: request)
-            guard granted.allowsSession, required.allSatisfy({ XRProtocolV2.allows(granted, $0) }) else {
+            guard granted.authorization.allowsSession,
+                  required.allSatisfy({ XRProtocolV2.allows(granted, $0) }) else {
                 return self.replyError(id, name: "NotAllowedError", message: "The user did not allow the session")
             }
             guard !self.isActive else {
                 return self.replyError(id, name: "InvalidStateError", message: "A session is already running")
             }
-            let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, authorization: granted)
+            let enabled = XRProtocolV2.enabledFeatures(required: required, optional: optional, grant: granted)
             self.enabledFeatures = Set(enabled)
             self.controller.usesSceneDepth = enabled.contains("depth-sensing")
             self.startSession()
@@ -227,6 +235,9 @@ extension XRPageSession {
         }
         if enabledFeatures.contains("camera-access"), let camera = cameraEncoder.payload(for: frame, viewport: viewport) {
             message["camera"] = camera
+        }
+        if enabledFeatures.contains(XRProtocolV2.worldMapFeature) {
+            message["worldMapping"] = XRWorldMapping.name(of: frame.worldMappingStatus)
         }
         return message
     }
