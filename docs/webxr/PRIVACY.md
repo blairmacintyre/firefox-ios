@@ -70,7 +70,7 @@ If this policy changes, the new version will be published at the same address wi
 
 ## Contact
 
-Questions about this policy: blair@macmynatt.com
+Questions about this policy: blair.macintyre@gmail.com
 
 ---
 
